@@ -1,0 +1,192 @@
+#=
+FpKernel: simplicial cochains over F_p, independent of OSCAR and of the main
+package, so that it can check the ring records rather than repeat them.
+
+Load it with `julia --project=FpKernel`. The module docstring below is the API
+reference that the Steenrod stages build on.
+=#
+
+"""
+    FpKernel
+
+Simplicial cochain algebra over `F_p` (and over `Z` for the Bockstein's integral
+lift), built to check the ring records under `records/` and then to compute
+Steenrod operations in the bases they name. It depends only on `SHA`, `JSON3`
+and `Test`: no OSCAR, no `CohomologyTables`.
+
+# Conventions
+
+* Vertices are the canonical 0-based labels; a face is a sorted vertex vector.
+  `d_i σ` deletes the vertex at 0-based position `i`.
+* Coboundary: `(δα)(σ) = Σ_i (−1)^i α(d_i σ)`.
+* Cup: `(α ∪ β)(v_0..v_{a+b}) = α(v_0..v_a)·β(v_a..v_{a+b})`, no sign.
+* A modulus `p` is a prime, or `0` meaning the integers.
+* Coordinates are always in the **stored basis** of a ring record, classes
+  numbered from 1 within each degree, as `structure_constants` numbers them.
+* Faces are numbered 1..f_d within each degree in [`DEFAULT_ORDER`](@ref)
+  (reverse lexicographic). The numbering is internal and never changes a result.
+
+# Complexes (complex.jl)
+
+* `SimplicialComplex`; `parse_facets(text)`, `parse_complex(text; order)`,
+  `read_complex(path; order)`, `complex_from_facets(facets; order)`,
+  `canonical_text(K)`. Building refuses, before expanding anything, a facet of
+  more than `MAX_FACET_VERTICES` (16) vertices or more than
+  `MAX_FACE_ENUMERATION` (2^22) facet subsets in all
+* `dimension(K)`, `f_vector(K)`, `n_faces(K, d)`, `faces(K, d)`, `face(K, d, i)`,
+  `face_index(K, d, f)` (0 if absent; **throws** if `length(f) != d + 1`)
+* `coboundary(K, d, α, p)`, `coboundary_column(K, d, j, p)`, `is_cocycle(K, d, α, p)`
+* Fields for walking the incidence directly: `K.facet_idx[d+1][i+1, j]` is the
+  number of `d_i` of the j-th d-face; cofaces in `K.coface_ptr/idx/pos` (see
+  the `SimplicialComplex` docstring)
+
+# Sparse vectors and echelon bases (linalg.jl)
+
+* `SparseVec(idx, val)` (trusted), `sparse_mod(idx, val, p)` (normalising),
+  `sparse_from_dense(x, p)`, `dense(v, n)`, `check_sparse(v, p; n)`. The
+  reduction entry points (`reduce_vec`, `in_span`, `add_reduced!`,
+  `StoredBasis`, `coords`) canonicalise a non-canonical vector (unsorted,
+  repeated indices, integer values) as `sparse_mod` would, and every reduction
+  loop checks that the pivot drops at each step, so it throws rather than hangs
+* `v[i]`, `iszero(v)`, `pivot(v)` (largest index), `FpKernel.nnz(v)`
+* `modp(x, p)`, `inv_mod(a, p)`, `axpy(λ, x, y, p)` (= y + λx),
+  `linear_combination(cs, vs, p)`, `reduce_mod(v, p)` (Z → F_p);
+  unexported: `FpKernel.add`, `FpKernel.sub`, `FpKernel.scale`
+* `Echelon(n, p)`, `reduce_vec(E, v)`, `in_span(E, v)`, `add_reduced!(E, v)`,
+  `FpKernel.rank(E)`, `FpKernel.pivots(E)`
+
+# Cohomology bases (basis.jl)
+
+* `reduce_coboundaries(K, p; own_basis = false)` → `CoboundaryReduction` with
+  `B[d+1]` (echelon basis of the coboundaries B^d), `ranks`, `betti`, and with
+  `own_basis` the cocycle basis `essential`; `betti_numbers(K, p)`,
+  `is_coboundary(R, d, z)`
+* `StoredBasis(B, d, reps)`, `is_independent(SB)`, `coords(SB, z)`
+* `stored_cohomology(R, reps, labels)` → `StoredCohomology` (`S.K`, `S.p`,
+  `S.reps[d+1][i]`, `S.labels[d+1][i]`, `S.bases[d+1]`, `S.reduction`);
+  `own_cohomology(K, p)` (own-basis mode, same type)
+* `coords(S, d, z)` (stored-basis coordinates; throws unless `z` reduces to 0),
+  `cochain(S, d, x)`, `n_classes(S, d)`, `betti(S, d)`, `is_basis(S)`, `is_prime(p)`
+
+# Cup products (cup.jl)
+
+* `cup(K, p, a, α, b, β)` on cochains; `cup(S, (a, i), (b, j))` and
+  `cup(S, a, x, b, y)` on classes, in stored coordinates; `product_table(S)`
+
+# Records (records.jl)
+
+* `read_ring_record(path)` → `RingRecord` (`space`, `topological_type`,
+  `coefficients`, `dimension`, `n_vertices`, `n_facets`, `f_vector`,
+  `facets_sha256`, `canonicalization`, `vertex_order_convention`, `labels`,
+  `invariant_factors`, `representatives`,
+  `structure_constants::Vector{StructureConstant}`,
+  `structure_constants_complete`, `sha256` of the file, `raw` JSON)
+* `read_homology_record(path)` → `HomologyRecord` (`groups`,
+  `invariant_factors`, `torsion`, `ranks`, `raw`)
+* `representative_cochains(rec, K, p)`, `coefficient_prime(rec)`,
+  `parse_residue(s, p)`, `ring_record_path(dir, stem, p)`,
+  `homology_record_path(dir, stem, coeff)`
+* `record_prefix(name; kind)`, `record_stem(name)`, `sha256_hex(x)`,
+  `file_sha256(path)`
+* The ring records' JSON writer, copied verbatim: `json_string(dict)` and
+  `FpKernel._write_atomic(path, text)` (also `FpKernel._json`,
+  `FpKernel._json_string`)
+
+# The gate (gate.jl)
+
+* `prepare_complex(path)` / `prepare_text(text)` → `PreparedComplex` (hashed
+  once per facet file, a file as a stream without holding it in memory; the
+  gate loads and parses it, once, only after the record's and the index's
+  `facets_sha256` both match, and only if the bytes loaded are still the bytes
+  hashed; `parsed_complex(P)`)
+* `gate(P, record_path, p; stem, space, expected_sha)` → `GateResult`
+  (`checks::Vector{CheckResult}` with `status` `:pass`/`:fail`/`:vacuous`/
+  `:skipped` and `reason`; `betti`; `seconds`, net of JIT compilation and of
+  the shared parse; `record`; `cohomology`, the `StoredCohomology` of the
+  record's basis when the pair passed); `passed(r)`, `verdict(r)` (the result
+  without the heavy `record`/`cohomology`)
+* `GATE_PRIMES`, `CHECK_NAMES`, `GATE_REPORT_HEADER`, `gate_report_row(r)`,
+  `gate_message(r)`, `stored_products(S, rec)`
+* `VERTEX_ORDER_CONVENTION` and `CANONICALIZATION` (the texts check 1 requires
+  verbatim in `vertex_order_convention` and `complex.canonicalization`),
+  `FpKernel.COMPLEX_KEYS` (the exact key set check 1 requires of `complex`, so
+  that Stage 3 can copy `complex` verbatim: every value in it is verified),
+  `MAX_BASIS` (the writer's cap, from which check 4 derives
+  `structure_constants_complete`; check 4 is vacuous only on a record that is
+  over it), `FpKernel.timed_net(f)` (value and wall seconds net of JIT
+  compilation; use it for Stage 3's `cost`)
+
+# Sharing and mutation (read this before Stage 3)
+
+* Nothing is copied on the way out. A `CoboundaryReduction`'s echelon bases
+  `R.B[d+1]` are the very objects held by every `StoredBasis` (`SB.B`) and
+  `StoredCohomology` (`S.bases[d+1].B`, `S.reduction`) built from it, and `S.reps`,
+  `S.labels`, `SB.cols`, `SB.coef`, `SB.owner`, a `GateResult`'s `cohomology`,
+  and a complex's `faces(K, d)`, `face(K, d, i)` and `K.facets` are held by
+  reference too. Never mutate any of them: `add_reduced!` on `R.B[d+1]` or on
+  `SB.B` (to build a quotient, say) would silently change the span that every
+  later `coords` reduces against. A caller that needs to extend a basis works on
+  a `deepcopy`.
+* `face_index(K, d, f)` throws an `ArgumentError` on a face of the wrong length
+  (`length(f) != d + 1`); it returns 0 only for a face of the right length that
+  is not in `K`. A Steenrod chain factor with |F_j| ≠ n + 1 contributes 0 by the
+  formula, so Stage 3 must check the length first and never look such a factor up.
+* `SparseVec(idx, val)` trusts its input. Accumulate (face, value) pairs in any
+  order and canonicalise with `sparse_mod` before using `pivot`, `v[i]`,
+  `iszero`, `==` or `axpy` on the result (the reductions canonicalise for you).
+
+# Stage 3
+
+Stage 3 fills in `sq.jl` (Sq^k, p = 2), `bockstein.jl` (β), `maysteenrod.jl`
+(the May–Steenrod chains, built natively: contract Amendment 1), `powers.jl`
+(P^k, evaluating maysteenrod.jl's chains) and `wu.jl` (Wu and Stiefel–Whitney
+classes). No file is read at run time: the ComCH tables in
+`data/steenrod_chains/` are a test-only cross-check of maysteenrod.jl.
+"""
+module FpKernel
+
+using SHA
+using JSON3
+
+include("linalg.jl")
+include("complex.jl")
+include("basis.jl")
+include("cup.jl")
+include("records.jl")
+include("gate.jl")
+include("sq.jl")
+include("bockstein.jl")
+include("maysteenrod.jl")
+include("powers.jl")
+include("wu.jl")
+
+"The FpKernel version, from its Project.toml."
+kernel_version() = pkgversion(@__MODULE__)
+
+# complexes
+export SimplicialComplex, DEFAULT_ORDER, FACE_ORDERS, MAX_FACET_VERTICES,
+       MAX_FACE_ENUMERATION, parse_facets, parse_complex,
+       read_complex, complex_from_facets, canonical_text, dimension, f_vector,
+       n_faces, faces, face, face_index, coboundary, coboundary_column, is_cocycle
+# sparse linear algebra
+export SparseVec, modp, inv_mod, pivot, sparse_mod, sparse_from_dense, dense,
+       check_sparse, axpy, linear_combination, reduce_mod, Echelon, reduce_vec,
+       in_span, add_reduced!
+# cohomology bases and products
+export is_prime, CoboundaryReduction, reduce_coboundaries, betti_numbers,
+       is_coboundary, StoredBasis, is_independent, coords, StoredCohomology,
+       stored_cohomology, own_cohomology, n_classes, betti, is_basis, cochain,
+       cup, product_table
+# records
+export RING_RECORD_SCHEMA, HOMOLOGY_RECORD_SCHEMA, sha256_hex, file_sha256,
+       ClassRef, StructureConstant, RingRecord, read_ring_record, coefficient_prime,
+       parse_residue, representative_cochains, HomologyRecord, read_homology_record,
+       ring_record_path, homology_record_path, json_string, record_prefix,
+       record_stem
+# the gate
+export GATE_PRIMES, CHECK_NAMES, VERTEX_ORDER_CONVENTION, CANONICALIZATION, MAX_BASIS, CheckResult,
+       GateResult, passed, verdict, PreparedComplex, prepare_complex, prepare_text,
+       parsed_complex, gate, stored_products, GATE_REPORT_HEADER, gate_message,
+       gate_report_row, kernel_version
+
+end # module
