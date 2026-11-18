@@ -1,0 +1,15 @@
+{
+  "N": 8,
+  "comch_commit": "e38bb8a63e75eb6f41381d8a49d614148d117cdb",
+  "comch_pinned": true,
+  "convention": "McClure-Smith",
+  "k": 4,
+  "n": 4,
+  "p": 2,
+  "q": -4,
+  "s": -4,
+  "terms": [
+    [1, [[0, 1, 2, 3, 4], [4, 5, 6, 7, 8]]]
+  ],
+  "terms_sha256": "fdac4859a8bd31376952572810b7c1c73d2de677b883882b7ec8f970c17fa835"
+}

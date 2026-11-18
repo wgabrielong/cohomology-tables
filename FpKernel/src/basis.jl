@@ -34,20 +34,56 @@ is essential: its V-column is a cocycle whose pivot is unowned by B^d, and the
 essential cocycles of degree d are a basis of H^d.
 =#
 
-"Whether `p` is a prime (trial division; the primes here are small)."
+"""
+    is_prime(p) -> Bool
+
+Whether `p` is a prime, by trial division up to √p: at most about 23,000
+divisions for `p ≤ MAX_PRIME`, about 1.5·10^9 (about a second) for a prime
+near `typemax(Int)`. The loop compares `q ≤ p ÷ q`, never forms `q^2`: with
+`q * q ≤ p` the square overflowed past q = 3,037,000,499, so a prime above
+3,037,000,499^2 (such as 9223372036854775783, the largest `Int` prime) made it
+loop forever. The entry points refuse a `p` above [`MAX_PRIME`](@ref) before
+calling it.
+"""
 function is_prime(p::Integer)
   p < 2 && return false
   p < 4 && return true
   iseven(p) && return false
   q = 3
-  while q * q <= p
+  while q <= p ÷ q                     # q^2 <= p, without forming q^2
     p % q == 0 && return false
     q += 2
   end
   return true
 end
 
+"""
+    MAX_PRIME
+
+The largest prime FpKernel computes over: 2^31 − 1 = 2147483647 (itself a
+prime). For `p ≤ MAX_PRIME` a product of two residues plus a residue,
+(p − 1)^2 + (p − 1) < 2^62, fits in an `Int`, which the reductions (linalg.jl),
+the cup products, the Bockstein and the May–Steenrod evaluator rely on; above
+about 3.04·10^9 those products overflow (at p = 4294967311, `betti_numbers` of
+RP^2 broke an internal invariant of the reduction). And [`is_prime`](@ref)
+decides such a `p` in microseconds. The functions that validate a prime refuse
+a larger `p` with an `ArgumentError` before testing it for primality: those
+that check it with `_check_prime` (`reduce_coboundaries`, hence
+`own_cohomology`, `betti_numbers` and the gate; the Bockstein functions;
+`expected_bockstein_rank`; the manifold decision's prime), the May–Steenrod
+chain functions (`steenrod_chain`, `power_cochain`, `power_matrix`, `power`),
+`heavy_stub_record` and `coefficient_prime`. The arithmetic primitives that
+take a modulus (`modp`, `axpy`, `cup`, `coboundary`, ...) validate nothing and
+assume it. The catalogue uses p ≤ 11.
+"""
+const MAX_PRIME = 2^31 - 1
+
+# A prime of an entry point, as an Int: an ArgumentError unless p ≤ MAX_PRIME
+# (checked first, so that an absurd p is refused at once instead of being tested
+# by trial division) and p is prime.
 function _check_prime(p::Integer)
+  p <= MAX_PRIME ||
+    throw(ArgumentError("p = $p exceeds MAX_PRIME = $MAX_PRIME, the largest prime FpKernel computes over"))
   is_prime(p) || throw(ArgumentError("p = $p is not a prime"))
   return Int(p)
 end
@@ -376,6 +412,42 @@ question: see [`is_cocycle`](@ref).)
 is_basis(S::StoredCohomology) =
   all(d -> is_independent(S.bases[d + 1]) && S.bases[d + 1].m == betti(S, d),
       0:dimension(S.K))
+
+# The fail-closed preconditions of every operation in stored coordinates (β in
+# bockstein.jl, Sq^k in sq.jl, P^k in powers.jl), for its source and target
+# degrees: the gate's checks 2 and 3 guarantee both for a record, and these keep
+# a StoredCohomology built by hand (`stored_cohomology` checks neither) from
+# yielding a "matrix in the stored basis" of something that is not a basis.
+
+# The stored classes of degree d (if 0 <= d <= dim) must be independent modulo
+# the coboundaries, and dim H^d of them. Cheap: StoredBasis has recorded both, so
+# nothing is built; the operations call it before their zero-group fast paths.
+function _require_basis(S::StoredCohomology, d::Int)
+  0 <= d <= dimension(S.K) || return nothing
+  b = S.bases[d + 1]
+  (isempty(b.dependent) && b.m == betti(S, d)) ||
+    throw(ArgumentError("the stored classes of degree $d are not a basis of H^$d(K; F_$(S.p)): " *
+                        "$(b.m) classes for dim H^$d = $(betti(S, d))" *
+                        (isempty(b.dependent) ? "" :
+                         "; class(es) $(join(b.dependent, ", ")) depend on the earlier ones")))
+  return nothing
+end
+
+# The stored representatives of degree d (if 0 <= d <= dim) must be cocycles:
+# with _require_basis, they and B^d then span the cocycles, so `coords` of a
+# cocycle succeeds and is unique. Without it, `coords` against a non-cocycle
+# "basis" could fail, or succeed in a meaningless basis. One coboundary per
+# class, so the operations call it for the target degree after their fast paths
+# (and check the source classes they use one by one).
+function _require_cocycles(S::StoredCohomology, d::Int)
+  0 <= d <= dimension(S.K) || return nothing
+  for (j, z) in enumerate(S.reps[d + 1])
+    is_cocycle(S.K, d, z, S.p) ||
+      throw(ArgumentError("stored class $j ($(S.labels[d + 1][j])) of degree $d is not a " *
+                          "cocycle mod $(S.p)"))
+  end
+  return nothing
+end
 
 """
     coords(S::StoredCohomology, d, z) -> Vector{Int}

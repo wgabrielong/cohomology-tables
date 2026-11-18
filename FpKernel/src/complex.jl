@@ -461,3 +461,83 @@ Whether `δα = 0` over F_p (or over Z when `p == 0`).
 """
 is_cocycle(K::SimplicialComplex, d::Integer, α::SparseVec, p::Integer) =
   iszero(coboundary(K, d, α, p))
+
+### -------------------------------------------------------------------------
+### Links (Stage 3: the closed-manifold decision in wu.jl builds on these)
+### -------------------------------------------------------------------------
+
+"""
+    link_facets(K, face) -> Vector{Vector{Int}}
+
+The facets of the link lk_K(τ) = {σ ∈ K : σ ∩ τ = ∅, σ ∪ τ ∈ K} of the face
+τ = `face`, in K's own vertex labels: the sets F ∖ τ for the facets F of K that
+contain τ, each ascending, the list in lexicographic order. These sets are the
+facets of the link even when K is not pure (F ∖ τ ⊆ F′ ∖ τ would give F ⊆ F′).
+The result is empty exactly when τ is a facet of K, whose link {∅} has no
+non-empty face.
+
+`face` must be a non-empty, strictly ascending vertex vector that is a face of
+K; anything else throws an `ArgumentError`. The cost is proportional to the
+star of τ, which is walked upwards through the cofaces (`K.coface_ptr`), so
+taking the link of every face of a complex costs about Σ_σ 2^(dim σ + 1) steps.
+Build the link as a complex with `complex_from_facets(link_facets(K, τ))`
+(which relabels its vertices 0:m-1).
+"""
+function link_facets(K::SimplicialComplex, face::AbstractVector)
+  τ, j = _link_face_arg(K, face)
+  out = Vector{Int}[]
+  for σ in _link_star_facets(K, length(τ) - 1, j)
+    length(σ) == length(τ) && continue          # τ is itself a facet: its link is {∅}
+    push!(out, [v for v in σ if !insorted(v, τ)])
+  end
+  return sort!(out)
+end
+
+# `face` as a Vector{Int}, and its number in K, after checking that it names a
+# face of K; throws an ArgumentError saying what is wrong otherwise.
+function _link_face_arg(K::SimplicialComplex, face::AbstractVector)
+  isempty(face) && throw(ArgumentError("link_facets needs a non-empty face"))
+  all(v -> v isa Integer && typemin(Int) <= v <= typemax(Int), face) ||
+    throw(ArgumentError("face $face is not a vector of integer vertex labels"))
+  τ = Vector{Int}(face)
+  for k in 2:length(τ)
+    τ[k] > τ[k - 1] ||
+      throw(ArgumentError("face $τ is not strictly ascending; a face is a sorted vertex vector"))
+  end
+  d = length(τ) - 1
+  d <= dimension(K) ||
+    throw(ArgumentError("face $τ has $(d + 1) vertices but K has dimension $(dimension(K)), " *
+                        "so it is not a face of K"))
+  j = face_index(K, d, τ)
+  j == 0 && throw(ArgumentError("$τ is not a face of K"))
+  return τ, j
+end
+
+# The facets of K that contain the j-th d-face (the maximal faces of its star),
+# each a vertex vector held by K (do not mutate), ascending by (dimension, index).
+# Walks the cofaces level by level; a face with no coface is a facet.
+function _link_star_facets(K::SimplicialComplex, d::Int, j::Int)
+  D = dimension(K)
+  1 <= j <= n_faces(K, d) || throw(ArgumentError("no $d-face number $j in K"))
+  out = Vector{Int}[]
+  level = [j]
+  for e in d:D
+    isempty(level) && break
+    if e == D
+      append!(out, (face(K, D, t) for t in level))
+      break
+    end
+    ptr, cidx = K.coface_ptr[e + 1], K.coface_idx[e + 1]
+    next = Int[]
+    for t in level
+      lo, hi = ptr[t], ptr[t + 1] - 1
+      if hi < lo
+        push!(out, face(K, e, t))
+      else
+        append!(next, view(cidx, lo:hi))
+      end
+    end
+    level = unique!(sort!(next))
+  end
+  return out
+end

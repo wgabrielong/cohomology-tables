@@ -20,7 +20,8 @@ and `Test`: no OSCAR, no `CohomologyTables`.
   `d_i σ` deletes the vertex at 0-based position `i`.
 * Coboundary: `(δα)(σ) = Σ_i (−1)^i α(d_i σ)`.
 * Cup: `(α ∪ β)(v_0..v_{a+b}) = α(v_0..v_a)·β(v_a..v_{a+b})`, no sign.
-* A modulus `p` is a prime, or `0` meaning the integers.
+* A modulus `p` is a prime, at most `MAX_PRIME` = 2^31 − 1 (so that a product
+  of two residues fits in an `Int`), or `0` meaning the integers.
 * Coordinates are always in the **stored basis** of a ring record, classes
   numbered from 1 within each degree, as `structure_constants` numbers them.
 * Faces are numbered 1..f_d within each degree in [`DEFAULT_ORDER`](@ref)
@@ -67,6 +68,11 @@ and `Test`: no OSCAR, no `CohomologyTables`.
   `own_cohomology(K, p)` (own-basis mode, same type)
 * `coords(S, d, z)` (stored-basis coordinates; throws unless `z` reduces to 0),
   `cochain(S, d, x)`, `n_classes(S, d)`, `betti(S, d)`, `is_basis(S)`, `is_prime(p)`
+  (trial division, overflow-safe for every `Int`)
+* `MAX_PRIME` (2^31 − 1): every function that validates a prime (the
+  reductions, the gate, the Bockstein, the chains and `power*`, the manifold
+  decision's prime, `heavy_stub_record`, `coefficient_prime`) refuses a larger
+  `p` with an `ArgumentError` before testing it for primality
 
 # Cup products (cup.jl)
 
@@ -135,13 +141,93 @@ and `Test`: no OSCAR, no `CohomologyTables`.
   order and canonicalise with `sparse_mod` before using `pivot`, `v[i]`,
   `iszero`, `==` or `axpy` on the result (the reductions canonicalise for you).
 
-# Stage 3
+# Steenrod squares (sq.jl)
 
-Stage 3 fills in `sq.jl` (Sq^k, p = 2), `bockstein.jl` (β), `maysteenrod.jl`
-(the May–Steenrod chains, built natively: contract Amendment 1), `powers.jl`
-(P^k, evaluating maysteenrod.jl's chains) and `wu.jl` (Wu and Stiefel–Whitney
-classes). No file is read at run time: the ComCH tables in
-`data/steenrod_chains/` are a test-only cross-check of maysteenrod.jl.
+* `sq_cochain(K, n, k, α)`: the F_2 cochain `Sq^k α = α ∪_{n−k} α`, by the cup-i
+  coproduct of Medina-Mardones (arXiv:2105.08025, Def. 7), evaluated pairwise
+  over the support of `α`; `k == 0` is the identity, `k > n` or `n + k > dim` give 0
+* `sq(S, k, (n, i))`, `sq_matrix(S, k, n)`: Sq^k of stored classes in stored
+  coordinates (`S` over F_2), the matrix of size
+  `(n_classes(S, n + k), n_classes(S, n))`; nothing is built when a group is 0
+
+Every operation in stored coordinates (Sq, β, P^k) fails closed on a
+`StoredCohomology` built by hand: the stored classes of its source and target
+degrees must be bases (checked before the zero-group fast path), and the target
+representatives cocycles (checked after it), else an `ArgumentError`.
+
+# The Bockstein (bockstein.jl)
+
+* `bockstein_cochain(K, n, α, p)` (the residue lift of `α`) and
+  `bockstein_of_lift(K, n, A, p)` (an explicit integer lift): `(δA)/p mod p`,
+  after checking that p divides every entry of the integral `δA`
+* `bockstein(S, (n, i))`, `bockstein_matrix(S, n)`: β in stored coordinates, for
+  every p (2 included); nothing is built when a group is 0
+* `expected_bockstein_rank(H, n, p)`: the number of invariant factors of
+  H_n(K; Z) with p-adic valuation 1, read from a `homology.Z` record: the rank of β
+
+# May–Steenrod chains (maysteenrod.jl)
+
+* `steenrod_chain(p, k, n)` → `SteenrodChain` (`p`, `k`, `n`, `N`, `terms`, each
+  `(c, [F_1, ..., F_p])`): the chain of Sq^k (p = 2) or P^k (odd p) on degree-n
+  cochains, on the standard N-simplex, built natively after
+  Kaufmann–Medina-Mardones as ComCH builds it (ComCH's MIT notice is in the
+  file); memoised, each call returns a copy. Throws an `ArgumentError` for
+  p > `MAX_PRIME` (before primality is tested), for instability (k > n at
+  p = 2, 2k > n at odd p, decided by comparison, so an absurd k never wraps into
+  a stable one), for an N or surjection degree that does not fit in an `Int`,
+  for N > `MAX_CHAIN_DIMENSION` (15), for p > `FpKernel._MAY_MAX_PRIME` (7, the
+  largest prime with 2p ≤ 15: above it only `P^0` is left, and its construction
+  escapes the next bounds), and beyond the work bounds
+  `FpKernel._MAY_MAX_SURJECTIONS` (10^5 surjections in ψ) and
+  `FpKernel._MAY_MAX_WORK` (10^9 (surjection, cut) pairs), which also refuse some
+  stable requests with N far below 15 (`P^0` at p = 7 on degree 2); every
+  request is built or refused within about a second
+* `chain_terms_sha256(c)`: the `terms_sha256` of ComCH's reference tables in
+  `data/steenrod_chains/`, which only the tests read
+
+# Reduced powers (powers.jl)
+
+* `power_cochain(K, n, k, α, p; koszul)`, `power(S, k, (n, i); koszul)`,
+  `power_matrix(S, k, n; koszul)`: P^k (odd p), or Sq^k (p = 2), by evaluating
+  `steenrod_chain(p, k, n)`: `(Op α)(σ) = ε Σ_t c_t ∏_j α(σ|F_j)`, with
+  `koszul = KOSZUL_DEFAULT = true` (ε = (−1)^(n·p(p−1)/2), decided by the
+  suspension tests). They throw for instability even when a group is 0: such a
+  slot is recorded as zero by degree, never computed. When they build the chain
+  they throw wherever `steenrod_chain` does, `FpKernel._MAY_MAX_PRIME` and the
+  work bounds included
+
+# Manifolds, Wu and Stiefel–Whitney classes (wu.jl, and complex.jl)
+
+* `link_facets(K, face)` (complex.jl): the facets of the link of a face, in K's labels
+* `closed_manifold(K)` → `ManifoldDecision` (`closed`, `dimension`, `failed`, a
+  witness; `criterion` = `MANIFOLD_CRITERION`; `facets_sha256`, the SHA-256 of
+  `canonical_text(K)`, naming the complex decided): whether K is a connected closed
+  F_2-homology manifold, decided from the facets alone (pure, connected, every
+  (n−1)-face in two facets, every link of a face of dimension ≤ n−2 an F_2-homology
+  sphere). In dimension 0 the point is one, S^0 is not. The link checks cost about
+  f_n·3^(n+1) facet subsets, charged link by link: once the links built would pass
+  `FpKernel._W_MAX_LINK_WORK` (2^25, a few seconds; the catalogue needs at most
+  9.1 million in all) it throws an `ArgumentError` instead; a complex failing at
+  a face before that is decided
+* `wu_classes(S, sqm; decision)`, `stiefel_whitney(S, sqm, v; decision)`: v_0..v_n
+  and w = Sq(v) in stored coordinates, `sqm(k, m)` being the matrix of Sq^k on
+  H^m (the records pass `(k, m) -> sq_matrix(S, k, m)`). They fail closed on
+  their own: they check the algebra (H^n = F_2, the unit, and in `wu_classes`
+  non-degenerate pairings) and that `S.K` is decided closed, by
+  `closed_manifold(S.K)` unless the caller passes that `decision` (accepted only
+  when its `facets_sha256` is S.K's)
+
+# Steenrod records (steenrod_record.jl)
+
+* `steenrod_record(g::GateResult, p; provenance)` → `Dict` for `json_string`:
+  the record of a (space, p) whose gate passed (the slot ledger, every operation
+  of every computed slot, `zero_by_degree`, at p = 2 `manifold`, `wu` and
+  `stiefel_whitney`, `method`, `checks`, `provenance`, `cost`)
+* `heavy_stub_record(space, p; provenance)`: the `not computed` record of a
+  heavy space, which has no ring record; `steenrod_record_path(dir, stem, p)`
+  (`<stem>.F<p>.steenrod.json`); `STEENROD_RECORD_SCHEMA`,
+  `STEENROD_PROVENANCE_KEYS` (scripts/export_steenrod.jl computes the
+  provenance and writes the files)
 """
 module FpKernel
 
@@ -159,6 +245,7 @@ include("bockstein.jl")
 include("maysteenrod.jl")
 include("powers.jl")
 include("wu.jl")
+include("steenrod_record.jl")
 
 "The FpKernel version, from its Project.toml."
 kernel_version() = pkgversion(@__MODULE__)
@@ -173,7 +260,7 @@ export SparseVec, modp, inv_mod, pivot, sparse_mod, sparse_from_dense, dense,
        check_sparse, axpy, linear_combination, reduce_mod, Echelon, reduce_vec,
        in_span, add_reduced!
 # cohomology bases and products
-export is_prime, CoboundaryReduction, reduce_coboundaries, betti_numbers,
+export is_prime, MAX_PRIME, CoboundaryReduction, reduce_coboundaries, betti_numbers,
        is_coboundary, StoredBasis, is_independent, coords, StoredCohomology,
        stored_cohomology, own_cohomology, n_classes, betti, is_basis, cochain,
        cup, product_table
@@ -188,5 +275,16 @@ export GATE_PRIMES, CHECK_NAMES, VERTEX_ORDER_CONVENTION, CANONICALIZATION, MAX_
        GateResult, passed, verdict, PreparedComplex, prepare_complex, prepare_text,
        parsed_complex, gate, stored_products, GATE_REPORT_HEADER, gate_message,
        gate_report_row, kernel_version
+# Steenrod operations
+export sq_cochain, sq, sq_matrix, bockstein_cochain, bockstein_of_lift, bockstein,
+       bockstein_matrix, expected_bockstein_rank, SteenrodChain, steenrod_chain,
+       chain_terms_sha256, MAX_CHAIN_DIMENSION, KOSZUL_DEFAULT, power_cochain, power,
+       power_matrix
+# manifolds, Wu and Stiefel–Whitney classes
+export link_facets, ManifoldDecision, MANIFOLD_CRITERION, closed_manifold, wu_classes,
+       stiefel_whitney
+# Steenrod records
+export STEENROD_RECORD_SCHEMA, STEENROD_PROVENANCE_KEYS, steenrod_record, heavy_stub_record,
+       steenrod_record_path
 
 end # module

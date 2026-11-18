@@ -249,12 +249,15 @@ end
     coefficient_prime(coefficients) -> Int
 
 The prime `p` of a coefficient symbol `"F_p"` (as in a record's `coefficients`
-field); throws for anything else (`"Z"`, `"Q"`, a non-prime).
+field); an `ArgumentError` for anything else (`"Z"`, `"Q"`, a non-prime, a `p`
+above [`MAX_PRIME`](@ref), refused before it is tested for primality).
 """
 function coefficient_prime(c::AbstractString)
   m = match(r"^F_([0-9]+)$", c)
   isnothing(m) && throw(ArgumentError("coefficients \"$c\" are not F_p"))
-  p = parse(Int, m.captures[1])
+  p = tryparse(Int, m.captures[1])              # nothing beyond typemax(Int)
+  !isnothing(p) && p <= MAX_PRIME ||
+    throw(ArgumentError("coefficients \"$c\": the prime exceeds MAX_PRIME = $MAX_PRIME"))
   is_prime(p) || throw(ArgumentError("coefficients \"$c\": $p is not a prime"))
   return p
 end
