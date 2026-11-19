@@ -14,15 +14,21 @@ scripts/export_facets.jl writes and git ignores; without it they are skipped
 with a warning, never silently passed. With it, the last one gates all 990
 (space, p) pairs and pins the 22 on which check 4 is vacuous.
 
-Then the Stage 3 and 4 files, included inside the top-level testset (each also
+Then the Stage 3 to 5 files, included inside the top-level testset (each also
 runs on its own): test_sq.jl (with Stage 4's Sq suspension tests, through
 sq.jl), test_bockstein.jl, test_maysteenrod.jl, test_powers.jl, test_wu.jl,
 test_steenrod_records.jl, test_checks.jl (the record checks, with all 990
-catalogue pairs) and test_release_records.jl (the Steenrod records committed
-under records/; it skips loudly while there are none, until Stage 5). Their
-catalogue parts read cache/canonical/ and records/ (test_maysteenrod.jl also
-data/steenrod_chains/) and skip loudly without them; whatever they write goes
-under mktempdir().
+catalogue pairs), test_release_records.jl (the Steenrod records committed
+under records/, and MANIFEST.tsv's Steenrod columns; it skips loudly while
+there are none, as before Stage 5) and test_steenrod_manifest.jl
+(scripts/steenrod_manifest.jl on built inputs, and on forged copies of the
+release's records). Their catalogue parts read cache/canonical/ and records/
+(test_maysteenrod.jl also data/steenrod_chains/) and skip loudly without them;
+whatever they write goes under mktempdir().
+
+test_release_forgery.jl is not included, for its cost (about two minutes): it
+is the forgery analysis behind docs/STEENROD.md's account of what the checks
+cover, and runs on its own.
 =#
 
 include(joinpath(@__DIR__, "helpers.jl"))
@@ -969,4 +975,7 @@ include(joinpath(@__DIR__, "helpers.jl"))
   # commits them under records/)
   include(joinpath(@__DIR__, "test_checks.jl"))
   include(joinpath(@__DIR__, "test_release_records.jl"))
+  # Stage 5: the writer of MANIFEST.tsv's Steenrod columns, on built inputs (its check
+  # of the real records/MANIFEST.tsv is in test_release_records.jl)
+  include(joinpath(@__DIR__, "test_steenrod_manifest.jl"))
 end

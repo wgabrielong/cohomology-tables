@@ -17,6 +17,13 @@ each of `ZZ`, `QQ`, `GF(2)`, `GF(3)`, `GF(5)`, `GF(7)` and `GF(11)`. **No triang
 are stored in this repository** — models are built by Sage or downloaded on
 first use and cached outside the repo.
 
+The release also has the **Steenrod operations** `Sq^k`, `β` and `P^k`, and the
+Wu and Stiefel–Whitney classes of the closed manifolds, computed by `FpKernel`, a
+separate kernel that does not load OSCAR; see [docs/STEENROD.md](docs/STEENROD.md).
+They add **1020 JSON records**: 990 computed, one for each computable space over
+each of `GF(2)`, `GF(3)`, `GF(5)`, `GF(7)` and `GF(11)`, and 30 `not computed`
+stubs for the six heavy spaces. That makes **3792 JSON records** in all.
+
 ```julia
 julia> X = simplicial_cohomology_ring("K3_16", lutz("K3_16"), GF(7));
 julia> print_report(X)      # the 22 x 22 intersection form of K3 mod 7
@@ -52,7 +59,7 @@ checks: unit law and graded commutativity hold
 [Coverage](#coverage-the-catalogue-of-spaces) ·
 [Completeness](#completeness-of-the-computations) ·
 [Correctness](#correctness) · [Computing a space](#computing-a-space) ·
-[Homology](#homology) ·
+[Homology](#homology) · [Steenrod operations](#steenrod-operations) ·
 [Your own complex](#using-your-own-simplicial-complex) ·
 [Records](#generated-records) · [Reading the output](#reading-the-output) ·
 [Time budget](#time-budget) ·
@@ -104,11 +111,27 @@ julia test/runtests.jl                  # offline checks; no network, no Sage
 julia test/runtests.jl --online         # + Sage and Manifold Page checks
 ```
 
-The first line should print 204 entries, the second should report 5793 passing
-checks. Neither needs Sage or a network connection: the 2772 records under
-`records/` are committed — 1386 cup product rings and 1386 homology records — so
-every computed result can be read straight from the repository. Sage and the
-network are needed only to rebuild a complex and recompute from it.
+The first line should print 204 entries, the second should report 7833 passing
+checks. Neither needs Sage or a network connection: the 3792 records under
+`records/` are committed — 1386 cup product rings, 1386 homology records and
+1020 Steenrod records — so every computed result can be read straight from the
+repository. Sage and the network are needed only to rebuild a complex and
+recompute from it.
+
+The Steenrod records have a suite of their own, in FpKernel's environment. Set
+that environment up once, then run the suite:
+
+```bash
+julia --project=FpKernel -e 'using Pkg; Pkg.instantiate()'
+julia --project=FpKernel FpKernel/test/runtests.jl
+```
+
+With the facet cache in place it should report 16345 passing checks. Its
+catalogue parts, which include regenerating every Steenrod record, read
+`cache/canonical/`, the canonical facets of the 198 spaces. `cache/` is
+gitignored, since those are facet lists; `scripts/export_facets.jl` writes them,
+in the main environment, with Sage and, the first time, the network. Without the
+cache those parts are skipped, each with a warning, never passed silently.
 
 ### Using it from Julia
 
@@ -249,16 +272,19 @@ catalogue.
 
 What is actually computed, and what is not.
 
-| | spaces | ring + cup products | homology |
-|---|---:|---|---|
-| catalogue, computable | **198** | all seven rings | all seven rings |
-| catalogue, marked `heavy` | **6** | none | none |
-| **total** | **204** | | |
+| | spaces | ring + cup products | homology | Steenrod (`GF(2)`, `GF(3)`, `GF(5)`, `GF(7)`, `GF(11)`) |
+|---|---:|---|---|---|
+| catalogue, computable | **198** | all seven rings | all seven rings | all five |
+| catalogue, marked `heavy` | **6** | none | none | not-computed stubs |
+| **total** | **204** | | | |
 
 For the 198 computable entries the corpus is uniform: every space has a
 cohomology ring **and** homology over `ZZ`, `QQ`, `GF(2)`, `GF(3)`, `GF(5)`,
 `GF(7)` and `GF(11)` — 1386 records of each kind. There are no partial spaces
-and no ring left to a single coefficient ring.
+and no ring left to a single coefficient ring. Each of them also has a Steenrod
+record over each of the five finite fields, 990 in all, and every one is
+complete: no operation in them is `not computed` (see
+[Steenrod operations](#steenrod-operations)).
 
 Three qualifications on what a ring record contains:
 
@@ -344,16 +370,26 @@ What the table shows:
   degree. `HMT_32`, whose torsion is entirely 2-primary, takes 57 seconds over
   `GF(2)` and 6.9 over `GF(7)`.
 
-Of the 197 computable spaces, exactly three exceeded the 300-second export
-budget over `ZZ` and were re-exported under a 30-minute budget instead:
-`HMT_32`, `S^2 x Poincare sphere` and `Hom_C6_compl_K5_small`. `HMT_32` at just
-over 17 minutes is the slowest of the 197 in any coefficient ring.
+Before `M(Z/11,2)` and `GF(11)` were added, 197 spaces were computable, and
+exactly three of them exceeded the 300-second export budget over `ZZ`:
+`HMT_32`, `S^2 x Poincare sphere` and `Hom_C6_compl_K5_small`. The budget
+covers more than the table above measures: exporting a ring record also runs
+its consistency checks. The three were re-exported over `ZZ`, `QQ`, `GF(2)`,
+`GF(3)`, `GF(5)` and `GF(7)` under a 30-minute budget instead. The slowest of
+those 18 re-exports was `HMT_32` over `ZZ`, at 1033 seconds, just over 17
+minutes; the table's 1039 is a separate measurement. These figures predate
+`M(Z/11,2)` and `GF(11)`. The ring and homology records carry no computation
+times, and the commit that added both reports only totals for re-exporting all
+2772 records: about two hours of work in about 75 minutes, in four parallel
+lanes, with no skips.
 
 ### The six that are missing
 
 `PG64`, `PG128`, `AG_5_3`, `Hom_C5_K5`, `Hom_C6_compl_K5` and
-`Hom_n9_655_compl_K4` have **no records of either kind**, and no `MANIFEST.tsv`
-row. They are marked `heavy` because they were measured not to finish:
+`Hom_n9_655_compl_K4` have **no ring or homology records**, and no
+`MANIFEST.tsv` row. Each has five Steenrod records, one per prime, but they are
+`not computed` stubs: without a ring record there is no basis to express an
+operation in. They are marked `heavy` because they were measured not to finish:
 `catalogue()` includes them, `catalogue(; heavy = false)` does not, and the
 drivers skip them unless you pass `--all` or name one with `--only`. They stay
 in the catalogue because they are legitimate spaces, not because they finish.
@@ -424,7 +460,24 @@ disagreements.**
 | Cup product laws: unit, graded commutativity (`check_ring`) | every ring record | all pass |
 | Universal coefficients: `dim H^d(K;F)` against the integral homology | every space, `QQ` and the five fields | 4782 / 4782 agree |
 | Euler characteristic against the f-vector | every space | all pass |
-| Test suite | offline / online | 5793 / 5850 pass |
+| Test suite | offline / online | 7833 / 7890 pass |
+
+### The Steenrod records
+
+`FpKernel`, which computes the Steenrod records, loads neither OSCAR nor this
+package. Before computing anything it re-checks every stored basis it uses, on
+all 990 (space, prime) pairs: the facet hash, that each representative is a
+cocycle, their independence and number, and their Alexander–Whitney products
+against the stored `structure_constants` (where stored: 22 of the records store
+none). Every computed record then carries
+`checks`, identities its own data must satisfy, such as `Sq^1` against a
+Bockstein computed by a second route, the ranks of `Sq^1` and `β` against the
+integral torsion, the Adem relations and Wu's formula. Over the release they
+give 2091 `pass`, 0 `fail` and 4047 `not_applicable`. At `p = 2` an independent
+implementation in standard-library Python, `oracle/sq_oracle.py`, agrees exactly
+with all 1810 `Sq` entries; at odd `p` there is no second route. See
+[docs/STEENROD.md](docs/STEENROD.md#checks) for the definitions and for what the
+checks do not cover.
 
 ### What is *not* independent
 
@@ -476,7 +529,7 @@ Worth recording, because each was found by a check rather than by reading:
 ### Reproducing
 
 ```bash
-julia test/runtests.jl --online                         # 5850 checks
+julia test/runtests.jl --online                         # 7890 checks
 julia scripts/verify_homology.jl --deep                # cheap pass + integral oracle
 julia scripts/verify_homology.jl --cross                # the ten-ring cross-check
 julia scripts/fetch_sources.jl                         # 157 input hashes
@@ -671,6 +724,71 @@ the input this repository does not ship. Cohomology is safe by the dual accident
 
 ---
 
+## Steenrod operations
+
+For each of the 198 computable spaces and each prime `p` = 2, 3, 5, 7, 11,
+`records/` also holds its Steenrod operations over `GF(p)`, as matrices in the
+basis that its ring record over `GF(p)` names: `Sq^k` at `p = 2`, the Bockstein
+`β` and the reduced powers `P^k` at odd `p`, and at `p = 2`, on the 178
+complexes decided to be closed manifolds, the Wu classes `v` and the
+Stiefel–Whitney classes `w = Sq(v)`. They are computed by `FpKernel/`, a Julia
+package of its own that depends only on `SHA`, `JSON3` and `Test`.
+
+The record is `<slug>_<digest>.F<p>.steenrod.json`, beside the ring record
+`<slug>_<digest>.F<p>.json` whose basis it uses: 198 × 5 = 990 computed
+records. The six heavy spaces have no ring record, so each gets five
+`not computed` stubs, 30 in all. Every operation a record covers is `computed`
+(its matrix is stored, zero images included), `zero_by_degree` (with the
+reason) or `not computed`, never zero by default; no operation in the release
+is `not computed`. Two columns of `records/MANIFEST.tsv`, `steenrod_ranks` and
+`stiefel_whitney`, sum the records up without reference to a basis: the rank
+of each non-zero operation, and the non-zero Stiefel–Whitney classes. Three
+rows, with their `space`:
+
+```
+RP^4     2:Sq^1(1)=1 2:Sq^1(3)=1 2:Sq^2(2)=1    w1 w4
+L(3,1)   3:beta(1)=1                            1
+CP^3     2:Sq^2(2)=1 3:P^1(2)=1                 1
+```
+
+On `RP^4`, `Sq^1 : H^3 → H^4` has rank 1 over `GF(2)`, and `w = 1 + w_1 + w_4`;
+on `L(3,1)`, `β : H^1 → H^2` has rank 1 over `GF(3)`; on `CP^3`,
+`P^1 : H^2 → H^6` has rank 1 over `GF(3)`, since `P^1 y = y^3`, and `w = 1`.
+
+Every computed record carries `checks`: eleven identities its own data must
+satisfy at `p = 2` and five at odd `p`, from `Sq^n x = x^2` for `|x| = n` and
+the Adem relations to `ββ = 0` and `P^k x = x^p` for `|x| = 2k`. Over the
+release they give 2091 `pass`, 0 `fail` and 4047 `not_applicable`;
+`not_applicable` means that nothing the check compares could be made to fail by
+the record's own data, or that its precondition (a closed manifold, say) does
+not hold. At `p = 2`, `oracle/sq_oracle.py`, an independent implementation in
+standard-library Python, agrees exactly with all 1810 `Sq` entries. At odd `p`
+there is no second route; see [Independence](docs/STEENROD.md#independence).
+
+With FpKernel's environment set up (see [Checking it works](#checking-it-works))
+and `WORK` a directory outside the repository:
+
+```bash
+julia --project=FpKernel scripts/export_steenrod.jl --out "$WORK/steenrod" --report "$WORK/export.tsv"
+julia --project=FpKernel FpKernel/test/test_release_records.jl   # the release test
+julia --project=FpKernel FpKernel/test/runtests.jl               # the FpKernel suite
+```
+
+The exporter writes all 1020 records afresh; with `--out records` it is the
+command that made the release. The release test checks `records/` as a whole:
+the file set, the SHA-256 bindings, that no check fails, one provenance and the
+`MANIFEST.tsv` columns. It also regenerates every computed record and compares
+it with the committed one. The exporter, and that regeneration, read the facet
+cache `cache/canonical/`.
+
+[docs/STEENROD.md](docs/STEENROD.md) describes it all in full:
+[the record](docs/STEENROD.md#the-record), the
+[conventions and signs](docs/STEENROD.md#conventions-and-signs), the
+[checks](docs/STEENROD.md#checks) and how to
+[reproduce the release](docs/STEENROD.md#reproducing).
+
+---
+
 ## Using your own simplicial complex
 
 Anything that produces an OSCAR `SimplicialComplex` works. Give the **maximal
@@ -742,15 +860,21 @@ faces, in dimensions where cohomology is non-zero, from which the complex cannot
 be reconstructed. Nothing else about the input is stored beyond its f-vector and
 hash.
 
-There are two record families, distinguished by a token in the filename:
-`<slug>_<digest>.<coeff>.json` holds a cup product ring, and
-`<slug>_<digest>.homology.<coeff>.json` holds homology. Both are generated over
-the same fixed grid — `ZZ`, `QQ`, `GF(2)`, `GF(3)`, `GF(5)`, `GF(7)`, `GF(11)`.
+There are three record families, distinguished by a token in the filename:
+`<slug>_<digest>.<coeff>.json` holds a cup product ring,
+`<slug>_<digest>.homology.<coeff>.json` holds homology, and
+`<slug>_<digest>.F<p>.steenrod.json` holds Steenrod operations. The first two
+are generated over the same fixed grid — `ZZ`, `QQ`, `GF(2)`, `GF(3)`, `GF(5)`,
+`GF(7)`, `GF(11)`.
 Homology
 records carry groups, invariant factors, Betti numbers and torsion, with **no
 representatives** and no `vertex_order_convention` (homology does not depend on
 the vertex order). As shipped that is 1386 of each, 2772 records over 198
-spaces, about 47 MB.
+spaces, about 47 MB. The Steenrod records cover the five finite fields, in the
+bases of the ring records over them, and `scripts/export_steenrod.jl` writes
+them (see [Steenrod operations](#steenrod-operations)): 1020 records, 990
+computed and 30 `not computed` stubs for the six heavy spaces, about 8 MB. In
+all, `records/` holds 3792 records, about 55 MB.
 
 ```bash
 julia scripts/export_records.jl                  # ring records + MANIFEST.tsv
@@ -782,6 +906,17 @@ Treat a record's representatives as one valid answer, not as a fingerprint. See
 `MANIFEST.tsv` also carries `f_vector` and `integral_homology` columns. Those
 are invariants of the space rather than of a labelling, which is what lets
 `regenerate_sage.jl` check the nine non-reproducible surfaces meaningfully.
+
+Two more columns, `steenrod_ranks` and `stiefel_whitney`, sum up the Steenrod
+records in the same basis-free way. `steenrod_ranks` lists the rank of every
+non-zero operation over the five primes as `<p>:<op>(<n>)=<r>`, or `none`:
+`2:Sq^1(1)=1` on `RP^2` says that `Sq^1 : H^1 → H^2` has rank 1 over `GF(2)`.
+`stiefel_whitney` lists the degrees of the non-zero Stiefel–Whitney classes in
+positive degree, as `w1 w2` on `RP^2`; it is `1` when `w = 1`, and `-` on a
+complex that is not decided a closed manifold. `scripts/steenrod_manifest.jl`
+writes the two columns from the Steenrod records and leaves every other byte of
+the file as it is; `--check` compares them without writing. `export_records.jl`
+cannot compute them, so when it rebuilds a row it carries the two values over.
 
 Both verification scripts read `records/MANIFEST.tsv` and fail loudly on a hash
 mismatch rather than warning: a mismatch means the upstream file changed, or your
@@ -976,28 +1111,44 @@ homology of the unsimplified complex, which is already minimal there
 ## Layout
 
 ```
-src/sources.jl             where models come from: Sage, the Manifold Page, arXiv
-src/spaces.jl              the catalogue -- one model per topological type
-src/canonical.jl           Smith normal form, labels, the wall-clock budget
-src/chain_complex.jl       the simplicial chain complex C_*(K; R)
-src/ring_tables.jl         canonical bases, cup product coordinates
-src/homology_tables.jl     homology groups, ranks, torsion
-src/report.jl              printing, ring identification, consistency checks
-src/records.jl             canonicalisation, hashing, JSON records
-src/CohomologyTables.jl    the module that ties them together
-scripts/run_tables.jl      the batch driver
-scripts/run_isolated.jl    driver with a hard per-space wall-clock kill
-scripts/export_records.jl  generate ring records and records/MANIFEST.tsv
-scripts/export_homology.jl generate homology records
-scripts/verify_homology.jl check homology against Polymake and published headers
-scripts/fetch_sources.jl   fetch Manifold Page sources, verify their hashes
-scripts/regenerate_sage.jl rebuild Sage models, verify hashes and version
-docs/CANONICALIZATION.md   the canonical form the hashes are taken over
-docs/PROVENANCE.md         where the complexes come from and what to cite
-records/                   generated ring and homology records (CC0-1.0)
-test/runtests.jl           checks against known cohomology and homology
-LICENSES/                  canonical licence texts, fetched by `reuse download`
-REUSE.toml                 per-path licensing; authoritative
+src/sources.jl               where models come from: Sage, the Manifold Page, arXiv
+src/spaces.jl                the catalogue -- one model per topological type
+src/canonical.jl             Smith normal form, labels, the wall-clock budget
+src/chain_complex.jl         the simplicial chain complex C_*(K; R)
+src/ring_tables.jl           canonical bases, cup product coordinates
+src/homology_tables.jl       homology groups, ranks, torsion
+src/report.jl                printing, ring identification, consistency checks
+src/records.jl               canonicalisation, hashing, JSON records
+src/CohomologyTables.jl      the module that ties them together
+FpKernel/src/*.jl            the Steenrod kernel, a package that never loads OSCAR:
+  FpKernel                   the module; its docstring is the API reference
+  complex linalg basis cup   complexes, linear algebra over F_p, bases, cup products
+  records gate               read the records; the gate re-checks each stored basis
+  sq bockstein               Sq^k by cup-i products; beta by the integral lift
+  maysteenrod powers         the May-Steenrod chains, ported from ComCH; P^k
+  wu                         closed manifolds; Wu and Stiefel-Whitney classes
+  checks steenrod_record     the record checks; the Steenrod record
+scripts/run_tables.jl        the batch driver
+scripts/run_isolated.jl      driver with a hard per-space wall-clock kill
+scripts/export_records.jl    generate ring records and records/MANIFEST.tsv
+scripts/export_homology.jl   generate homology records
+scripts/verify_homology.jl   check homology against Polymake and published headers
+scripts/fetch_sources.jl     fetch Manifold Page sources, verify their hashes
+scripts/regenerate_sage.jl   rebuild Sage models, verify hashes and version
+scripts/export_facets.jl     freeze the input complexes in the gitignored cache/
+scripts/export_steenrod.jl   generate the Steenrod records (FpKernel environment)
+scripts/steenrod_manifest.jl write the two Steenrod columns of records/MANIFEST.tsv
+scripts/steenrod_chains.py   make the chain tables with ComCH; --check needs no ComCH
+docs/CANONICALIZATION.md     the canonical form the hashes are taken over
+docs/PROVENANCE.md           where the complexes come from and what to cite
+docs/STEENROD.md             the Steenrod records: schema, conventions, signs, checks
+records/                     generated ring, homology and Steenrod records (CC0-1.0)
+data/steenrod_chains/        ComCH's reference chain tables, for the tests (CC0-1.0)
+oracle/                      an independent Python check of every Sq entry (p = 2)
+test/runtests.jl             checks against known cohomology and homology
+FpKernel/test/runtests.jl    the FpKernel suite, the release test among them
+LICENSES/                    canonical licence texts, fetched by `reuse download`
+REUSE.toml                   per-path licensing (oracle/ by its SPDX headers); authoritative
 ```
 
 ## API reference
@@ -1029,11 +1180,18 @@ REUSE.toml                 per-path licensing; authoritative
 ## Licensing
 
 The package source is **GPL-3.0-or-later**, because it depends on Oscar.jl,
-which is GPL-3.0-or-later. The computed ring records under `records/` are the
-author's own work and are released under **CC0-1.0**. Per-path licensing follows
-the [REUSE](https://reuse.software/) specification, and **`REUSE.toml` is the
-authoritative statement** — the single licence label GitHub shows in its sidebar
-is a display heuristic that cannot express a two-way split. No licence is
+which is GPL-3.0-or-later; `FpKernel/` and `oracle/` are under the same licence.
+The computed records under `records/` (ring, homology and Steenrod) are the
+author's own work and are released under **CC0-1.0**, and so are the reference
+tables in `data/steenrod_chains/`, data computed with ComCH. One file carries a
+second licence: `FpKernel/src/maysteenrod.jl` ports ComCH's May–Steenrod
+construction and keeps ComCH's MIT notice (Copyright (c) 2020 Anibal M.
+Medina-Mardones), so it is `GPL-3.0-or-later AND MIT`, and `LICENSES/MIT.txt`
+holds the MIT text. Per-path licensing follows
+the [REUSE](https://reuse.software/) specification. **`REUSE.toml` is the
+authoritative statement**, together with the SPDX headers of the three files in
+`oracle/`, which it does not cover. The single licence label GitHub shows in its
+sidebar is a display heuristic that cannot express a two-way split. No licence is
 asserted over the input complexes: this repository redistributes none of them,
 fetching Lutz's on demand into a gitignored cache and rebuilding Sage's by
 invoking the constructors. Lutz's Manifold Page states no licence terms for its
@@ -1060,4 +1218,15 @@ the per-catalogue citations.
   [arXiv:2401.09891](https://arxiv.org/abs/2401.09891).
 * A. Hatcher, *Algebraic Topology*, §3.2, for the cup product formula OSCAR
   implements.
+* A. M. Medina-Mardones, *New formulas for cup-i products and fast computation
+  of Steenrod squares*, [arXiv:2105.08025](https://arxiv.org/abs/2105.08025) —
+  the cup-i formula (Def. 7) behind `Sq^k`.
+* R. M. Kaufmann and A. M. Medina-Mardones, *Cochain level May–Steenrod
+  operations*, Forum Math. **33** (2021), 1507–1526 — the chain-level reduced
+  powers `P^k`.
+* ComCH, by A. M. Medina-Mardones (MIT licence),
+  <https://github.com/ammedmar/comch>, commit
+  `e38bb8a63e75eb6f41381d8a49d614148d117cdb` — the construction
+  `FpKernel/src/maysteenrod.jl` ports, and the reference tables in
+  `data/steenrod_chains/`.
 * The OSCAR project, <https://www.oscar-system.org/>.

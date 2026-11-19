@@ -17,16 +17,23 @@ constants of the cup product. It holds no facets: see docs/CANONICALIZATION.md
 and docs/PROVENANCE.md.
 
 Alongside the records this writes records/MANIFEST.tsv, the table that
-scripts/fetch_sources.jl and scripts/regenerate_sage.jl verify against.
+scripts/fetch_sources.jl and scripts/regenerate_sage.jl verify against. Its
+last two columns, steenrod_ranks and stiefel_whitney, are not computed here:
+scripts/steenrod_manifest.jl writes them from the Steenrod records (FpKernel
+environment). A row this script rebuilds carries them over from the existing
+MANIFEST.tsv, and a space new to the file gets them empty, until that script
+runs again.
 =#
 
 using Oscar
 include(joinpath(@__DIR__, "..", "src", "CohomologyTables.jl"))
 using .CohomologyTables
 
+# manifest_row fills every column but the last two, which scripts/steenrod_manifest.jl writes
 const MANIFEST_HEADER = ["space", "kind", "call", "file", "label",
                          "sage_version", "url", "date_accessed", "reproducible",
-                         "facets_sha256", "f_vector", "integral_homology"]
+                         "facets_sha256", "f_vector", "integral_homology",
+                         "steenrod_ranks", "stiefel_whitney"]
 
 # The shipped corpus covers every space over this grid, matching
 # scripts/export_homology.jl, so a plain run reproduces what is in records/.
@@ -139,8 +146,11 @@ function main(args)
       end
     end
   end
+  # A rebuilt row keeps the old row's Steenrod columns, which this script cannot
+  # compute (empty for a space new to the file, or an old file without them).
+  steenrod = [findfirst(==(h), MANIFEST_HEADER) for h in ("steenrod_ranks", "stiefel_whitney")]
   for r in rows
-    merged[r[1]] = r
+    merged[r[1]] = vcat(r, haskey(merged, r[1]) ? merged[r[1]][steenrod] : ["", ""])
   end
   open(path, "w") do io
     println(io, join(MANIFEST_HEADER, "\t"))

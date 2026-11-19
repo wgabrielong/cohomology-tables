@@ -1,0 +1,5 @@
+# The Steenrod records bind the exact bytes of the ring and homology records by
+# SHA-256, and data/steenrod_chains/index.json hashes its tables' bytes. So git
+# must never convert line endings in these trees, whatever core.autocrlf says.
+records/** -text
+data/** -text

@@ -13,6 +13,7 @@ path = [
   "README.md",
   "CITATION.cff",
   ".gitignore",
+  ".gitattributes",
 ]
 precedence = "aggregate"
 SPDX-FileCopyrightText = "2026 Wern Juin Gabriel Ong"

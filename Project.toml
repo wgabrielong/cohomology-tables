@@ -1,7 +1,7 @@
 name = "CohomologyTables"
 uuid = "9d6d1e6a-3d2f-4e2b-8a71-1f1d1a2c9b40"
 authors = ["Wern Juin Gabriel Ong <gabriel_ong@ieee.org>"]
-version = "0.1.0"
+version = "1.0.0"
 
 [deps]
 Dates = "ade2ca70-3891-5945-98fb-dc099432e06a"

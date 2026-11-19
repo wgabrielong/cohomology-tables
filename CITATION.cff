@@ -8,19 +8,23 @@ title: cohomology-tables
 abstract: >-
   Cohomology rings and cup product multiplication tables for spaces with a
   simplicial model, built on the experimental hypercomplex machinery in OSCAR.
-  Ships a catalogue of 203 spaces, one simplicial model per topological type,
+  Ships a catalogue of 204 spaces, one simplicial model per topological type,
   obtained from SageMath, Frank H. Lutz's Manifold Page and the literature; no
   triangulations are stored in the repository. Generated ring records carry a
   rebuild recipe, a SHA-256 of the canonicalised input, cocycle representatives
-  and cup product structure constants.
+  and cup product structure constants. Steenrod operations (Sq^k, the Bockstein
+  and the reduced powers P^k over GF(2), GF(3), GF(5), GF(7) and GF(11)) and the
+  Wu and Stiefel-Whitney classes of the closed manifolds are computed in the
+  bases of those records by FpKernel, a separate kernel that does not load OSCAR
+  and independently re-checks the ring records it reads.
 type: software
 authors:
   - family-names: Ong
     given-names: Wern Juin Gabriel
     email: gabriel_ong@ieee.org
 repository-code: "https://github.com/wgabrielong/cohomology-tables"
-version: 0.1.0
-date-released: "2026-09-09"
+version: 1.0.0
+date-released: "2026-11-19"
 license: GPL-3.0-or-later
 keywords:
   - algebraic topology
@@ -29,3 +33,5 @@ keywords:
   - simplicial complex
   - computational topology
   - OSCAR
+  - Steenrod operations
+  - Stiefel-Whitney classes

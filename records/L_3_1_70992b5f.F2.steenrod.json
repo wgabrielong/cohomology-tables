@@ -1,0 +1,140 @@
+{
+  "checks": {
+    "adem_sq1_sq1": "not_applicable",
+    "adem_sq1_sq2": "not_applicable",
+    "adem_sq2_sq2": "not_applicable",
+    "cartan": "not_applicable",
+    "sq1_equals_bockstein": "not_applicable",
+    "sq1_rank_matches_torsion": "not_applicable",
+    "sq_top_equals_square": "not_applicable",
+    "sw_equals_sq_of_wu": "pass",
+    "sw_top_equals_euler_char": "pass",
+    "w1_zero_iff_orientable": "not_applicable",
+    "wu_definition": "pass"
+  },
+  "coefficients": "F_2",
+  "complex": {
+    "canonicalization": "cohomology-tables/canonical-facets/1",
+    "dimension": 3,
+    "f_vector": [12, 66, 108, 54],
+    "facets_sha256": "3aef806f5d590f7245df99b97edd379160d301f7512ead8e313ce85e0bc8cc95",
+    "n_facets": 54,
+    "n_vertices": 12
+  },
+  "cost": {
+    "wall_ms": 1
+  },
+  "homology_record": {
+    "file": "L_3_1_70992b5f.homology.Z.json",
+    "sha256": "83c38823d145e179e3c1f6400b7d9a7a72c1af39544886ba528b1ce70fc9815c"
+  },
+  "manifold": {
+    "closed": true,
+    "criterion": "connected closed F_2-homology manifold, decided combinatorially from the facets (the topological type label is not consulted). With n = dim K, the conditions are checked in this order and the first that fails is reported with a witness: (1) pure: every facet has dimension n; (2) connected: the 1-skeleton is connected (in dimension 0: exactly one vertex); (3) every (n-1)-face lies in exactly two facets; (4) for every face of dimension d <= n-2, its link has the reduced F_2-homology of the sphere S^(n-1-d) (Betti numbers over F_2 of the link built as a simplicial complex). Faces are visited by dimension, then in lexicographic order. In dimension 0 conditions (3) and (4) concern no non-empty face, so the one-point space is the only connected closed 0-manifold."
+  },
+  "method": {
+    "Sq": "Sq^k x = x cup_(n-k) x for x in H^n(K; F_2), with the cup-i coproduct of Medina-Mardones (arXiv:2105.08025, Def. 7): for U = {u_1 < ... < u_(N-i)} in {0..N}, U^0 = {u_j : u_j = j mod 2} (j counted from 1) and U^1 = U \\ U^0, (a cup_i b)(s) = sum over U of a(d_(U^0) s) b(d_(U^1) s), where d_V deletes the vertices at the positions V. It is evaluated pairwise over the support of the stored representative: an ordered pair (t, t') of support faces contributes to the (n+k)-face s = t u t' when the positions of s \\ t and s \\ t' are (U^0, U^1). The image is checked to be a cocycle, and its coordinates are taken in the stored basis of H^(n+k).",
+    "checks": {
+      "definitions": "docs/STEENROD.md, section Checks",
+      "homology": "invariant factors and orientability are read from the homology record (homology_record)",
+      "products": "cup products are read from the ring record's structure_constants (complete; a pair it omits has product 0); the gate's check 4 has verified every pair against FpKernel's own Alexander-Whitney products",
+      "statuses": "pass: at least one substantive instance was compared and none failed; fail: some instance failed; not_applicable: no instance failed and none was substantive (none could be made to fail by the record's own operations, wu or stiefel_whitney), or the check's precondition does not hold"
+    },
+    "stiefel_whitney": "w = Sq(v), Wu's formula: w_m = sum over i + j = m, j <= i, of Sq^j v_i, with Sq^0 = id. Computed only when the manifold criterion holds (manifold.closed); coordinates in the stored basis.",
+    "wu": "The Wu classes v_k in H^k(K; F_2), k = 0..n, n = dim K, defined by <v_k cup y, [K]> = <Sq^k y, [K]> for every y in H^(n-k), where <z, [K]> is the coordinate of z in H^n = F_2; solved through the cup pairing H^k x H^(n-k) -> H^n, which is checked to be non-degenerate, with Sq^k as in Sq, and each solution re-checked by cup products. Computed only when the manifold criterion holds (manifold.closed); coordinates in the stored basis."
+  },
+  "operations": [],
+  "provenance": {
+    "date": "2026-11-19",
+    "fpkernel_version": "1.0.0",
+    "generator": "scripts/export_steenrod.jl",
+    "git_commit": "b82b470c67563b477045e856dbf5d0ca4d91a9bb",
+    "git_dirty": false,
+    "julia_version": "1.12.7",
+    "source_files": ["FpKernel/Project.toml", "FpKernel/src/FpKernel.jl", "FpKernel/src/basis.jl", "FpKernel/src/bockstein.jl", "FpKernel/src/checks.jl", "FpKernel/src/complex.jl", "FpKernel/src/cup.jl", "FpKernel/src/gate.jl", "FpKernel/src/linalg.jl", "FpKernel/src/maysteenrod.jl", "FpKernel/src/powers.jl", "FpKernel/src/records.jl", "FpKernel/src/sq.jl", "FpKernel/src/steenrod_record.jl", "FpKernel/src/wu.jl", "scripts/export_steenrod.jl"],
+    "source_sha256": "ce6833af12242689a7495f76cdcfa7330a6190ac490b3578d023419f367ecc27"
+  },
+  "ring_record": {
+    "file": "L_3_1_70992b5f.F2.json",
+    "sha256": "06d2ce0e395b7dff3d3ae98461f84c26b469e608de3268107115c92b7a8212a4"
+  },
+  "schema": "cohomology-tables/steenrod-record/1",
+  "slots": [{
+    "degree": 0,
+    "image_degree": 1,
+    "k": 1,
+    "op": "Sq",
+    "reason": "instability: Sq^k x = 0 for k > |x|",
+    "status": "zero_by_degree"
+  }, {
+    "degree": 1,
+    "image_degree": 2,
+    "k": 1,
+    "op": "Sq",
+    "status": "computed"
+  }, {
+    "degree": 2,
+    "image_degree": 3,
+    "k": 1,
+    "op": "Sq",
+    "status": "computed"
+  }, {
+    "degree": 0,
+    "image_degree": 2,
+    "k": 2,
+    "op": "Sq",
+    "reason": "instability: Sq^k x = 0 for k > |x|",
+    "status": "zero_by_degree"
+  }, {
+    "degree": 1,
+    "image_degree": 3,
+    "k": 2,
+    "op": "Sq",
+    "reason": "instability: Sq^k x = 0 for k > |x|",
+    "status": "zero_by_degree"
+  }, {
+    "degree": 0,
+    "image_degree": 3,
+    "k": 3,
+    "op": "Sq",
+    "reason": "instability: Sq^k x = 0 for k > |x|",
+    "status": "zero_by_degree"
+  }],
+  "space": "L(3,1)",
+  "status": "computed",
+  "stiefel_whitney": [{
+    "coefficients": ["1"],
+    "degree": 0
+  }, {
+    "coefficients": [],
+    "degree": 1
+  }, {
+    "coefficients": [],
+    "degree": 2
+  }, {
+    "coefficients": ["0"],
+    "degree": 3
+  }],
+  "topological_type": "spherical 3-manifold",
+  "vertex_order_convention": "Alexander-Whitney cup product with respect to the ascending order of the canonical 0-based vertex labels; see docs/CANONICALIZATION.md",
+  "wu": [{
+    "coefficients": ["1"],
+    "degree": 0
+  }, {
+    "coefficients": [],
+    "degree": 1
+  }, {
+    "coefficients": [],
+    "degree": 2
+  }, {
+    "coefficients": ["0"],
+    "degree": 3
+  }],
+  "zero_by_degree": [{
+    "rule": "instability",
+    "statement": "Sq^k x = 0 for k > |x|"
+  }, {
+    "rule": "dimension",
+    "statement": "an operation whose image degree exceeds the dimension D = 3 is zero; such operations are not listed in slots"
+  }]
+}

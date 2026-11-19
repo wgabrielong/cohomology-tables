@@ -1,0 +1,18 @@
+{
+  "coefficients": "F_3",
+  "not_computed_because": "no ring record: the catalogue marks Hom_n9_655_compl_K4 heavy (its cohomology ring was measured not to finish), so there is no stored basis to express operations in",
+  "provenance": {
+    "date": "2026-11-19",
+    "fpkernel_version": "1.0.0",
+    "generator": "scripts/export_steenrod.jl",
+    "git_commit": "b82b470c67563b477045e856dbf5d0ca4d91a9bb",
+    "git_dirty": false,
+    "julia_version": "1.12.7",
+    "source_files": ["FpKernel/Project.toml", "FpKernel/src/FpKernel.jl", "FpKernel/src/basis.jl", "FpKernel/src/bockstein.jl", "FpKernel/src/checks.jl", "FpKernel/src/complex.jl", "FpKernel/src/cup.jl", "FpKernel/src/gate.jl", "FpKernel/src/linalg.jl", "FpKernel/src/maysteenrod.jl", "FpKernel/src/powers.jl", "FpKernel/src/records.jl", "FpKernel/src/sq.jl", "FpKernel/src/steenrod_record.jl", "FpKernel/src/wu.jl", "scripts/export_steenrod.jl"],
+    "source_sha256": "ce6833af12242689a7495f76cdcfa7330a6190ac490b3578d023419f367ecc27"
+  },
+  "ring_record": null,
+  "schema": "cohomology-tables/steenrod-record/1",
+  "space": "Hom_n9_655_compl_K4",
+  "status": "not computed"
+}

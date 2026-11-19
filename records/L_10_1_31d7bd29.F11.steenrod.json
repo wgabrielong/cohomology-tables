@@ -1,0 +1,100 @@
+{
+  "checks": {
+    "beta_beta_zero": "not_applicable",
+    "beta_derivation": "not_applicable",
+    "beta_rank_matches_torsion": "not_applicable",
+    "cartan_p1": "not_applicable",
+    "p_top_equals_power": "not_applicable"
+  },
+  "coefficients": "F_11",
+  "complex": {
+    "canonicalization": "cohomology-tables/canonical-facets/1",
+    "dimension": 3,
+    "f_vector": [19, 155, 272, 136],
+    "facets_sha256": "808f3476f3010a6a8381223098fd53faea6985fd72985342966054572b6c8961",
+    "n_facets": 136,
+    "n_vertices": 19
+  },
+  "cost": {
+    "wall_ms": 0
+  },
+  "homology_record": {
+    "file": "L_10_1_31d7bd29.homology.Z.json",
+    "sha256": "d73a1d908601a6aad586a308694c2176ab3bca6c783d23cef54770f9eec2730e"
+  },
+  "method": {
+    "P": {
+      "chains": [],
+      "construction": "built natively by FpKernel (src/maysteenrod.jl); equal term for term to ComCH's reference tables in data/steenrod_chains/ (ComCH commit e38bb8a63e75eb6f41381d8a49d614148d117cdb), which nothing reads at run time",
+      "formula": "(P^k x)(s) = eps * sum over the terms (c; F_1, ..., F_p) of the chain of c * x(s|F_1) * ... * x(s|F_p), on every N-face s = [v_0 < ... < v_N] of K, N = n + 2k(p-1), s|F = (v_i for i in F). The chain is the homogeneous part of the Kaufmann-Medina-Mardones May-Steenrod representative of P^k on degree-n cochains (surjection degree (n - 2k)(p-1), no Bockstein) acting on the standard N-simplex through the surjection operad with McClure-Smith signs, including ComCH's normalising coefficient (-1)^(floor(q/2) + s) * (((p-1)/2)!)^[q odd], q = -n, s = -k. The image is checked to be a cocycle, and its coordinates are taken in the stored basis of H^N.",
+      "independence": "At odd p there is no second evaluation route: the chains are FpKernel's own construction, and ComCH's tables only cross-check it in the tests. So the correctness of P^k rests on the tests in FpKernel/test/test_powers.jl (P^1 y = y^3 on CP^3; P^1 an isomorphism H^4 -> H^8 on HP^2; the suspensions of CP^3 and HP^2 and the double suspension of CP^3, which fixed the sign) and, where one applies, on the mathematical checks (the checks field).",
+      "koszul_sign": "(-1)^(n p (p-1)/2) (FpKernel.KOSZUL_DEFAULT = true), decided by the suspension tests (FpKernel/test/test_powers.jl): with it, [P^1 sz] = s[P^1 z] on the suspensions of CP^3 (sz of degree 3) and HP^2 (sz of degree 5) at p = 3, even exactly on cochains, and P^0 = id; with no sign both fail for every class (P^1(sz) = -s(P^1 z) on cochains). The double suspension of CP^3 (degree 4) pins the n = 4 chain that HP^2 uses. The sign is 1 on even-degree classes, the only ones the catalogue applies P^k to.",
+      "references": ["R. M. Kaufmann and A. M. Medina-Mardones, Cochain level May-Steenrod operations, Forum Math. 33 (2021) 1507-1526", "A. M. Medina-Mardones, arXiv:2105.08025"]
+    },
+    "beta": "beta: H^n(K; F_p) -> H^(n+1)(K; F_p), the Bockstein of 0 -> Z/p -> Z/p^2 -> Z/p -> 0, by the integral lift: the residues 0..p-1 of the stored representative are lifted to an integer cochain A, the integral coboundary (delta A)(s) = sum_i (-1)^i A(d_i s) is taken, p is checked to divide every entry, and (delta A)/p is reduced mod p, with no further sign. The image is checked to be a cocycle, and its coordinates are taken in the stored basis of H^(n+1).",
+    "checks": {
+      "definitions": "docs/STEENROD.md, section Checks",
+      "homology": "invariant factors and orientability are read from the homology record (homology_record)",
+      "products": "cup products are read from the ring record's structure_constants (complete; a pair it omits has product 0); the gate's check 4 has verified every pair against FpKernel's own Alexander-Whitney products",
+      "statuses": "pass: at least one substantive instance was compared and none failed; fail: some instance failed; not_applicable: no instance failed and none was substantive (none could be made to fail by the record's own operations, wu or stiefel_whitney), or the check's precondition does not hold"
+    }
+  },
+  "operations": [{
+    "a": {
+      "degree": 0,
+      "index": 1,
+      "label": "1"
+    },
+    "coefficients": [],
+    "image_degree": 1,
+    "k": null,
+    "op": "beta"
+  }],
+  "provenance": {
+    "date": "2026-11-19",
+    "fpkernel_version": "1.0.0",
+    "generator": "scripts/export_steenrod.jl",
+    "git_commit": "b82b470c67563b477045e856dbf5d0ca4d91a9bb",
+    "git_dirty": false,
+    "julia_version": "1.12.7",
+    "source_files": ["FpKernel/Project.toml", "FpKernel/src/FpKernel.jl", "FpKernel/src/basis.jl", "FpKernel/src/bockstein.jl", "FpKernel/src/checks.jl", "FpKernel/src/complex.jl", "FpKernel/src/cup.jl", "FpKernel/src/gate.jl", "FpKernel/src/linalg.jl", "FpKernel/src/maysteenrod.jl", "FpKernel/src/powers.jl", "FpKernel/src/records.jl", "FpKernel/src/sq.jl", "FpKernel/src/steenrod_record.jl", "FpKernel/src/wu.jl", "scripts/export_steenrod.jl"],
+    "source_sha256": "ce6833af12242689a7495f76cdcfa7330a6190ac490b3578d023419f367ecc27"
+  },
+  "ring_record": {
+    "file": "L_10_1_31d7bd29.F11.json",
+    "sha256": "c51c80a7157ac7e0fc89fcf3910887a7d795316ea5a0150cf771ddb5ab39ea7f"
+  },
+  "schema": "cohomology-tables/steenrod-record/1",
+  "slots": [{
+    "degree": 0,
+    "image_degree": 1,
+    "k": null,
+    "op": "beta",
+    "status": "computed"
+  }, {
+    "degree": 1,
+    "image_degree": 2,
+    "k": null,
+    "op": "beta",
+    "status": "computed"
+  }, {
+    "degree": 2,
+    "image_degree": 3,
+    "k": null,
+    "op": "beta",
+    "status": "computed"
+  }],
+  "space": "L(10,1)",
+  "status": "computed",
+  "stiefel_whitney": "not_applicable",
+  "topological_type": "spherical 3-manifold",
+  "vertex_order_convention": "Alexander-Whitney cup product with respect to the ascending order of the canonical 0-based vertex labels; see docs/CANONICALIZATION.md",
+  "wu": "not_applicable",
+  "zero_by_degree": [{
+    "rule": "dimension",
+    "statement": "an operation whose image degree exceeds the dimension D = 3 is zero; such operations are not listed in slots"
+  }, {
+    "rule": "reduced_powers_vanish",
+    "statement": "every P^k vanishes on this complex for degree reasons: a nonzero P^k needs 2k <= n and n + 2k(p-1) <= D, hence D >= 2p; here D = 3"
+  }]
+}

@@ -290,6 +290,26 @@ function run_driver(args::Vector{String})
   return code, read(out, String)
 end
 
+# scripts/steenrod_manifest.jl (MANIFEST.tsv's Steenrod columns), loaded the same
+# way: its functions and `main` in-process, without the call to exit.
+module ManifestUnderTest
+const FPKERNEL_MANIFEST_INCLUDED = true
+include(joinpath(@__DIR__, "..", "..", "scripts", "steenrod_manifest.jl"))
+end
+
+"Run steenrod_manifest.jl's `main(args)` in-process; return its exit code and everything it printed."
+function run_manifest(args::Vector{String})
+  out = tempname()
+  code = open(out, "w") do io
+    redirect_stdout(io) do
+      redirect_stderr(io) do
+        ManifestUnderTest.main(args)
+      end
+    end
+  end
+  return code, read(out, String)
+end
+
 "A path-like 0-argument string that throws InterruptException when used, as Ctrl-C would mid-read."
 struct InterruptingPath <: AbstractString end
 Base.ncodeunits(::InterruptingPath) = throw(InterruptException())
