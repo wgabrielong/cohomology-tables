@@ -37,6 +37,20 @@ as "L(3,1)") is not split, but a name that itself contains a comma cannot be one
 item of a list: give it in an `--only` of its own, or by its stem (`--only
 'L(3,1)' --only RP^2,K3`).
 
+Each computed record also binds the integral homology record
+<stem>.homology.Z.json of the --records directory (`homology_record`: its file
+and SHA-256), which must describe the ring record's complex (the same `complex`
+block, all six keys) and space; a pair without it, or with another complex's or
+space's, fails like a computation (no record, exit 1). And it carries the record
+checks (FpKernel/src/checks.jl; eleven at p = 2, five at odd p), evaluated on the
+record as it is written: a check is pass, fail or not_applicable. A record with
+a check that fails is still written (the record says "fail"), but the pair is
+listed under its progress line (marked x after its gate letters, as in
+"F2:PPPPx", with a line "CHECK FAILED p=<p>: ..." per failed check) and again
+under CHECK FAILURES at the end, with the details of every failed check (its
+instances, how many were substantive and how many failed, and the first
+failure, naming the classes by their stored labels), and the exit status is 1.
+
 DIR must be the repository's records/ or a directory outside the repository
 (created if absent; compared by inode, so symlinks and letter case do not
 matter); any other directory inside the repository is refused with exit 2
@@ -78,8 +92,9 @@ glob reads it: names starting with a dot, such as an editor's backup, are not
 included) and scripts/export_steenrod.jl) with source_files (those relpaths); julia_version;
 and date (the UTC date at the start of the run, YYYY-MM-DD, by integer
 arithmetic on time(), with no package). git only reads (`--no-optional-locks`).
-A record's `cost.wall_ms` is its gate plus its operations, net of JIT
-compilation and of the facet parse shared by the primes (FpKernel.timed_net);
+A record's `cost.wall_ms` is its gate plus its operations and its checks
+(reading the homology record included), net of JIT compilation and of the
+facet parse shared by the primes (FpKernel.timed_net);
 one discarded warm-up pair per prime, gate and record, runs first, as below. A
 re-run writes the same bytes except provenance.date and cost.
 
@@ -90,18 +105,25 @@ for a heavy stub); record (the status of the record written: computed,
 partially computed, or not computed for a heavy stub; not written when the
 pair failed); n_operations and n_nonzero (the entries of `operations`, and
 those with a non-zero coefficient; - when nothing was computed); wall_ms (the
-record's cost.wall_ms; for a failed pair the gate's time; - for a stub); and
-message (why the pair failed, or why a stub is not computed).
+record's cost.wall_ms; for a failed pair the gate's time; - for a stub); checks
+("pass=<n>;fail=<n>;na=<n>": how many of the record's checks are pass, fail and
+not_applicable, for a computed record; - otherwise); checks_failed (the names of
+the record's failed checks, comma-separated, or - when none failed or nothing
+was computed); and message (why the pair failed, or why a stub is not computed).
 
-Exit status in this mode: 0 when every pair was written; 1 when any pair failed
-the gate or its computation, after the others are written (also, on a run
-without `--only`, when the index and the records directory disagree about which
-spaces have ring records, or an index row has neither ring records nor the
-heavy mark; and on any run when DIR holds files it should account for but did
-not write, as above); 2 for a usage or input error (an --out that cannot be
-created or a --report that cannot be written included). The summary ends with
-the line "steenrod: N records written (C computed, H not computed: heavy), F
-pairs failed", printed before the report is written.
+Exit status in this mode: 0 when every pair was written and no check failed; 1
+when any pair failed the gate or its computation, after the others are written,
+or any record written has a check that failed (also, on a run without
+`--only`, when the index and the records directory disagree about which spaces
+have ring records, or an index row has neither ring records nor the heavy mark;
+and on any run when DIR holds files it should account for but did not write, as
+above); 2 for a usage or input error (an --out that cannot be created or a
+--report that cannot be written included). The summary has the line "checks:
+<pass> pass, <fail> fail, <na> not_applicable over <C> computed records" (the
+statuses of every check of every computed record written), then one line per
+check name with its pass, fail and not_applicable counts; it ends with the line
+"steenrod: N records written (C computed, H not computed: heavy), F pairs
+failed", printed before the report is written.
 
 `--gate-only` (Stage 2) runs FpKernel's gate (see
 FpKernel/src/gate.jl) on every space with ring records and every p in
@@ -563,7 +585,7 @@ end
 
 "The columns of the compute report (see the header)."
 const EXPORT_REPORT_HEADER = ["stem", "space", "p", "check1", "check2", "check3", "check4", "record",
-                              "n_operations", "n_nonzero", "wall_ms", "message"]
+                              "n_operations", "n_nonzero", "wall_ms", "checks", "checks_failed", "message"]
 
 "One (space, p) of a compute run: what was written for it, or why nothing was."
 struct PairOutcome
@@ -578,15 +600,26 @@ struct PairOutcome
   gate_seconds::Float64
   closed::Union{Nothing,Bool}   # manifold.closed of a p = 2 record
   message::String
+  checks_run::Vector{RecordCheck}   # the record's checks, in order; empty when nothing was computed
 end
 
 written(o::PairOutcome) = o.record != "not written"
 is_stub(o::PairOutcome) = o.record == "not computed"
+computed_record(o::PairOutcome) = written(o) && !is_stub(o)
+failed_checks(o::PairOutcome) = filter(c -> c.status == "fail", o.checks_run)
+
+"The report's `checks` cell: pass=<n>;fail=<n>;na=<n> for a computed record, - otherwise."
+checks_cell(o::PairOutcome) =
+  computed_record(o) ? "pass=$(count(c -> c.status == "pass", o.checks_run));" *
+                       "fail=$(count(c -> c.status == "fail", o.checks_run));" *
+                       "na=$(count(c -> c.status == "not_applicable", o.checks_run))" : "-"
+"The report's `checks_failed` cell: the failed checks' names, comma-separated, or -."
+checks_failed_cell(o::PairOutcome) = (f = failed_checks(o); isempty(f) ? "-" : join((c.name for c in f), ","))
 
 _count(x::Int) = x < 0 ? "-" : string(x)
 export_report_row(o::PairOutcome) =
   [o.stem, FpKernel._oneline(o.space), string(o.p), o.checks..., o.record, _count(o.n_operations),
-   _count(o.n_nonzero), _count(o.wall_ms), FpKernel._oneline(o.message)]
+   _count(o.n_nonzero), _count(o.wall_ms), checks_cell(o), checks_failed_cell(o), FpKernel._oneline(o.message)]
 
 # `path` absolute and normalised, without a trailing slash.
 function _abs(path::AbstractString)
@@ -788,18 +821,22 @@ function compute_pair(P::PreparedComplex, cfg::Config, row::IndexRow, p::Int, ou
   r = gate_row(P, cfg, row, p)
   checks = [string(c.status) for c in r.checks]
   failed(msg) = PairOutcome(row.stem, row.space, p, checks, "not written", -1, -1,
-                            round(Int, 1000 * r.seconds), r.seconds, nothing, msg)
+                            round(Int, 1000 * r.seconds), r.seconds, nothing, msg, RecordCheck[])
   passed(r) || return failed("gate: " * gate_message(r))
   try
     row.stem == record_stem(row.space) ||
       throw(ArgumentError("the index stem $(row.stem) is not record_stem($(repr(row.space))) = " *
                           record_stem(row.space)))
-    rec = steenrod_record(r, p; provenance = prov)
+    details = RecordCheck[]
+    rec = steenrod_record(r, p; provenance = prov, details = details)
+    # what the record says is what is reported: the details are of the same checks
+    Dict(c.name => c.status for c in details) == rec["checks"] ||
+      error("internal error: the check details are not the record's checks")
     write_steenrod(out, row.stem, p, json_string(rec))
     ops = rec["operations"]
     return PairOutcome(row.stem, row.space, p, checks, rec["status"], length(ops),
                        count(e -> any(!=("0"), e["coefficients"]), ops), rec["cost"]["wall_ms"],
-                       r.seconds, p == 2 ? rec["manifold"]["closed"] : nothing, "")
+                       r.seconds, p == 2 ? rec["manifold"]["closed"] : nothing, "", details)
   catch err
     err isa InterruptException && rethrow()
     return failed("computation: " * sprint(showerror, err))
@@ -815,11 +852,11 @@ function heavy_pair(row::IndexRow, p::Int, out::String, prov::Dict{String,Any})
                           record_stem(row.space)))
     write_steenrod(out, row.stem, p, json_string(heavy_stub_record(row.space, p; provenance = prov)))
     return PairOutcome(row.stem, row.space, p, checks, "not computed", -1, -1, -1, 0.0, nothing,
-                       "heavy: the catalogue has no ring record, so there is no stored basis")
+                       "heavy: the catalogue has no ring record, so there is no stored basis", RecordCheck[])
   catch err
     err isa InterruptException && rethrow()
     return PairOutcome(row.stem, row.space, p, checks, "not written", -1, -1, -1, 0.0, nothing,
-                       "heavy stub: " * sprint(showerror, err))
+                       "heavy stub: " * sprint(showerror, err), RecordCheck[])
   end
 end
 
@@ -852,7 +889,7 @@ function run_compute(cfg::Config, todo::Vector{IndexRow}, out::String, prov::Dic
       for p in cfg.primes
         o = compute_pair(P, cfg, row, p, out, prov)
         push!(new, o)
-        line *= " F$p:" * _letters(o.checks) * (written(o) ? "" : "!")
+        line *= " F$p:" * _letters(o.checks) * (written(o) ? "" : "!") * (isempty(failed_checks(o)) ? "" : "x")
       end
       prep_seconds += P.read_seconds + P.parse_seconds
     else                               # heavy: select_compute_rows keeps no other kind
@@ -863,6 +900,9 @@ function run_compute(cfg::Config, todo::Vector{IndexRow}, out::String, prov::Dic
     println(line)
     for o in new
       written(o) || println("    FAIL p=$(o.p): ", o.message)
+      for c in failed_checks(o)
+        println("    CHECK FAILED p=$(o.p): ", record_check_summary(c))
+      end
     end
     flush(stdout)
   end
@@ -913,9 +953,29 @@ function unaccounted_files(out::String, cfg::Config, todo::Vector{IndexRow}, out
   return sort!(found)
 end
 
+# "checks: <pass> pass, <fail> fail, <na> not_applicable over <C> computed records", then a
+# line per check name of the run's primes with its counts (see the header)
+function summarize_checks(computed::Vector{PairOutcome}, primes::Vector{Int})
+  all_checks = [c for o in computed for c in o.checks_run]
+  n(s, cs) = count(c -> c.status == s, cs)
+  println("  checks: $(n("pass", all_checks)) pass, $(n("fail", all_checks)) fail, " *
+          "$(n("not_applicable", all_checks)) not_applicable over $(length(computed)) computed records")
+  names = String[]
+  2 in primes && append!(names, STEENROD_CHECK_NAMES_2)
+  any(!=(2), primes) && append!(names, STEENROD_CHECK_NAMES_ODD)
+  w = maximum(length, names; init = 0)
+  for name in names
+    cs = filter(c -> c.name == name, all_checks)
+    println("    ", rpad(name * ":", w + 1), " $(n("pass", cs)) pass, $(n("fail", cs)) fail, ",
+            "$(n("not_applicable", cs)) not_applicable")
+  end
+  return nothing
+end
+
 function summarize_compute(outcomes::Vector{PairOutcome}, wall::Float64, prep_seconds::Float64,
-                           coverage::Vector{String}, unaccounted::Vector{String}, out::String)
-  computed = filter(o -> written(o) && !is_stub(o), outcomes)
+                           coverage::Vector{String}, unaccounted::Vector{String}, out::String,
+                           primes::Vector{Int})
+  computed = filter(computed_record, outcomes)
   stubs = filter(is_stub, outcomes)
   failed = filter(!written, outcomes)
   gated = filter(o -> o.checks[1] != "not_run", outcomes)
@@ -931,19 +991,27 @@ function summarize_compute(outcomes::Vector{PairOutcome}, wall::Float64, prep_se
             p == 2 ? "; manifold: $(count(o -> o.closed === true, os)) closed, " *
                      "$(count(o -> o.closed === false, os)) not closed" : "")
   end
+  summarize_checks(computed, primes)
   slow = sort(computed; by = o -> -o.wall_ms)[1:min(5, length(computed))]
   isempty(slow) ||
-    println("  slowest pairs (gate + operations, net of JIT compilation): ",
+    println("  slowest pairs (gate + operations + checks, net of JIT compilation): ",
             join(("$(o.stem) p=$(o.p) $(o.wall_ms) ms" for o in slow), "; "))
   gate_s = sum(o -> o.gate_seconds, gated; init = 0.0)
   ops_s = sum(o -> o.wall_ms / 1000 - o.gate_seconds, computed; init = 0.0)
   println("  wall time $(round(wall; digits = 1)) s (facet reading and parsing " *
           "$(round(prep_seconds; digits = 1)) s, gate $(round(gate_s; digits = 1)) s, " *
-          "operations $(round(ops_s; digits = 1)) s)")
+          "operations and checks $(round(ops_s; digits = 1)) s)")
   if !isempty(failed)
     println("FAILED pairs (no record written):")
     for o in failed
       println("  ", o.stem, " (", o.space, ") p=", o.p, ": ", o.message)
+    end
+  end
+  check_failed = filter(o -> !isempty(failed_checks(o)), computed)
+  if !isempty(check_failed)
+    println("CHECK FAILURES (the records are written, and say \"fail\" for these checks):")
+    for o in check_failed, c in failed_checks(o)
+      println("  ", o.stem, " (", o.space, ") p=", o.p, ": ", record_check_summary(c))
     end
   end
   if !isempty(coverage)
@@ -954,7 +1022,7 @@ function summarize_compute(outcomes::Vector{PairOutcome}, wall::Float64, prep_se
     println("FILES in $out that this run did not write (left as they are; they are not this run's records):")
     foreach(s -> println("  ", s), unaccounted)
   end
-  return length(computed), length(stubs), length(failed)
+  return length(computed), length(stubs), length(failed), length(check_failed)
 end
 
 function compute(cfg::Config)
@@ -985,7 +1053,8 @@ function compute(cfg::Config)
   println("  cache $(cfg.cache)\n  records $(cfg.records)\n  out $out\n  report $(cfg.report)")
   println("  git $(prov["git_commit"])$(prov["git_dirty"] ? " (dirty)" : ""), source_sha256 ",
           first(prov["source_sha256"], 12), "..., date $(prov["date"])")
-  println("  per pair: F<p>:<gate checks 1-4>, P pass, v vacuous, F fail, - skipped; ! marks a pair with no record")
+  println("  per pair: F<p>:<gate checks 1-4>, P pass, v vacuous, F fail, - skipped; ! marks a pair with no record, " *
+          "x a record with a failed check (listed below it)")
   prepare_report(cfg.report)              # before --out is created: a bad report leaves nothing
   try
     mkpath(out)
@@ -995,12 +1064,13 @@ function compute(cfg::Config)
   end
   outcomes, prep = run_compute(cfg, todo, out, prov)
   unaccounted = unaccounted_files(out, cfg, todo, outcomes)
-  ncomp, nstub, nfail = summarize_compute(outcomes, time() - t0, prep, coverage, unaccounted, out)
+  ncomp, nstub, nfail, ncheck = summarize_compute(outcomes, time() - t0, prep, coverage, unaccounted, out,
+                                                  cfg.primes)
   println("steenrod: $(ncomp + nstub) records written ($ncomp computed, $nstub not computed: heavy), " *
           "$nfail pairs failed")
   final_report(() -> write_export_report(cfg.report, outcomes), cfg.report, "the records written above")
   println("report written to $(cfg.report)")
-  return nfail == 0 && isempty(coverage) && isempty(unaccounted)
+  return nfail == 0 && ncheck == 0 && isempty(coverage) && isempty(unaccounted)
 end
 
 function main(args::Vector{String})

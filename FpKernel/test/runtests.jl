@@ -14,10 +14,13 @@ scripts/export_facets.jl writes and git ignores; without it they are skipped
 with a warning, never silently passed. With it, the last one gates all 990
 (space, p) pairs and pins the 22 on which check 4 is vacuous.
 
-Then the Stage 3 files, included inside the top-level testset (each also runs
-on its own): test_sq.jl, test_bockstein.jl, test_maysteenrod.jl,
-test_powers.jl, test_wu.jl and test_steenrod_records.jl. Their catalogue parts
-read cache/canonical/ and records/ (test_maysteenrod.jl also
+Then the Stage 3 and 4 files, included inside the top-level testset (each also
+runs on its own): test_sq.jl (with Stage 4's Sq suspension tests, through
+sq.jl), test_bockstein.jl, test_maysteenrod.jl, test_powers.jl, test_wu.jl,
+test_steenrod_records.jl, test_checks.jl (the record checks, with all 990
+catalogue pairs) and test_release_records.jl (the Steenrod records committed
+under records/; it skips loudly while there are none, until Stage 5). Their
+catalogue parts read cache/canonical/ and records/ (test_maysteenrod.jl also
 data/steenrod_chains/) and skip loudly without them; whatever they write goes
 under mktempdir().
 =#
@@ -962,4 +965,8 @@ include(joinpath(@__DIR__, "helpers.jl"))
   include(joinpath(@__DIR__, "test_powers.jl"))
   include(joinpath(@__DIR__, "test_wu.jl"))
   include(joinpath(@__DIR__, "test_steenrod_records.jl"))
+  # Stage 4: the record checks, and the release records (skipped loudly until Stage 5
+  # commits them under records/)
+  include(joinpath(@__DIR__, "test_checks.jl"))
+  include(joinpath(@__DIR__, "test_release_records.jl"))
 end

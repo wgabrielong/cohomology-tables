@@ -49,13 +49,28 @@ A computed record, for a (space, p) whose gate passed:
   `stiefel_whitney` with `sqm = (k, m) -> sq_matrix(S, k, m)` and that same
   decision, as [{degree, coefficients}]. Otherwise, and at every odd p, both
   are the string "not_applicable".
+* `homology_record` = {file, sha256}: the integral homology record
+  `<stem>.homology.Z.json`, read from the directory of the ring record the gate
+  read (`read_homology_record`), whose `complex` block (all six keys) and
+  `space` must equal the ring record's, and the SHA-256 of its bytes. Without
+  it, or with another complex's or space's, the pair fails (an ArgumentError):
+  the checks read the integral homology from it.
 * `method` (texts; at odd p, P's object lists every chain used by a computed
   slot whose source and target groups are both non-zero, with its term count
-  and `chain_terms_sha256`), `checks` = {} (Stage 4 fills it), `provenance` as
-  given (checked to have exactly `STEENROD_PROVENANCE_KEYS`), and
-  `cost` = {wall_ms}: the gate's seconds plus the operations' (the manifold
-  decision and Wu/SW included), both net of JIT compilation (`timed_net`), the
-  facet parse shared by the primes excluded.
+  and `chain_terms_sha256`, and its `independence` text; `method.checks` =
+  {products, homology, definitions, statuses}; these texts are the Stage 4
+  specification's as Amendment A words them, `products` chosen by
+  `structure_constants_complete`), `checks` (name => "pass" / "fail" /
+  "not_applicable" from `steenrod_checks` (checks.jl) on the record built here,
+  its operations, `wu` and `stiefel_whitney` exactly as they are written: the
+  eleven names of `STEENROD_CHECK_NAMES_2` at p = 2 (checks 1 to 9, 15 and
+  16), the five of `STEENROD_CHECK_NAMES_ODD` at odd p; a check that fails is
+  recorded as "fail", and the record is still built), `provenance` as given
+  (checked to have exactly `STEENROD_PROVENANCE_KEYS`), and `cost` = {wall_ms}:
+  the gate's seconds plus the time of reading the homology record, of the
+  operations (the manifold decision and Wu/SW included) and of the checks,
+  each net of JIT compilation (`timed_net`), the facet parse shared by the
+  primes excluded.
 
 A heavy stub (a catalogue space with no ring record) has exactly `schema`,
 `space`, `coefficients`, `status` = "not computed", `not_computed_because`,
@@ -153,10 +168,13 @@ const _METHOD_P_CONSTRUCTION =
   "tables in data/steenrod_chains/ (ComCH commit e38bb8a63e75eb6f41381d8a49d614148d117cdb), " *
   "which nothing reads at run time"
 
+# method.P.independence: the text of the Stage 4 specification (Amendment A), verbatim.
 const _METHOD_P_INDEPENDENCE =
   "At odd p there is no second evaluation route: the chains are FpKernel's own construction, " *
-  "and ComCH's tables only cross-check it in the tests, so the correctness of P^k rests on " *
-  "the mathematical checks (the checks field) and on the suspension tests that fixed the sign."
+  "and ComCH's tables only cross-check it in the tests. So the correctness of P^k rests on the " *
+  "tests in FpKernel/test/test_powers.jl (P^1 y = y^3 on CP^3; P^1 an isomorphism H^4 -> H^8 on " *
+  "HP^2; the suspensions of CP^3 and HP^2 and the double suspension of CP^3, which fixed the " *
+  "sign) and, where one applies, on the mathematical checks (the checks field)."
 
 const _METHOD_WU =
   "The Wu classes v_k in H^k(K; F_2), k = 0..n, n = dim K, defined by " *
@@ -170,6 +188,34 @@ const _METHOD_SW =
   "w = Sq(v), Wu's formula: w_m = sum over i + j = m, j <= i, of Sq^j v_i, with Sq^0 = id. " *
   "Computed only when the manifold criterion holds (manifold.closed); coordinates in the " *
   "stored basis."
+
+# method.checks: the texts of the Stage 4 specification, verbatim (statuses as
+# Amendment A words it).
+const _METHOD_CHECKS_PRODUCTS_STORED =
+  "cup products are read from the ring record's structure_constants (complete; a pair it omits " *
+  "has product 0); the gate's check 4 has verified every pair against FpKernel's own " *
+  "Alexander-Whitney products"
+
+const _METHOD_CHECKS_PRODUCTS_COMPUTED =
+  "the ring record stores no structure constants (structure_constants_complete is false), so the " *
+  "cup products the checks need are computed by FpKernel: the Alexander-Whitney product of the " *
+  "stored representatives, in stored-basis coordinates"
+
+const _METHOD_CHECKS_HOMOLOGY =
+  "invariant factors and orientability are read from the homology record (homology_record)"
+
+const _METHOD_CHECKS_DEFINITIONS = "docs/STEENROD.md, section Checks"
+
+const _METHOD_CHECKS_STATUSES =
+  "pass: at least one substantive instance was compared and none failed; fail: some instance " *
+  "failed; not_applicable: no instance failed and none was substantive (none could be made to " *
+  "fail by the record's own operations, wu or stiefel_whitney), or the check's precondition " *
+  "does not hold"
+
+_method_checks(complete::Bool) =
+  Dict{String,Any}("products" => complete ? _METHOD_CHECKS_PRODUCTS_STORED : _METHOD_CHECKS_PRODUCTS_COMPUTED,
+                   "homology" => _METHOD_CHECKS_HOMOLOGY, "definitions" => _METHOD_CHECKS_DEFINITIONS,
+                   "statuses" => _METHOD_CHECKS_STATUSES)
 
 ### -------------------------------------------------------------------------
 ### The slot ledger
@@ -309,6 +355,7 @@ function _steenrod_body(S::StoredCohomology, rec::RingRecord, p::Int)
                                              "construction" => _METHOD_P_CONSTRUCTION,
                                              "independence" => _METHOD_P_INDEPENDENCE))
   end
+  method["checks"] = _method_checks(rec.structure_constants_complete)
   entries = [_slot_entry(s, p) for s in slots]
   status = all(e -> e["status"] in ("computed", "zero_by_degree"), entries) ? "computed" : "partially computed"
   return (slots = entries, operations = operations, rules = rules,
@@ -336,6 +383,51 @@ function _complex_block(rec::RingRecord)
    cx["n_facets"] == rec.n_facets && cx["n_vertices"] == rec.n_vertices) ||
     error("internal error: the ring record's complex block differs from its parsed fields")
   return cx
+end
+
+"""
+    FpKernel._homology_binding(rec, stem) -> (HomologyRecord, Dict)
+
+The integral homology record of the ring record `rec`'s complex: `<stem>.homology.Z.json`
+in the directory `rec` was read from (the records directory the gate used),
+read with [`read_homology_record`](@ref), and the record's `homology_record`
+field `{file, sha256}`, the SHA-256 of the bytes read (hashed before and after
+the parse, which must agree). Fails closed with an `ArgumentError` when the file
+is missing or unreadable, repeats a key, is not over Z, or describes another
+complex or space: its `complex` block (all six keys) and its `space` must equal
+the ring record's, since the checks read the invariant factors and the top
+group from it.
+"""
+function _homology_binding(rec::RingRecord, stem::AbstractString)
+  dir = dirname(rec.path)
+  path = homology_record_path(dir, stem, "Z")
+  file = basename(path)
+  what = "the homology record $file (in $(isempty(dir) ? "." : dir))"
+  isfile(path) ||
+    throw(ArgumentError("$what is missing: the checks read the integral homology from it, so no " *
+                        "Steenrod record is built without it"))
+  sha = file_sha256(path)
+  H = try
+    read_homology_record(path)
+  catch err
+    err isa InterruptException && rethrow()
+    throw(ArgumentError("$what does not read: " * _message(err)))
+  end
+  _refuse_repeated_keys(H.raw, file)
+  file_sha256(path) == sha || throw(ArgumentError("$what changed while it was read"))
+  H.coefficients == "Z" ||
+    throw(ArgumentError("$what has coefficients $(repr(H.coefficients)), not \"Z\""))
+  H.space == rec.space ||
+    throw(ArgumentError("$what is for the space $(repr(H.space)); the ring record $(basename(rec.path)) " *
+                        "is for $(repr(rec.space))"))
+  hx, rx = _plain_json(H.raw[:complex]), _complex_block(rec)
+  if hx != rx
+    diff = [k for k in sort!(collect(union(keys(hx), keys(rx)))) if !isequal(get(hx, k, missing), get(rx, k, missing))]
+    throw(ArgumentError("$what describes another complex: its complex block differs from the ring " *
+                        "record's in " * join(("$k ($(repr(get(hx, k, nothing))), the ring record " *
+                                               "$(repr(get(rx, k, nothing))))" for k in diff), ", ")))
+  end
+  return H, Dict{String,Any}("file" => file, "sha256" => sha)
 end
 
 # The provenance as a Dict{String,Any}, after checking its key set and shapes.
@@ -369,25 +461,33 @@ function _provenance(prov::AbstractDict)
 end
 
 """
-    steenrod_record(g::GateResult, p; provenance) -> Dict{String,Any}
+    steenrod_record(g::GateResult, p; provenance, details = nothing) -> Dict{String,Any}
 
 The Steenrod record of the (space, p) that `g` gated, ready for
 [`json_string`](@ref): Sq^k (p = 2), or beta and P^k (odd p), of every stored
 class in every slot of the ledger, in the stored basis of the ring record the
 gate read; at p = 2 also the manifold decision and, on a closed manifold, the
-Wu and Stiefel–Whitney classes. See the header of steenrod_record.jl for every
-field, and [`STEENROD_PROVENANCE_KEYS`](@ref) for `provenance` (computed by
+Wu and Stiefel–Whitney classes; the binding to the integral homology record and
+the record checks ([`steenrod_checks`](@ref), evaluated on the record built
+here). See the header of steenrod_record.jl for every field, and
+[`STEENROD_PROVENANCE_KEYS`](@ref) for `provenance` (computed by
 scripts/export_steenrod.jl).
 
 `g` must have passed (`passed(g)`, with its `record` and `cohomology`), `p` must
 be `g.p`, `g.stem` must be set, the ring record must be `<stem>.F<p>.json` and
-still have the bytes the gate read (it is re-hashed): an `ArgumentError`
-otherwise. An operation that fails propagates its exception (an
-`ArgumentError`, or an `ErrorException` for a broken invariant); there is no
-partial record. `cost.wall_ms` is `g.seconds` plus the time of the
-operations, both net of JIT compilation ([`FpKernel.timed_net`](@ref)).
+still have the bytes the gate read (it is re-hashed), and the directory it was
+read from must hold `<stem>.homology.Z.json` with the ring record's `complex`
+block and `space`: an `ArgumentError` otherwise. An operation that fails
+propagates its exception (an `ArgumentError`, or an `ErrorException` for a
+broken invariant); there is no partial record. A check that fails does not
+throw: the record says `"fail"` for it. When `details` is a vector, the
+[`RecordCheck`](@ref)s of the checks are appended to it (the driver prints those
+of a failed check). `cost.wall_ms` is `g.seconds` plus the time of reading the
+homology record, of the operations and of the checks, each net of JIT
+compilation ([`FpKernel.timed_net`](@ref)).
 """
-function steenrod_record(g::GateResult, p::Integer; provenance::AbstractDict)
+function steenrod_record(g::GateResult, p::Integer; provenance::AbstractDict,
+                         details::Union{Nothing,AbstractVector} = nothing)
   prov = _provenance(provenance)
   passed(g) && !isnothing(g.record) && !isnothing(g.cohomology) ||
     throw(ArgumentError("the gate did not pass for $(g.stem) p=$(g.p): no Steenrod record is built " *
@@ -406,6 +506,8 @@ function steenrod_record(g::GateResult, p::Integer; provenance::AbstractDict)
   sha == rec.sha256 ||
     throw(ArgumentError("the ring record $(rec.path) has changed since the gate read it: its SHA-256 " *
                         "is now $sha, the gate read $(rec.sha256)"))
+  # the homology record first: without it no record is built, so nothing is computed for nothing
+  (H, homology), hseconds = timed_net(() -> _homology_binding(rec, g.stem))
   body, seconds = timed_net(() -> _steenrod_body(S, rec, p))
   record = Dict{String,Any}(
     "schema" => STEENROD_RECORD_SCHEMA,
@@ -413,6 +515,7 @@ function steenrod_record(g::GateResult, p::Integer; provenance::AbstractDict)
     "topological_type" => rec.topological_type,
     "coefficients" => rec.coefficients,
     "ring_record" => Dict{String,Any}("file" => file, "sha256" => rec.sha256),
+    "homology_record" => homology,
     "complex" => _complex_block(rec),
     "vertex_order_convention" => rec.vertex_order_convention,
     "status" => body.status,
@@ -422,10 +525,13 @@ function steenrod_record(g::GateResult, p::Integer; provenance::AbstractDict)
     "wu" => body.wu,
     "stiefel_whitney" => body.sw,
     "method" => body.method,
-    "checks" => Dict{String,Any}(),
-    "provenance" => prov,
-    "cost" => Dict{String,Any}("wall_ms" => round(Int, 1000 * (g.seconds + seconds))))
+    "provenance" => prov)
   p == 2 && (record["manifold"] = body.manifold)
+  # the checks read the record as it is written (everything above), not a recomputation
+  results, cseconds = timed_net(() -> steenrod_check_details(record, S, rec, H))
+  record["checks"] = Dict{String,Any}(c.name => c.status for c in results)
+  isnothing(details) || append!(details, results)
+  record["cost"] = Dict{String,Any}("wall_ms" => round(Int, 1000 * (g.seconds + hseconds + seconds + cseconds)))
   return record
 end
 

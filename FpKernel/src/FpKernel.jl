@@ -81,14 +81,15 @@ and `Test`: no OSCAR, no `CohomologyTables`.
 
 # Records (records.jl)
 
-* `read_ring_record(path)` → `RingRecord` (`space`, `topological_type`,
-  `coefficients`, `dimension`, `n_vertices`, `n_facets`, `f_vector`,
-  `facets_sha256`, `canonicalization`, `vertex_order_convention`, `labels`,
-  `invariant_factors`, `representatives`,
+* `read_ring_record(path)` → `RingRecord` (`path` it was read from, `sha256`
+  of the file, `space`, `topological_type`, `coefficients`, `dimension`,
+  `n_vertices`, `n_facets`, `f_vector`, `facets_sha256`, `canonicalization`,
+  `vertex_order_convention`, `labels`, `invariant_factors`, `representatives`,
   `structure_constants::Vector{StructureConstant}`,
-  `structure_constants_complete`, `sha256` of the file, `raw` JSON)
-* `read_homology_record(path)` → `HomologyRecord` (`groups`,
-  `invariant_factors`, `torsion`, `ranks`, `raw`)
+  `structure_constants_complete`, `raw` JSON)
+* `read_homology_record(path)` → `HomologyRecord` (`path` it was read from,
+  `space`, `coefficients`, `dimension`, `facets_sha256`, `groups`,
+  `invariant_factors`, `torsion`, `ranks`, `raw` JSON)
 * `representative_cochains(rec, K, p)`, `coefficient_prime(rec)`,
   `parse_residue(s, p)`, `ring_record_path(dir, stem, p)`,
   `homology_record_path(dir, stem, coeff)`
@@ -217,12 +218,48 @@ representatives cocycles (checked after it), else an `ArgumentError`.
   `closed_manifold(S.K)` unless the caller passes that `decision` (accepted only
   when its `facets_sha256` is S.K's)
 
+# The record checks (checks.jl)
+
+* `steenrod_check_details(record, S, rec, H)` → `Vector{RecordCheck}`: the
+  checks of a Steenrod record (the `Dict` being built, or a parsed one), with
+  `S` the gate's `StoredCohomology`, `rec` its `RingRecord` and `H` the
+  integral `HomologyRecord`: eleven at p = 2 (`STEENROD_CHECK_NAMES_2`: checks
+  1 to 9, then 15 `wu_definition` and 16 `sw_equals_sq_of_wu`), five at odd p
+  (`STEENROD_CHECK_NAMES_ODD`; `steenrod_check_names(p)`). Pure. The
+  operations are read from the record's `slots` and `operations` (a
+  `zero_by_degree` slot, as every unstable slot must be, is the zero matrix; an
+  instance needing a `not computed` slot, a stable one, is skipped), and at
+  p = 2 `manifold.closed` and the Wu and Stiefel–Whitney classes from its
+  `manifold`, `wu` and `stiefel_whitney`; products from `structure_constants`
+  when complete, else `cup(S, (a, i), (b, j))`, memoised; invariant factors and
+  the top group from `H`; `sq1_equals_bockstein` alone recomputes (β by
+  `bockstein_matrix`). A `RecordCheck` has `name`, `status` (`"pass"`,
+  `"fail"`, `"not_applicable"`), `n_instances`, `n_substantive`, `n_failed`,
+  `n_skipped`, `first_failure` (one line, stored labels) and `note` (a
+  precondition that does not hold);
+  `record_check_summary(c)` is one line on it. The instances, liveness and
+  status rules are in the header of checks.jl
+* `steenrod_checks(record, S, rec, H)` → `Dict` name => status: the record's
+  `checks` field
+* Both throw an `ArgumentError` for inputs that do not belong together or a
+  record whose slots and entries they cannot read (among them a slot whose
+  status is not `zero_by_degree` exactly when it is unstable; at p = 2 also one
+  whose `manifold.closed`, `wu` and `stiefel_whitney` do not fit together, or
+  one said closed whose cohomology is not F_2 in the top degree or does not
+  have Poincaré duality's dimensions); a check that fails is a status, never an
+  exception
+
 # Steenrod records (steenrod_record.jl)
 
-* `steenrod_record(g::GateResult, p; provenance)` → `Dict` for `json_string`:
-  the record of a (space, p) whose gate passed (the slot ledger, every operation
-  of every computed slot, `zero_by_degree`, at p = 2 `manifold`, `wu` and
-  `stiefel_whitney`, `method`, `checks`, `provenance`, `cost`)
+* `steenrod_record(g::GateResult, p; provenance, details = nothing)` → `Dict`
+  for `json_string`: the record of a (space, p) whose gate passed (the slot
+  ledger, every operation of every computed slot, `zero_by_degree`, at p = 2
+  `manifold`, `wu` and `stiefel_whitney`, `method` with `method.checks`,
+  `homology_record` = {file, sha256} of `<stem>.homology.Z.json` beside the
+  ring record (required, with the ring record's `complex` block and `space`),
+  `checks` from `steenrod_checks` on the record itself, `provenance`, `cost`
+  covering the gate, the operations and the checks); `details`, a vector,
+  receives the `RecordCheck`s
 * `heavy_stub_record(space, p; provenance)`: the `not computed` record of a
   heavy space, which has no ring record; `steenrod_record_path(dir, stem, p)`
   (`<stem>.F<p>.steenrod.json`); `STEENROD_RECORD_SCHEMA`,
@@ -245,6 +282,7 @@ include("bockstein.jl")
 include("maysteenrod.jl")
 include("powers.jl")
 include("wu.jl")
+include("checks.jl")
 include("steenrod_record.jl")
 
 "The FpKernel version, from its Project.toml."
@@ -283,6 +321,9 @@ export sq_cochain, sq, sq_matrix, bockstein_cochain, bockstein_of_lift, bockstei
 # manifolds, Wu and Stiefel–Whitney classes
 export link_facets, ManifoldDecision, MANIFOLD_CRITERION, closed_manifold, wu_classes,
        stiefel_whitney
+# the record checks
+export STEENROD_CHECK_NAMES_2, STEENROD_CHECK_NAMES_ODD, steenrod_check_names, RecordCheck,
+       steenrod_check_details, steenrod_checks, record_check_summary
 # Steenrod records
 export STEENROD_RECORD_SCHEMA, STEENROD_PROVENANCE_KEYS, steenrod_record, heavy_stub_record,
        steenrod_record_path

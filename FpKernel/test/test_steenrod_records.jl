@@ -6,8 +6,9 @@ mode of scripts/export_steenrod.jl.
 
 runs this file on its own; runtests.jl includes it inside its top-level
 testset. Records of complexes built in code come from synthetic ring records
-(helpers.jl's `synthetic_record`) gated in a temporary directory, and the driver
-runs in-process on a temporary cache, records directory and output directory.
+(helpers.jl's `synthetic_record`) and integral homology records written beside
+them (`r_homology_dict`), gated in a temporary directory, and the driver runs
+in-process on a temporary cache, records directory and output directory.
 The catalogue spaces (RP^2, CP^3, HP^2, K3, ...) read cache/canonical/ and
 records/, and are skipped with a warning, never silently passed, when the cache
 is absent. Everything this file writes goes under mktempdir().
@@ -24,8 +25,8 @@ const r_PROVENANCE = Dict{String,Any}(
   "julia_version" => "1.12.7", "date" => "2026-11-18")
 
 # The key sets the specification fixes.
-const r_KEYS_ODD = sort(["schema", "space", "topological_type", "coefficients", "ring_record", "complex",
-                         "vertex_order_convention", "status", "slots", "operations", "zero_by_degree",
+const r_KEYS_ODD = sort(["schema", "space", "topological_type", "coefficients", "ring_record", "homology_record",
+                         "complex", "vertex_order_convention", "status", "slots", "operations", "zero_by_degree",
                          "wu", "stiefel_whitney", "method", "checks", "provenance", "cost"])
 const r_KEYS_2 = sort(vcat(r_KEYS_ODD, "manifold"))
 const r_STUB_KEYS = ["coefficients", "not_computed_because", "provenance", "ring_record", "schema",
@@ -34,15 +35,69 @@ const r_INSTABILITY = Dict(2 => "Sq^k x = 0 for k > |x|", 3 => "P^k x = 0 for 2k
                            5 => "P^k x = 0 for 2k > |x|", 7 => "P^k x = 0 for 2k > |x|",
                            11 => "P^k x = 0 for 2k > |x|")
 
+# The record checks, by name (written out here, not read from the package: at p = 2
+# checks 1 to 9, 15 and 16), and the texts of method.checks and method.P.independence
+# (Stage 4 specification, as Amendment A words them).
+const r_CHECKS = Dict(2 => sort(["sq_top_equals_square", "sq1_equals_bockstein", "sq1_rank_matches_torsion",
+                                 "adem_sq1_sq1", "adem_sq1_sq2", "adem_sq2_sq2", "cartan",
+                                 "sw_top_equals_euler_char", "w1_zero_iff_orientable",
+                                 "wu_definition", "sw_equals_sq_of_wu"]),
+                      3 => sort(["beta_rank_matches_torsion", "beta_beta_zero", "beta_derivation",
+                                 "p_top_equals_power", "cartan_p1"]))
+r_check_names(p) = r_CHECKS[p == 2 ? 2 : 3]
+const r_METHOD_CHECKS = Dict(
+  "products_complete" => "cup products are read from the ring record's structure_constants (complete; a pair it " *
+                         "omits has product 0); the gate's check 4 has verified every pair against FpKernel's own " *
+                         "Alexander-Whitney products",
+  "products_computed" => "the ring record stores no structure constants (structure_constants_complete is false), " *
+                         "so the cup products the checks need are computed by FpKernel: the Alexander-Whitney " *
+                         "product of the stored representatives, in stored-basis coordinates",
+  "homology" => "invariant factors and orientability are read from the homology record (homology_record)",
+  "definitions" => "docs/STEENROD.md, section Checks",
+  "statuses" => "pass: at least one substantive instance was compared and none failed; fail: some instance " *
+                "failed; not_applicable: no instance failed and none was substantive (none could be made to fail " *
+                "by the record's own operations, wu or stiefel_whitney), or the check's precondition does not hold")
+const r_P_INDEPENDENCE =
+  "At odd p there is no second evaluation route: the chains are FpKernel's own construction, and ComCH's " *
+  "tables only cross-check it in the tests. So the correctness of P^k rests on the tests in " *
+  "FpKernel/test/test_powers.jl (P^1 y = y^3 on CP^3; P^1 an isomorphism H^4 -> H^8 on HP^2; the " *
+  "suspensions of CP^3 and HP^2 and the double suspension of CP^3, which fixed the sign) and, where one " *
+  "applies, on the mathematical checks (the checks field)."
+
 r_keys(d) = sort!([String(k) for k in keys(d)])
 
-"Gate a synthetic ring record of K over F_p, written as <dir>/<stem>.F<p>.json."
-function r_gate_synthetic(K, p; space = "synthetic", dir = mktempdir(), seed = 1)
+"""
+An integral homology record, in the shape src/records.jl writes it, for the
+complex K of the ring record `ring` (its `complex` block and `space` copied):
+free ranks from the Betti numbers over the prime 1000003 (far above any torsion
+here) and the torsion summands `torsion`, (degree, order) pairs, stated per
+complex.
+"""
+function r_homology_dict(K, ring::Dict, torsion = Tuple{Int,Int}[])
+  free = betti_numbers(K, 1_000_003)
+  hom = map(0:dimension(K)) do d
+    ts = sort([m for (e, m) in torsion if e == d])
+    r = free[d + 1]
+    parts = vcat(r == 0 ? String[] : [r == 1 ? "Z" : "Z^$r"], ["Z/$m" for m in ts])
+    Dict{String,Any}("degree" => d, "group" => isempty(parts) ? "0" : join(parts, " + "),
+                     "invariant_factors" => vcat(fill("0", r), string.(ts)), "torsion" => string.(ts),
+                     "rank" => r, "basis_labels" => ["a$(d)_$i" for i in 1:(r + length(ts))])
+  end
+  return Dict{String,Any}("schema" => HOMOLOGY_RECORD_SCHEMA, "space" => ring["space"], "coefficients" => "Z",
+                          "complex" => deepcopy(ring["complex"]), "homology" => hom, "ranks" => free)
+end
+
+"""
+Gate a synthetic ring record of K over F_p, written as <dir>/<stem>.F<p>.json,
+with its integral homology record <dir>/<stem>.homology.Z.json beside it.
+"""
+function r_gate_synthetic(K, p; space = "synthetic", dir = mktempdir(), seed = 1, torsion = Tuple{Int,Int}[])
   rec = synthetic_record(K, p; seed = seed)
   rec["space"] = space
   stem = record_stem(space)
   path = joinpath(dir, "$stem.F$p.json")
   write(path, json_string(rec))
+  write(homology_record_path(dir, stem, "Z"), json_string(r_homology_dict(K, rec, torsion)))
   g = gate(prepare_text(canonical_text(K); label = "$stem.txt"), path, p; stem = stem, space = space)
   return g, path
 end
@@ -92,7 +147,16 @@ function r_check_record(r::Dict, g::GateResult, p::Int)
   # copied verbatim from the ring record
   @test r["complex"] == raw["complex"] && r_keys(r["complex"]) == collect(FpKernel.COMPLEX_KEYS)
   @test r["vertex_order_convention"] == raw["vertex_order_convention"]
-  @test r["status"] == "computed" && r["checks"] == Dict{String,Any}()
+  @test r["status"] == "computed"
+  # the homology record: beside the ring record, of the same complex and space, bound by its bytes
+  hpath = homology_record_path(dirname(rr.path), g.stem, "Z")
+  @test r["homology_record"] == Dict("file" => "$(g.stem).homology.Z.json", "sha256" => file_sha256(hpath))
+  hraw = plain(JSON3.read(read(hpath)))
+  @test hraw["complex"] == raw["complex"] && hraw["space"] == raw["space"] && hraw["coefficients"] == "Z"
+  # the checks: exactly the names for p, none failing here, as the record's content gives them
+  @test r_keys(r["checks"]) == r_check_names(p)
+  @test all(v -> v in ("pass", "not_applicable"), values(r["checks"]))
+  @test r["checks"] == steenrod_checks(r, S, rr, read_homology_record(hpath))
   @test r["provenance"] == r_PROVENANCE
   @test r_keys(r["cost"]) == ["wall_ms"] && r["cost"]["wall_ms"] isa Int && r["cost"]["wall_ms"] >= 0
 
@@ -157,16 +221,17 @@ function r_check_record(r::Dict, g::GateResult, p::Int)
       @test !isempty(dec.failed)
       @test r["wu"] == "not_applicable" && r["stiefel_whitney"] == "not_applicable"
     end
-    @test r_keys(r["method"]) == ["Sq", "stiefel_whitney", "wu"]
+    @test r_keys(r["method"]) == ["Sq", "checks", "stiefel_whitney", "wu"]
   else
     @test r["wu"] == "not_applicable" && r["stiefel_whitney"] == "not_applicable"
-    @test r_keys(r["method"]) == ["P", "beta"]
+    @test r_keys(r["method"]) == ["P", "beta", "checks"]
     P = r["method"]["P"]
     @test r_keys(P) == ["chains", "construction", "formula", "independence", "koszul_sign", "references"]
     @test P["construction"] == "built natively by FpKernel (src/maysteenrod.jl); equal term for term " *
                                "to ComCH's reference tables in data/steenrod_chains/ (ComCH commit " *
                                "e38bb8a63e75eb6f41381d8a49d614148d117cdb), which nothing reads at run time"
     @test startswith(P["koszul_sign"], "(-1)^(n p (p-1)/2)") && KOSZUL_DEFAULT
+    @test P["independence"] == r_P_INDEPENDENCE
     @test any(occursin("Forum Math. 33 (2021) 1507-1526", x) for x in P["references"]) &&
           any(occursin("arXiv:2105.08025", x) for x in P["references"])
     # one chain per computed P slot whose source and target groups are both non-zero
@@ -179,6 +244,11 @@ function r_check_record(r::Dict, g::GateResult, p::Int)
                       "terms_sha256" => chain_terms_sha256(ch))
     end
   end
+  # method.checks: the texts of the specification, products by structure_constants_complete
+  @test r["method"]["checks"] ==
+        Dict("products" => r_METHOD_CHECKS[rr.structure_constants_complete ? "products_complete" : "products_computed"],
+             "homology" => r_METHOD_CHECKS["homology"], "definitions" => r_METHOD_CHECKS["definitions"],
+             "statuses" => r_METHOD_CHECKS["statuses"])
   # the text reads back as the same object
   @test plain(JSON3.read(json_string(r))) == r
   return nothing
@@ -202,9 +272,10 @@ const r_RECORD_NAME = r"^[A-Za-z0-9_]+\.F(2|3|5|7|11)\.steenrod\.json$"
              ("S^6", complex_from_facets(sphere_facets(6)), (2, 3, 7)),
              # S^2 and a disjoint 6-simplex: H^2 = F_p but H^6 = 0, with D = 6
              ("S^2 + simplex", complex_from_facets(vcat(sphere_facets(2), [collect(4:10)])), (2, 3))]
+    torsion = Dict("RP^2 (Kuehnel)" => [(1, 2)], "RP^3 (Kuehnel)" => [(1, 2)])   # H_1 = Z/2
     recs = Dict{Tuple{String,Int},Dict{String,Any}}()
     for (name, K, ps) in cases, p in ps
-      g, _ = r_gate_synthetic(K, p; space = name)
+      g, _ = r_gate_synthetic(K, p; space = name, torsion = get(torsion, name, Tuple{Int,Int}[]))
       @test passed(g)
       r = steenrod_record(g, p; provenance = r_PROVENANCE)
       r_check_record(r, g, p)
@@ -219,6 +290,13 @@ const r_RECORD_NAME = r"^[A-Za-z0-9_]+\.F(2|3|5|7|11)\.steenrod\.json$"
                                    "a" => Dict("degree" => 1, "index" => 1, "label" => "c1_1"))]
     @test [x["coefficients"] for x in r["wu"]] == [["1"], ["1"], ["0"]]
     @test [x["coefficients"] for x in r["stiefel_whitney"]] == [["1"], ["1"], ["1"]]
+    @test r["checks"] == Dict("sq_top_equals_square" => "pass", "sq1_equals_bockstein" => "pass",
+                              "sq1_rank_matches_torsion" => "pass", "adem_sq1_sq1" => "not_applicable",
+                              "adem_sq1_sq2" => "not_applicable", "adem_sq2_sq2" => "not_applicable",
+                              "cartan" => "not_applicable", "sw_top_equals_euler_char" => "pass",
+                              "w1_zero_iff_orientable" => "pass", "wu_definition" => "pass",
+                              "sw_equals_sq_of_wu" => "pass")
+    @test all(==("not_applicable"), values(recs[("RP^2 (Kuehnel)", 3)]["checks"]))   # H^* = F_3 in degree 0
     r = recs[("RP^2 (Kuehnel)", 3)]
     @test [(s["op"], s["degree"], s["status"]) for s in r["slots"]] == [("beta", 0, "computed"), ("beta", 1, "computed")]
     @test [(e["a"]["degree"], e["coefficients"]) for e in r["operations"]] == [(0, String[])]
@@ -259,7 +337,7 @@ const r_RECORD_NAME = r"^[A-Za-z0-9_]+\.F(2|3|5|7|11)\.steenrod\.json$"
     @test recs[("S^2 + simplex", 2)]["manifold"]["failed"] ==
           "not pure: the facet [0, 1, 2] has dimension 2, but K has dimension 6"
     # a record is a function of its inputs: the same text again, but for cost
-    g, _ = r_gate_synthetic(builtin("RP^3 (Kuehnel)"), 2; space = "RP^3 (Kuehnel)")
+    g, _ = r_gate_synthetic(builtin("RP^3 (Kuehnel)"), 2; space = "RP^3 (Kuehnel)", torsion = [(1, 2)])
     a = json_string(steenrod_record(g, 2; provenance = r_PROVENANCE))
     @test r_mask(a) == r_mask(json_string(recs[("RP^3 (Kuehnel)", 2)])) && occursin("\"wall_ms\": ", a)
   end
@@ -305,6 +383,43 @@ const r_RECORD_NAME = r"^[A-Za-z0-9_]+\.F(2|3|5|7|11)\.steenrod\.json$"
     end
     prov = deepcopy(r_PROVENANCE); prov["git_commit"] = "unknown"
     @test steenrod_record(g, 3; provenance = prov)["provenance"]["git_commit"] == "unknown"
+    # the homology record: <stem>.homology.Z.json beside the ring record, over Z, with the
+    # ring record's complex block and space; otherwise the pair gets no record
+    hpath = homology_record_path(dirname(path), record_stem("torus"), "Z")
+    good = read(hpath)
+    for (forge!, msg) in [nothing => "is missing",
+                          (d -> (d["space"] = "other")) => "is for the space \"other\"",
+                          (d -> (d["complex"]["facets_sha256"] = "0"^64)) => "describes another complex: its " *
+                                                                             "complex block differs from the ring " *
+                                                                             "record's in facets_sha256",
+                          (d -> (d["complex"]["f_vector"][1] += 1)) => "differs from the ring record's in f_vector",
+                          (d -> delete!(d["complex"], "canonicalization")) => "in canonicalization",
+                          (d -> (d["coefficients"] = "Q")) => "has coefficients \"Q\", not \"Z\"",
+                          (d -> delete!(d, "homology")) => "does not read"]
+      if isnothing(forge!)
+        rm(hpath)
+      else
+        d = plain(JSON3.read(good))
+        forge!(d)
+        write(hpath, json_string(d))
+      end
+      err = try steenrod_record(g, 3; provenance = r_PROVENANCE); nothing catch e; e end
+      @test err isa ArgumentError && occursin(msg, err.msg)
+      write(hpath, good)
+    end
+    # a repeated key is refused: JSON3 keeps both and reads the last
+    write(hpath, replace(String(copy(good)), "\"space\": " => "\"space\": \"torus\",\n  \"space\": "; count = 1))
+    err = try steenrod_record(g, 3; provenance = r_PROVENANCE); nothing catch e; e end
+    @test err isa ArgumentError && occursin("repeats the key \"space\"", err.msg)
+    write(hpath, good)
+    @test steenrod_record(g, 3; provenance = r_PROVENANCE)["homology_record"] ==
+          Dict("file" => "$(record_stem("torus")).homology.Z.json", "sha256" => file_sha256(hpath))
+    # the details of the checks, when asked for, are those the record states
+    details = RecordCheck[]
+    r = steenrod_record(g, 3; provenance = r_PROVENANCE, details = details)
+    @test [c.name for c in details] == ["beta_rank_matches_torsion", "beta_beta_zero", "beta_derivation",
+                                        "p_top_equals_power", "cartan_p1"]
+    @test r["checks"] == Dict(c.name => c.status for c in details)
     # the ring_record binding is to the bytes the gate read: a ring record
     # changed on disk since then is refused
     r = steenrod_record(g, 3; provenance = r_PROVENANCE)
@@ -341,6 +456,43 @@ const r_RECORD_NAME = r"^[A-Za-z0-9_]+\.F(2|3|5|7|11)\.steenrod\.json$"
     @test heavy_stub_record("Hom_C5_K5", 11; provenance = r_PROVENANCE)["coefficients"] == "F_11"
     @test_throws ArgumentError heavy_stub_record("", 3; provenance = r_PROVENANCE)
     @test_throws ArgumentError heavy_stub_record("PG64", 4; provenance = r_PROVENANCE)
+  end
+
+  @testset "the API reference lists every field of RingRecord and HomologyRecord" begin
+    # the homology binding reads RingRecord.path and HomologyRecord's space,
+    # coefficients, dimension and facets_sha256: the module docstring (FpKernel.jl,
+    # section Records) must name every field, in the list after the type's name
+    src = read(joinpath(REPO, "FpKernel", "src", "FpKernel.jl"), String)
+    for T in (RingRecord, HomologyRecord)
+      at = findfirst("→ `$(nameof(T))` (", src)
+      @test !isnothing(at)
+      isnothing(at) && continue
+      depth, j = 1, last(at)
+      while depth > 0
+        j = nextind(src, j)
+        src[j] == '(' && (depth += 1)
+        src[j] == ')' && (depth -= 1)
+      end
+      list = src[nextind(src, last(at)):prevind(src, j)]
+      absent = [f for f in fieldnames(T) if !occursin("`$f`", list) && !occursin("`$f::", list)]
+      @test isempty(absent)
+      isempty(absent) || @info "fields of $T that FpKernel.jl's docstring does not list" absent
+    end
+  end
+
+  @testset "oracle/README.md says of odd p what method.P.independence says" begin
+    # The oracle covers p = 2 only. For odd p its README names the evidence that the records'
+    # method.P.independence names, test_powers.jl's tests first and the checks where one
+    # applies, word for word (Markdown's backticks and line breaks aside), in its paragraph on p
+    paras = [strip(replace(replace(x, '`' => ""), r"\s+" => " "))
+             for x in split(read(joinpath(REPO, "oracle", "README.md"), String), r"\n[ \t]*\n")]
+    odd = [x for x in paras if startswith(x, "The oracle covers p = 2 only.")]
+    @test length(odd) == 1
+    at = findfirst("FpKernel/test/test_powers.jl (", r_P_INDEPENDENCE)
+    evidence = r_P_INDEPENDENCE[first(at):findnext(')', r_P_INDEPENDENCE, last(at))]
+    @test endswith(evidence, "which fixed the sign)")
+    @test occursin("the correctness of P^k rests on the tests in $evidence and, where one applies, on the " *
+                   "mathematical checks in the records (their checks field), not on this oracle", join(odd, " "))
   end
 
   @testset "records of catalogue spaces (cache/canonical, records/)" begin
@@ -499,6 +651,7 @@ const r_RECORD_NAME = r"^[A-Za-z0-9_]+\.F(2|3|5|7|11)\.steenrod\.json$"
     mkpath(recdir)
     hdr = "space\tstem\theavy\thas_ring_records\tfacets_sha256\n"
     spaces = ["torus7" => builtin("T^2 (7 vertices)"), "rp2k" => builtin("RP^2 (Kuehnel)")]
+    torsion = Dict("torus7" => Tuple{Int,Int}[], "rp2k" => [(1, 2)])
     lines = String[]
     for (space, K) in spaces
       stem = record_stem(space)
@@ -508,6 +661,7 @@ const r_RECORD_NAME = r"^[A-Za-z0-9_]+\.F(2|3|5|7|11)\.steenrod\.json$"
         rec = synthetic_record(K, p)
         rec["space"] = space
         write(joinpath(recdir, "$stem.F$p.json"), json_string(rec))
+        p == 2 && write(homology_record_path(recdir, stem, "Z"), json_string(r_homology_dict(K, rec, torsion[space])))
       end
       push!(lines, "$space\t$stem\tfalse\ttrue\t$(sha256_hex(text))\n")
     end
@@ -663,10 +817,31 @@ const r_RECORD_NAME = r"^[A-Za-z0-9_]+\.F(2|3|5|7|11)\.steenrod\.json$"
     @test all(f -> occursin(r_RECORD_NAME, f), readdir(o1))       # nothing else, no temporary file
     rows = [split(l, '\t') for l in readlines(report)]
     @test rows[1] == ["stem", "space", "p", "check1", "check2", "check3", "check4", "record",
-                      "n_operations", "n_nonzero", "wall_ms", "message"]
-    @test length(rows) == 16 && all(r -> length(r) == 12, rows)
+                      "n_operations", "n_nonzero", "wall_ms", "checks", "checks_failed", "message"]
+    @test length(rows) == 16 && all(r -> length(r) == 14, rows)
     @test count(r -> r[8] == "computed", rows) == 10 && count(r -> r[8] == "not computed", rows) == 5
     @test only(r for r in rows if r[1] == rstem && r[3] == "2")[9:10] == ["1", "1"]   # Sq^1 x = x^2
+    # the checks columns: the statuses of each computed record's checks; - for a stub
+    for row in rows[2:end]
+      if row[8] == "computed"
+        rc = JSON3.read(read(joinpath(o1, "$(row[1]).F$(row[3]).steenrod.json")))[:checks]
+        n(s) = count(==(s), values(rc))
+        @test row[12] == "pass=$(n("pass"));fail=0;na=$(n("not_applicable"))" && row[13] == "-"
+        @test length(rc) == (row[3] == "2" ? 11 : 5)
+      else
+        @test row[12] == "-" && row[13] == "-"
+      end
+    end
+    @test only(r for r in rows if r[1] == rstem && r[3] == "2")[12] == "pass=7;fail=0;na=4"
+    # the summary: every check of every computed record, then each check name
+    allc = [v for f in names_in(o1) for v in values(get(JSON3.read(read(joinpath(o1, f))), :checks, Dict()))]
+    @test length(allc) == 2 * (11 + 4 * 5)           # two spaces: eleven checks at p = 2, five at each odd p
+    @test occursin("checks: $(count(==("pass"), allc)) pass, 0 fail, $(count(==("not_applicable"), allc)) " *
+                   "not_applicable over 10 computed records", out)
+    for name in vcat(r_CHECKS[2], r_CHECKS[3])
+      @test occursin(Regex("\\n +$name: +[0-9]+ pass, 0 fail, [0-9]+ not_applicable\\n"), out)
+    end
+    @test !occursin("CHECK FAILURES", out) && !occursin("CHECK FAILED", out)
     # the files are the builder's records, with the run's provenance
     r = JSON3.read(read(joinpath(o1, "$rstem.F2.steenrod.json")))
     @test r[:space] == "rp2k" && r[:status] == "computed" && r[:manifold][:closed]
@@ -696,6 +871,77 @@ const r_RECORD_NAME = r"^[A-Za-z0-9_]+\.F(2|3|5|7|11)\.steenrod\.json$"
     code, out = run_driver(["--out", o4, "--only", "heavyspace", "--p", "7", common...])
     @test code == 0 && names_in(o4) == expected_names([hstem], (7,))
     @test countlines(report) == 2
+    @test occursin("checks: 0 pass, 0 fail, 0 not_applicable over 0 computed records", out)
+
+    # a check that fails: the record is still written, and says "fail"; the pair is
+    # listed under its line and under CHECK FAILURES with the details; the exit status
+    # is 1. Here the homology record is forged to say H_1(rp2k; Z) = Z/4, so rank
+    # Sq^1 = 1 should be 0 (v_2(4) = 2); Z/4 has no odd torsion, so beta is unaffected.
+    hrp = homology_record_path(recdir, rstem, "Z")
+    good = read(hrp)
+    d = plain(JSON3.read(good))
+    d["homology"][2]["group"], d["homology"][2]["invariant_factors"], d["homology"][2]["torsion"] = "Z/4", ["4"], ["4"]
+    write(hrp, json_string(d))
+    o11 = joinpath(dir, "out11")
+    code, out = run_driver(["--out", o11, common...])
+    @test code == 1
+    @test occursin("steenrod: 15 records written (10 computed, 5 not computed: heavy), 0 pairs failed", out)
+    @test names_in(o11) == expected_names([tstem, rstem, hstem], PRIMES)
+    rf = JSON3.read(read(joinpath(o11, "$rstem.F2.steenrod.json")))
+    @test rf[:checks][:sq1_rank_matches_torsion] == "fail" && count(==("fail"), values(rf[:checks])) == 1
+    @test rf[:homology_record][:sha256] == file_sha256(hrp) && rf[:status] == "computed"
+    @test all(f -> !occursin("\"fail\"", read(joinpath(o11, f), String)),
+              setdiff(names_in(o11), ["$rstem.F2.steenrod.json"]))
+    detail = "sq1_rank_matches_torsion: fail (1 instance, 1 substantive, 1 failed); first failure: rank Sq^1 : " *
+             "H^1 -> H^2 is 1 (the record) but H_1(K; Z) has 0 invariant factor(s) f with v_2(f) = 1 " *
+             "(its invariant factors: [4])"
+    @test occursin("F2:PPPPx", out) && occursin("    CHECK FAILED p=2: " * detail, out)
+    @test occursin("CHECK FAILURES (the records are written, and say \"fail\" for these checks):\n" *
+                   "  $rstem (rp2k) p=2: " * detail * "\n", out)
+    # and the driver's header documents those three: the x after the gate letters, the
+    # CHECK FAILED line under the progress line, and the CHECK FAILURES list
+    driver_doc = replace(first(split(read(joinpath(REPO, "scripts", "export_steenrod.jl"), String), "\n=#"; limit = 2)),
+                         r"\s+" => " ")
+    @test occursin("marked x after its gate letters, as in \"F2:PPPPx\"", driver_doc) &&
+          occursin("\"CHECK FAILED p=<p>: ...\" per failed check", driver_doc) &&
+          occursin("under CHECK FAILURES at the end", driver_doc)
+    @test occursin(r"checks: [0-9]+ pass, 1 fail, [0-9]+ not_applicable over 10 computed records", out)
+    @test occursin(r"\n +sq1_rank_matches_torsion: +[0-9]+ pass, 1 fail, [0-9]+ not_applicable\n", out)
+    rows = [split(l, '\t') for l in readlines(report)]
+    frow = only(r for r in rows if r[1] == rstem && r[3] == "2")
+    @test frow[8] == "computed" && frow[12] == "pass=6;fail=1;na=4" && frow[13] == "sq1_rank_matches_torsion"
+    @test all(r -> r[13] == "-", filter(r -> r !== frow, rows[2:end]))
+    # a second failed check is listed too, comma-separated in the report: H_2 forged to Z
+    # makes w_1 ≠ 0 contradict orientability
+    d["homology"][3]["group"], d["homology"][3]["invariant_factors"], d["homology"][3]["rank"] = "Z", ["0"], 1
+    write(hrp, json_string(d))
+    code, out = run_driver(["--out", o11, "--only", "rp2k", "--p", "2", common...])
+    @test code == 1 && occursin("  $rstem (rp2k) p=2: w1_zero_iff_orientable: fail", out)
+    @test split(readlines(report)[2], '\t')[12:13] == ["pass=5;fail=2;na=4", "sq1_rank_matches_torsion,w1_zero_iff_orientable"]
+
+    # a missing homology record, or one of another complex or space, fails the pair:
+    # no record, the reason printed, exit 1 (the other pairs are written)
+    o12 = joinpath(dir, "out12")
+    for (forge!, why) in [nothing => "is missing",
+                          (x -> (x["complex"]["f_vector"][2] += 1)) => "describes another complex",
+                          (x -> (x["space"] = "torus7")) => "is for the space \"torus7\""]
+      if isnothing(forge!)
+        rm(hrp)
+      else
+        x = plain(JSON3.read(good))
+        forge!(x)
+        write(hrp, json_string(x))
+      end
+      rm(o12; force = true, recursive = true)
+      code, out = run_driver(["--out", o12, common...])
+      @test code == 1
+      @test occursin("steenrod: 10 records written (5 computed, 5 not computed: heavy), 5 pairs failed", out)
+      @test occursin("FAIL p=2: computation: ArgumentError: the homology record $rstem.homology.Z.json", out) &&
+            occursin(why, out)
+      @test names_in(o12) == expected_names([tstem, hstem], PRIMES)
+      @test count(l -> occursin("not written", l), readlines(report)) == 5
+    end
+    write(hrp, good)
 
     # a pair whose gate fails gets no record and the run exits 1, after writing
     # every other pair; a record an earlier run left for it is kept, byte for byte,

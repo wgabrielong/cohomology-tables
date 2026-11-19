@@ -5,6 +5,9 @@ Manifest.toml
 *.jl.mem
 /docs/build/
 
+# Python bytecode caches (oracle/, scripts/)
+__pycache__/
+
 # editors / OS
 .DS_Store
 .vscode/

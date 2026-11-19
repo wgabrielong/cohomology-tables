@@ -14,6 +14,15 @@ warning, never silently passed, when the cache is absent.
 The reference `s_sq_reference` below is written from the formula alone and
 evaluates one simplex at a time (every U for every (n+k)-face), which is not how
 sq.jl evaluates (pairs of support faces), so agreement is a real check.
+
+The suspension testsets at the end check that Sq^k commutes with the suspension
+σ, through `sq_cochain`, the route the records use (test_powers.jl checks the
+same through the p = 2 May–Steenrod chains):
+- exactly on cochains, on complexes built in code;
+- in cohomology and exactly on cochains, on the stored classes of CP^2, HP^2,
+  RP^2, RP^3 and RP^4 gated from the cache (skipped with a warning without
+  it), requiring σ[Sq^k z] ≠ 0 wherever Sq^k is not zero (Sq^2 on ΣCP^2, Sq^4
+  on ΣHP^2, Sq^1 and Sq^2 on ΣRP^n), so that the check can fail.
 =#
 
 isdefined(Main, :FPKERNEL_TEST_HELPERS) || include(joinpath(@__DIR__, "helpers.jl"))
@@ -128,6 +137,88 @@ s_v2(f::AbstractString) = (x = parse(Int, f); x == 0 ? 0 : trailing_zeros(x))
 
 s_skip(what) = (@warn "cache/canonical: $what not found: SKIPPING (run scripts/export_facets.jl " *
                       "in the main environment to create the cache)"; @test_skip false)
+
+# Suspension. These names differ from test_powers.jl's (m_suspend, m_cone):
+# every test file is included into one module.
+
+"ΣK = K ∪ K*a ∪ K*b: the cones on two new vertices a < b, ordered after every vertex of K."
+function s_suspend(K)
+  a, b = K.n_vertices, K.n_vertices + 1
+  return complex_from_facets(vcat([[f; a] for f in K.facets], [[f; b] for f in K.facets]))
+end
+
+"""
+σz on ΣK = `s_suspend(K)`, for a d-cochain z on K over F_p (over Z when p = 0):
+(σz)(τ ∪ {a}) = z(τ), and 0 elsewhere, where a = K.n_vertices is the first new vertex.
+"""
+function s_sigma(K, ΣK, d::Int, z::SparseVec, p::Int)
+  a = K.n_vertices
+  idx = [face_index(ΣK, d + 1, [face(K, d, i); a]) for i in z.idx]
+  all(>(0), idx) || error("a cone face τ ∪ {a} is missing from ΣK")
+  return sparse_mod(idx, z.val, p)
+end
+
+"A random integer d-cochain: each d-face with probability 1/2, values in -3..3 (zeros dropped)."
+s_random_int(rng, K, d) = (idx = [i for i in 1:n_faces(K, d) if randint(rng, 2) == 1];
+                           sparse_mod(idx, [randint(rng, 7) - 3 for _ in idx], 0))
+
+"""
+The gate at p = 2 on the catalogue space `space`: its facet file in the cache and
+its ring record in records/. Returns a `GateResult`; when the gate passed, its
+`cohomology` holds the record's stored classes. Returns `nothing` (the caller
+skips loudly) if the cache's index.tsv or the facet file is absent.
+"""
+function s_gate_f2(space::AbstractString)
+  index = joinpath(CACHE, "index.tsv")
+  isfile(index) || return nothing
+  lines = readlines(index)
+  hdr = split(lines[1], '\t')
+  col(n) = findfirst(==(n), hdr)
+  rows = [split(l, '\t') for l in lines[2:end] if !isempty(l)]
+  i = findfirst(r -> r[col("space")] == space, rows)
+  isnothing(i) && return nothing
+  stem = String(rows[i][col("stem")])
+  path = joinpath(CACHE, "$stem.txt")
+  isfile(path) || return nothing
+  return gate(prepare_complex(path), ring_record_path(RECORDS, stem, 2), 2;
+              stem = stem, space = space, expected_sha = rows[i][col("facets_sha256")])
+end
+
+"""
+Three checks for every stored degree-n class z of `S` (over F_2), each returned as
+a vector over the classes:
+- whether [Sq^k σz] = σ[Sq^k z] in H^{n+k+1}(ΣK; F_2);
+- whether Sq^k σz = σ(Sq^k z) exactly, on cochains;
+- whether σ[Sq^k z] ≠ 0, so that the first check can fail.
+Both squares are taken by `sq_cochain`, the route the records use. `RΣ` is the
+reduction of ΣK over F_2.
+"""
+function s_suspension_check(S, ΣK, RΣ, n::Int, k::Int)
+  K = S.K
+  holds, exact, nonzero = Bool[], Bool[], Bool[]
+  for z in S.reps[n + 1]
+    σsqz = s_sigma(K, ΣK, n + k, FpKernel.sq_cochain(K, n, k, z), 2)
+    sqσz = FpKernel.sq_cochain(ΣK, n + 1, k, s_sigma(K, ΣK, n, z, 2))
+    push!(holds, is_coboundary(RΣ, n + k + 1, FpKernel.add(sqσz, σsqz, 2)))
+    push!(exact, sqσz == σsqz)
+    push!(nonzero, !is_coboundary(RΣ, n + k + 1, σsqz))
+  end
+  return holds, exact, nonzero
+end
+
+"""
+The stored basis of H^*(ΣK; F_2) that σ makes of `S`'s, for a connected K:
+- degree 0: the unit;
+- degree 1: no class, since H^1(ΣK) = H̃^0(K) = 0;
+- degree d + 1, for d ≥ 1: σ of the stored degree-d classes, labelled "σ<label>".
+"""
+function s_suspended_basis(S, ΣK, RΣ)
+  K, D = S.K, dimension(S.K)
+  unit = sparse_mod(1:n_faces(ΣK, 0), ones(Int, n_faces(ΣK, 0)), 2)
+  reps = [[[unit], SparseVec[]]; [[s_sigma(K, ΣK, d, z, 2) for z in S.reps[d + 1]] for d in 1:D]]
+  labels = [[["1"], String[]]; [["σ" * l for l in S.labels[d + 1]] for d in 1:D]]
+  return stored_cohomology(RΣ, reps, labels)
+end
 
 @testset "Steenrod squares (sq.jl)" begin
 
@@ -537,5 +628,98 @@ s_skip(what) = (@warn "cache/canonical: $what not found: SKIPPING (run scripts/e
       FpKernel.sq_matrix(O, k, n)
     end
     @test (O.reps, O.reduction.B[3].cols, O.bases[3].cols) == before
+  end
+
+  # Sq^k commutes with the suspension σ, through sq_cochain, and exactly on
+  # cochains, because a is the last vertex of every face that contains it. Take
+  # Sq^k on degree n + 1 of ΣK:
+  # - A term contributes on a face only if both of its factors contain a. So the
+  #   face is τ ∪ {a}, with a in the last position, and U avoids that position:
+  #   U ⊆ {0..n+k}, the positions of τ.
+  # - The parity rule then splits U into the same U^0 and U^1 as on τ, with
+  #   |U| = 2k, as for Sq^k on degree n. So the term is σ of a term of Sq^k α on τ.
+  # - For k = n + 1 no term has both factors containing a, and Sq^{n+1} α = 0 by
+  #   instability.
+  @testset "suspension: δσ = σδ and Sq^k σα = σ(Sq^k α) exactly on cochains (built complexes)" begin
+    rng = SplitMix64(0x5157)
+    nonzero = 0
+    # Kühnel's RP^2, RP^3 and RP^4, S^3, a genus-3 surface, a 3-torus
+    for facets in (kuehnel_rp_facets(2), kuehnel_rp_facets(3), kuehnel_rp_facets(4), sphere_facets(3),
+                   genus_surface_facets(3), freudenthal_t3_facets(3))
+      K = complex_from_facets(facets)
+      ΣK = s_suspend(K)
+      D, f = dimension(K), f_vector(K)
+      @test f_vector(ΣK) == [f[1] + 2; [f[d + 1] + 2f[d] for d in 1:D]; 2f[D + 1]]
+      # δσ = σδ over F_2, and over Z with the signs: no sign appears, as a is last
+      for d in 0:(D - 1)
+        z = s_random_f2(rng, K, d)
+        @test coboundary(ΣK, d + 1, s_sigma(K, ΣK, d, z, 2), 2) == s_sigma(K, ΣK, d + 1, coboundary(K, d, z, 2), 2)
+        z = s_random_int(rng, K, d)
+        @test coboundary(ΣK, d + 1, s_sigma(K, ΣK, d, z, 0), 0) == s_sigma(K, ΣK, d + 1, coboundary(K, d, z, 0), 0)
+      end
+      # every k up to the dimension, k > n included (Sq^k α = 0 there, and Sq^k σα = 0)
+      for n in 0:D, k in 0:(D - n), _ in 1:2
+        α = s_random_f2(rng, K, n)
+        sqσα = FpKernel.sq_cochain(ΣK, n + 1, k, s_sigma(K, ΣK, n, α, 2))
+        @test sqσα == s_sigma(K, ΣK, n + k, FpKernel.sq_cochain(K, n, k, α), 2)
+        nonzero += k >= 1 && !iszero(sqσα)
+      end
+    end
+    @info "suspension on cochains: comparisons with Sq^k σα ≠ 0, k >= 1" nonzero
+    @test nonzero > 0                     # not only comparisons of zero cochains
+  end
+
+  @testset "suspension: [Sq^k σz] = σ[Sq^k z] for the stored classes of CP^2, HP^2, RP^2, RP^3, RP^4" begin
+    rng = SplitMix64(0x5a5b)
+    timings = Pair{String,Float64}[]
+    exact_everywhere = true
+    # space => the slots (n, k), k >= 1, where Sq^k : H^n(K) → H^{n+k}(K) is not zero.
+    # There σ[Sq^k z] ≠ 0 for every stored class z, so the check can fail; Sq^k is
+    # zero on every other slot. Sq^2 on ΣCP^2 and Sq^4 on ΣHP^2 act on |σz| = 3 and
+    # |σz| = 5; on RP^m, Sq^j x^i = C(i, j) x^(i+j).
+    for (space, live) in ("CP^2" => [(2, 2)], "HP^2" => [(4, 4)], "RP^2" => [(1, 1)],
+                          "RP^3" => [(1, 1)], "RP^4" => [(1, 1), (2, 2), (3, 1)])
+      t0 = time()
+      r = s_gate_f2(space)
+      if isnothing(r)
+        s_skip("$space (Sq on Σ$space)")
+        continue
+      end
+      @test passed(r)
+      passed(r) || continue
+      S = r.cohomology
+      K, D = S.K, dimension(S.K)
+      ΣK = s_suspend(K)
+      RΣ = reduce_coboundaries(ΣK, 2)
+      # H^{d+1}(ΣK) ≅ H^d(K) for d >= 1, and H^1(ΣK) = 0 (K is connected)
+      @test RΣ.betti == [1; 0; S.reduction.betti[2:end]]
+      for d in 0:(D - 1), _ in 1:3                 # δσ = σδ exactly, on random cochains
+        z = s_random_f2(rng, K, d)
+        @test coboundary(ΣK, d + 1, s_sigma(K, ΣK, d, z, 2), 2) == s_sigma(K, ΣK, d + 1, coboundary(K, d, z, 2), 2)
+      end
+      for n in 1:D, k in 0:(D - n)
+        holds, exact, nonzero = s_suspension_check(S, ΣK, RΣ, n, k)
+        @test length(holds) == n_classes(S, n)
+        @test all(holds)                   # [Sq^k σz] = σ[Sq^k z] in H^{n+k+1}(ΣK; F_2)
+        @test all(exact)                   # and Sq^k σz = σ(Sq^k z) exactly on cochains
+        exact_everywhere &= all(exact)
+        if (n, k) in live
+          @test !isempty(nonzero) && all(nonzero)  # σ[Sq^k z] ≠ 0: the check can fail
+        elseif k >= 1
+          @test !any(nonzero)
+        end
+      end
+      # In coordinates, through sq_matrix as the records call it: in the basis
+      # σ(stored basis) of H^*(ΣK), the matrix of Sq^k on H^{n+1} is the stored
+      # matrix of Sq^k on H^n.
+      SΣ = s_suspended_basis(S, ΣK, RΣ)
+      @test is_basis(SΣ)
+      for n in 1:D, k in 1:(D - n)
+        @test FpKernel.sq_matrix(SΣ, k, n + 1) == FpKernel.sq_matrix(S, k, n)
+      end
+      push!(timings, "Σ$space" => round(time() - t0; digits = 3))
+    end
+    isempty(timings) ||
+      @info "Sq suspension through sq.jl, seconds (Sq^k σz = σ(Sq^k z) exactly on cochains: $exact_everywhere)" timings
   end
 end
