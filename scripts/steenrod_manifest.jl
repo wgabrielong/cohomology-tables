@@ -56,11 +56,12 @@ a CR right before the LF is part of the ending), and the final newline, or
 its absence. A line that is empty or white space only is not a row and is kept
 as it is. The file is written only when its bytes change, by
 FpKernel._write_atomic: a temporary .MANIFEST.tsv.tmp beside it, then
-mv(tmp, path; force = true). On Julia 1.12.7, the version tested, that mv
-first tries rename(2), which replaces the file atomically: a reader sees the
-old file or the new one, never a partial one. Julia documents mv with
-force = true as removing the target first, and the earlier Julia versions that
-FpKernel's compat admits (1.10, 1.11) are untested. The script writes nothing
+mv(tmp, path; force = true). On Julia 1.12.7, with which the release was made,
+that mv first tries rename(2), which replaces the file atomically: a reader sees
+the old file or the new one, never a partial one. Julia documents mv with
+force = true as removing the target first. The Tests workflow also runs this
+script's tests on Julia 1.10 and on the latest release, but they check the
+bytes written, not that the replacement is atomic. The script writes nothing
 else.
 
 It refuses, with exit status 1 and nothing written, when:

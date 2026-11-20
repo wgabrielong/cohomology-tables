@@ -1,0 +1,56 @@
+# The tests that can run on GitHub's runners: the FpKernel suite and the two
+# Python checks. FpKernel is tested on Julia 1.10, the oldest version its
+# Project.toml allows; 1.12, which the release was made with; and the latest
+# release.
+#
+# The input triangulations are never stored in this repository, so the
+# FpKernel suite's catalogue parts, which read the facet cache, are skipped,
+# each with a warning, and show as Broken. A few output-path checks that need
+# cache/ or a case-insensitive file system are skipped silently. The main suite
+# (test/runtests.jl) is not run here: it needs OSCAR, and one of its tests
+# needs a pinned facet list that the repository does not store.
+name: Tests
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  fpkernel:
+    name: FpKernel (Julia ${{ matrix.julia-version }})
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        julia-version: ["1.10", "1.12", "1"]
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: julia-actions/setup-julia@v3
+        with:
+          version: ${{ matrix.julia-version }}
+      - name: Set up FpKernel's environment
+        run: julia --project=FpKernel -e 'using Pkg; Pkg.instantiate()'
+      - name: Run the FpKernel suite
+        run: julia --project=FpKernel FpKernel/test/runtests.jl
+
+  python:
+    name: Python checks
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+      - name: Check the chain tables
+        run: python3 -I -B scripts/steenrod_chains.py --check
+      - name: Run the oracle's tests
+        run: python3 -I -B oracle/test_sq_oracle.py

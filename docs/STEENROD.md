@@ -284,8 +284,8 @@ checkout.
 `cost.wall_ms` is the time the pair's gate, operations and checks took, net
 of JIT compilation and of the facet parse that the five primes share. It is a
 measurement, not a property of the space. A re-run from the same clean
-commit writes the same bytes, except for `provenance.date` and `cost`. The
-largest value in the release is 952 ms, HP^2 at p = 2.
+commit, on the same Julia, writes the same bytes, except for `provenance.date`
+and `cost`. The largest value in the release is 952 ms, HP^2 at p = 2.
 
 ### The stubs
 
@@ -995,9 +995,13 @@ git checkout HEAD -- records data
 Otherwise only a tool outside git that rewrites line endings, such as an
 editor or an archive extractor, can break the bindings.
 
-**Julia.** The release was made with Julia 1.12.7, which is the version
-tested. `FpKernel/Project.toml` declares `julia = "1.10"` (any 1.x from 1.10
-on); versions earlier than 1.12.7 are untested.
+**Julia.** The release was made with Julia 1.12.7. `FpKernel/Project.toml`
+declares `julia = "1.10"` (any 1.x from 1.10 on). The Tests workflow,
+[.github/workflows/tests.yml](../.github/workflows/tests.yml), runs the
+FpKernel suite on Julia 1.10, 1.12 and the latest 1.x release. GitHub's
+runners have no facet cache, so there the suite's catalogue parts, which
+include regenerating the 990 computed records, are skipped: only Julia 1.12.7
+has regenerated those.
 
 **FpKernel's environment.** Set it up once; it installs `JSON3` and its
 dependencies. `FpKernel/Manifest.toml` is gitignored.
@@ -1060,8 +1064,9 @@ To check the release without touching `records/`, give `--out` a directory
 outside the repository, such as `"$WORK/steenrod"`. The records written there
 equal the committed ones in everything but `provenance` and `cost`.
 `provenance` differs wherever the run does: in `git_commit` after a later
-commit, in `git_dirty` when `FpKernel/` or the exporter has local changes, and
-in `date` on another day. The run takes seconds and ends:
+commit, in `git_dirty` when `FpKernel/` or the exporter has local changes, in
+`julia_version` on a Julia other than 1.12.7, and in `date` on another day. The
+run takes seconds and ends:
 
 ```
   checks: 2091 pass, 0 fail, 4047 not_applicable over 990 computed records
