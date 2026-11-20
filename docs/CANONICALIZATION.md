@@ -58,34 +58,41 @@ and homology records store no representatives, so they carry no
 ## When the hash is not reproducible
 
 The scheme assumes replaying a recipe rebuilds the *same labelled* complex. That
-holds for every source here except Sage's `SurfaceOfGenus`, which returns a
-differently numbered triangulation on each process: same f-vector, same
-homology, different vertex labels. Measured over repeated runs,
-`SurfaceOfGenus(3)` alternates between at least two labellings.
-`SurfaceOfGenus(2)` was stable over three runs, but it is the same code path, so
-the whole family is treated as non-reproducible rather than trusting weak
-evidence.
+holds for every source here except Sage's `SurfaceOfGenus`, which can return a
+different triangulation on each process: same f-vector, same homology, but
+generally not isomorphic. Measured over repeated runs, `SurfaceOfGenus(3)`
+alternates between at least two triangulations. `SurfaceOfGenus(2)` was stable
+over three runs, but it is the same code path, so the whole family is treated
+as non-reproducible rather than trusting weak evidence.
 
-`is_reproducible(recipe)` reports this, `records/MANIFEST.tsv` carries it in the
-`reproducible` column, and affected records set `reproducible_labelling: false`
-and explain it in `source.labelling_caveat`. For those entries
-`scripts/regenerate_sage.jl` compares f-vector and integral homology, which are
-invariant under relabelling, instead of the hash — and still fails if *those*
-differ, since that would mean Sage is building a different space rather than a
-different numbering. Both invariants live in `MANIFEST.tsv`, in the `f_vector`
-and `integral_homology` columns.
+`is_reproducible(recipe)` reports this for a bare `SurfaceOfGenus` recipe, and
+`records/MANIFEST.tsv` carries it in the `reproducible` column; a record built
+from such a recipe sets `reproducible_labelling: false` and explains it in
+`source.labelling_caveat`. The catalogue has none. Each of its nine
+`SurfaceOfGenus` surfaces is pinned (`pinned_sage_recipe`) to one
+triangulation, a canonical facet list in `cache_dir()` that the manifest's
+`file` column names, and is rebuilt from it, so its hash identifies its model
+again and its records set `reproducible_labelling: true`. A fresh Sage build
+need not reproduce the pinned triangulation. So for a pinned entry, as for a
+non-reproducible one, `scripts/regenerate_sage.jl` compares f-vector and
+integral homology when the hash differs. Every complex `SurfaceOfGenus` has
+returned for a given surface shares both, so it still fails if *those* differ:
+Sage would then be building a different space, if the homology differs, or
+else a triangulation with an f-vector that no earlier build had. Both live in
+`MANIFEST.tsv`, in the `f_vector` and `integral_homology` columns.
 
 The cohomology ring is unaffected: it is a topological invariant. What is tied
-to the labelling is the cocycle representatives, which belong to the particular
-numbering the record was computed from.
+to the triangulation is the cocycle representatives, which belong to the
+particular labelled complex the record was computed from.
 
 ## When the record is not reproducible, but the hash is
 
 A stable hash is not enough to make a record byte-stable. Regenerating the whole
-ring corpus reproduces 198 of the 228 records exactly. Of the 30 that do not,
-18 are the surface records above, where the labelling itself moves. The other 12
-are the Moore spaces — `M(Z/3,1)`, `M(Z/4,1)`, `M(Z/5,2)`, `M(Z/7,3)`,
-`M(Z/8,4)` and `M(Z/9,2)`, each over two coefficient rings.
+ring corpus, before the surfaces were pinned, reproduced 198 of the 228 records
+exactly. Of the 30 that did not, 18 were the surface records above, where the
+complex itself moved. The other 12 were the Moore spaces — `M(Z/3,1)`,
+`M(Z/4,1)`, `M(Z/5,2)`, `M(Z/7,3)`, `M(Z/8,4)` and `M(Z/9,2)`, each over two
+coefficient rings.
 
 For those the input is provably identical: `facets_sha256`, the f-vector, every
 cohomology group, the ring presentation and every structure constant agree run

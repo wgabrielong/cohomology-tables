@@ -1,8 +1,10 @@
 # Provenance of the input complexes
 
-This repository **redistributes no simplicial complexes**. Every model is either
+This repository **redistributes no simplicial complexes**. Every model is
 constructed by code here, obtained by invoking a SageMath constructor on your
-machine, or downloaded at run time into a gitignored cache. What is stored here
+machine, downloaded at run time into a cache outside the repository, or, for
+the nine pinned `SurfaceOfGenus` surfaces, rebuilt from a facet list that a
+Sage process produced, kept in that cache and not in git. What is stored here
 is the *recipe* to rebuild each complex and a SHA-256 of its canonical form (see
 [CANONICALIZATION.md](CANONICALIZATION.md)), so a rebuild that does not
 reproduce the input fails loudly.
@@ -106,19 +108,26 @@ package's Oscar.jl dependency.
 
 **Facet lists hardcoded inside that Sage module are GPL'd source text and are
 not copied into this repository.** Complexes are obtained only by invoking the
-constructors in a local Sage process (`src/sources.jl`, function `sage`), and
-what is stored here is the invocation string, the Sage version it was recorded
-under, and a hash. `scripts/regenerate_sage.jl` replays the invocations and
-verifies the hashes.
+constructors in a local Sage process (`src/sources.jl`, function `sage`), or,
+for the nine pinned surfaces below, from a facet list that such a process
+produced, kept in `cache_dir()` and not in git. What is stored here is the
+invocation string, the Sage version it was recorded under, and a hash.
+`scripts/regenerate_sage.jl` replays the invocations and verifies the hashes,
+or, for a pinned surface that Sage builds differently, its f-vector and
+homology.
 
 Sage's example definitions and vertex labellings can change between releases, so
 the recorded version string is load-bearing and a hash mismatch is treated as an
 error rather than a warning.
 
 One family is non-reproducible even within a single Sage version:
-`SurfaceOfGenus` returns a differently labelled complex on each process. Those
-records say so (`reproducible_labelling: false`) and are verified against
-isomorphism invariants instead. See
+`SurfaceOfGenus` can return a different triangulation on each process, generally
+not an isomorphic one. The catalogue therefore pins each of its nine
+`SurfaceOfGenus` surfaces to one triangulation, a canonical facet list in
+`cache_dir()` that is not in git, and rebuilds the surface from that; their
+records are `reproducible_labelling: true`. When a fresh Sage build of a pinned
+surface differs from its pin, `scripts/regenerate_sage.jl` checks its f-vector
+and homology instead. See
 [CANONICALIZATION.md](CANONICALIZATION.md#when-the-hash-is-not-reproducible).
 
 ### Upstream attribution inside Sage

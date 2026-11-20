@@ -1011,9 +1011,10 @@ julia --project=FpKernel -e 'using Pkg; Pkg.instantiate()'
 ```
 
 **The facet cache.** This step runs in the main environment. It needs
-OSCAR, SageMath for the Sage-built entries, and a network connection the
-first time a Manifold Page or arXiv model is fetched (see the README's
-Installation).
+OSCAR, SageMath for the entries built by a Sage constructor, the pinned facet
+lists of the nine `SurfaceOfGenus` entries in `cache_dir()`, and a network
+connection the first time a Manifold Page or arXiv model is fetched (see the
+README's Installation).
 
 ```sh
 julia --project=. scripts/export_facets.jl

@@ -111,13 +111,14 @@ sage_recipe(call::AbstractString) = Recipe("sage", call, "", "")
 """
     pinned_sage_recipe(call, file) -> Recipe
 
-A Sage recipe whose labelling is pinned to a stored facet list.
+A Sage recipe whose triangulation is pinned to a stored facet list.
 
-For `SurfaceOfGenus`, Sage returns a differently labelled triangulation on
-each process, so replaying the call alone does not identify a model. `file`
-names a JSON facet list in [`cache_dir`](@ref) that fixes one labelling; the
-space is still Sage's, and `call` still records which constructor produced it.
-Pinning makes the SHA-256 meaningful again, so these entries are reproducible.
+For `SurfaceOfGenus`, Sage can return a different triangulation on each
+process, generally not an isomorphic one, so replaying the call alone does not
+identify a model. `file` names a facet list in [`cache_dir`](@ref), stored as
+its [`canonical_form`](@ref) text, that fixes one triangulation; the space is
+still Sage's, and `call` still records which constructor produced it. Pinning
+makes the SHA-256 meaningful again, so these entries are reproducible.
 """
 pinned_sage_recipe(call::AbstractString, file::AbstractString) =
   Recipe("sage", call, file, "")
@@ -130,17 +131,21 @@ arxiv_recipe(id::AbstractString) = Recipe("arxiv", id, "", "")
 Whether replaying `r` reproduces the *same labelled* complex, so that a SHA-256
 over its canonical form is a meaningful fingerprint.
 
-False for Sage's `SurfaceOfGenus`, which returns a differently labelled
-triangulation on each process: same f-vector and homology, different vertex
-numbering. Measured over repeated runs -- `SurfaceOfGenus(3)` alternates between
-at least two labellings. `SurfaceOfGenus(2)` happened to be stable over three
-runs, but it is the same code path, so the whole family is treated as
-non-reproducible rather than trusting weak evidence.
+False for a bare recipe of Sage's `SurfaceOfGenus`, which can return a
+different triangulation on each process: same f-vector and homology, but
+generally not isomorphic. Measured over repeated runs -- `SurfaceOfGenus(3)`
+alternates between at least two triangulations. `SurfaceOfGenus(2)` happened to
+be stable over three runs, but it is the same code path, so the whole family is
+treated as non-reproducible rather than trusting weak evidence. A recipe pinned
+to a stored triangulation (`pinned_sage_recipe`) is reproducible; the catalogue
+builds its nine `SurfaceOfGenus` entries that way.
 
-For these entries the cohomology ring is still correct -- it is a topological
-invariant -- but the cocycle representatives in a record belong to the labelling
-that produced them, and `scripts/regenerate_sage.jl` checks isomorphism
-invariants instead of the hash.
+For a non-reproducible entry the cohomology ring is still correct -- it is a
+topological invariant -- but the cocycle representatives in a record belong to
+the triangulation that produced them. When the hash differs,
+`scripts/regenerate_sage.jl` compares the f-vector and integral homology
+instead, for such an entry and for a pinned one whose fresh Sage build differs
+from its pin.
 """
 is_reproducible(r::Recipe) =
   !(r.kind == "sage" && startswith(r.call, "SurfaceOfGenus") && isempty(r.file))

@@ -11,6 +11,13 @@ the recorded version string is load-bearing. A version difference is reported;
 a hash mismatch is a hard failure, not a warning -- the record was computed from
 a different complex than the one your Sage just built.
 
+The exception is an entry whose complex a fresh Sage build need not
+reproduce: one marked not reproducible, or one pinned to a stored triangulation
+(its `file` names the pin, as for the nine SurfaceOfGenus surfaces). For those,
+a hash mismatch falls back to comparing the f-vector and the integral homology,
+which every complex SurfaceOfGenus has returned for a given surface shares, and
+a difference there is still a hard failure.
+
 Sage library code is GPL-2.0-or-later. This repository invokes the constructors
 and does not copy any facet list out of Sage; see docs/PROVENANCE.md.
 =#
@@ -27,10 +34,13 @@ function read_manifest(path)
 end
 
 """
-For an entry whose Sage constructor does not reproduce its vertex labelling,
-compare what *is* invariant under relabelling -- the f-vector and the integral
-homology -- against the manifest. A difference here is a real failure: it means
-Sage is now building a different space, not merely a different numbering.
+For an entry whose complex a fresh Sage build need not reproduce (a
+constructor whose output can change between processes, or an entry pinned to a
+stored triangulation), compare the f-vector and the integral homology against
+the manifest. Every complex SurfaceOfGenus has returned for a given surface
+shares both, so a difference here is a real failure: Sage is now building a
+different space, if the homology differs, or else a triangulation with an
+f-vector that no earlier build had.
 
 Read from the manifest rather than by scanning `records/`: a space has more than
 one record (a ring record per coefficient ring, and a homology record per ring),
@@ -65,13 +75,16 @@ function main(args)
       if got == want
         ok += 1
         println("  ok        ", rpad(name, 24), "simplicial_complexes.", r["call"])
-      elseif get(r, "reproducible", "true") == "false"
-        # This constructor does not reproduce its labelling; check what is
-        # actually invariant instead, and still fail if that differs.
+      elseif get(r, "reproducible", "true") == "false" || !isempty(get(r, "file", ""))
+        # Sage need not reproduce this complex: the constructor's output can
+        # change between processes, or the entry is pinned to a stored
+        # triangulation that a fresh build need not match. Check the f-vector
+        # and the homology instead, and still fail if those differ.
+        what = isempty(get(r, "file", "")) ? "not reproducible" : "not the pinned complex"
         inv_ok, why = check_invariants(K, r)
         inv_ok ? (ok += 1) : push!(bad, "$name: $why")
-        println(inv_ok ? "  ok (iso)  " : "  MISMATCH  ", rpad(name, 24),
-                inv_ok ? "relabelled by Sage; $why" : why)
+        println(inv_ok ? "  ok (inv)  " : "  MISMATCH  ", rpad(name, 24),
+                inv_ok ? "$what; $why" : why)
       else
         push!(bad, "$name (simplicial_complexes.$(r["call"])): expected $want, got $got")
         println("  MISMATCH  ", name)

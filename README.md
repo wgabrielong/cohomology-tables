@@ -76,17 +76,29 @@ checks: unit law and graded commutativity hold
 * **Julia 1.10+ and OSCAR 1.8+** (developed against Julia 1.12 / OSCAR 1.8.2).
   The cohomology-ring code lives in OSCAR's
   `experimental/DoubleAndHyperComplexes`, so an older OSCAR will not have it.
-* **SageMath is optional.** 33 of the 204 catalogue entries are built by
-  invoking a Sage constructor; without `sage` on the `PATH` those raise a clear
-  error naming the missing binary, and the other 171 (162 from the Manifold
-  Page, 8 built here, 1 from arXiv) work normally. `scripts/regenerate_sage.jl`
-  needs it; `scripts/fetch_sources.jl` and the offline test suite do not. Set
-  the `SAGE` environment variable if it lives somewhere unusual, and
-  `sage_available()` reports what the package can see.
+* **SageMath is optional.** 33 of the 204 catalogue entries come from Sage.
+  24 of them are built by invoking a Sage constructor; without `sage` on the
+  `PATH` those raise a clear error naming the missing binary. The other nine,
+  the `SurfaceOfGenus` surfaces `Sigma_2` to `Sigma_6` and `N_3` to `N_6`, are
+  rebuilt from pinned facet lists instead, because Sage can return a different
+  triangulation of most of them, generally not even an isomorphic one, from one
+  process to the next (`SurfaceOfGenus(2)` has been stable, and is pinned with
+  the rest). The pins are read from `cache_dir()`.
+  They are not in the repository, which redistributes no triangulations, and a
+  fresh Sage build need not reproduce them, so an entry whose pin is missing
+  cannot be rebuilt: it raises an error naming the file. The remaining 171
+  entries (162 from the Manifold Page, 8 built here, 1 from arXiv) work
+  normally.
+  `scripts/regenerate_sage.jl` needs Sage; `scripts/fetch_sources.jl` and the
+  offline test suite do not, though one check of the suite needs a pin (see
+  [Checking it works](#checking-it-works)). Set the `SAGE` environment variable
+  if it lives somewhere unusual, and `sage_available()` reports what the
+  package can see.
 * **A network connection**, the first time you ask for a Manifold Page or arXiv
   model. Files are cached in `cache_dir()` — a scratchspace in your Julia depot,
   never inside the repo — so it happens once. Override with
-  `COHOMOLOGY_TABLES_CACHE`; `clear_cache()` empties it.
+  `COHOMOLOGY_TABLES_CACHE`. `clear_cache()` empties it, the nine surface pins
+  included, and nothing downloads those again: back them up first.
 
 ### Getting it
 
@@ -116,7 +128,11 @@ checks. Neither needs Sage or a network connection: the 3792 records under
 `records/` are committed — 1386 cup product rings, 1386 homology records and
 1020 Steenrod records — so every computed result can be read straight from the
 repository. Sage and the network are needed only to rebuild a complex and
-recompute from it.
+recompute from it. One check of the second line does need a file that is not in
+the repository: it rebuilds `Sigma_4` from its pin,
+`pin_orientable_surface-4.txt` (see [Prerequisites](#prerequisites)). Without
+that file in `cache_dir()` the check errors, and the suite reports 7832 passing
+checks and 1 error.
 
 The Steenrod records have a suite of their own, in FpKernel's environment. Set
 that environment up once, then run the suite:
@@ -130,7 +146,8 @@ With the facet cache in place it should report 16345 passing checks. Its
 catalogue parts, which include regenerating every Steenrod record, read
 `cache/canonical/`, the canonical facets of the 198 spaces. `cache/` is
 gitignored, since those are facet lists; `scripts/export_facets.jl` writes them,
-in the main environment, with Sage and, the first time, the network. Without the
+in the main environment, with Sage, the nine surface pins (see
+[Prerequisites](#prerequisites)) and, the first time, the network. Without the
 cache those parts are skipped, each with a warning, never passed silently.
 
 ### Using it from Julia
@@ -533,7 +550,7 @@ julia test/runtests.jl --online                         # 7890 checks
 julia scripts/verify_homology.jl --deep                # cheap pass + integral oracle
 julia scripts/verify_homology.jl --cross                # the ten-ring cross-check
 julia scripts/fetch_sources.jl                         # 157 input hashes
-julia scripts/regenerate_sage.jl                       # 32 Sage models
+julia scripts/regenerate_sage.jl                       # 33 Sage models
 ```
 
 ---
@@ -885,27 +902,34 @@ julia scripts/fetch_sources.jl                   # re-fetch Lutz sources, verify
 julia scripts/regenerate_sage.jl                 # rebuild Sage models, verify hashes
 ```
 
-One caveat the scripts surface: Sage's `SurfaceOfGenus` returns a differently
-labelled complex on each process, so the nine `Sigma_*`/`N_*` surface records
-cannot be verified by hash. They are marked `reproducible_labelling: false` and
-checked against f-vector and homology instead — invariants under relabelling —
-and still fail if those differ. The ring is unaffected; only the cocycle
-representatives are tied to a labelling.
+One caveat the scripts surface: Sage's `SurfaceOfGenus` can return a different
+triangulation of the same surface from one process to the next, with the same
+f-vector and homology but generally not isomorphic. So the nine `Sigma_*`/`N_*`
+surfaces are pinned: each is rebuilt from a stored facet list in `cache_dir()`
+(see [Prerequisites](#prerequisites)), which `build` checks against its own
+canonical form, and their records are `reproducible_labelling: true`, bound by
+`facets_sha256` like any other. `regenerate_sage.jl` still builds each with
+Sage; where Sage's build differs from the pin, it checks the f-vector and
+homology instead, which every such build has shared, and still fails if those
+differ. The ring is unaffected; only the cocycle representatives are tied to a
+triangulation.
 
-Re-exporting is not byte-stable everywhere. Two families move: those nine
-surfaces, whose labelling changes per process, and the six Moore spaces. For the
-Moore spaces the hash, the groups, the presentation and every structure constant
-are identical run to run; only the basis cocycle for the torsion class moves,
-and only intermittently. Four of the six name the same class, the cochains
-differing by a coboundary; the other two pick the negative generator, which no
-structure constant sees. Measured over the pre-expansion corpus this was 30
-records of 228; the affected families are the same across the seven-ring grid.
+Re-exporting is not byte-stable everywhere. When this was measured, before the
+surfaces were pinned, two families moved: those nine surfaces, whose complex
+then changed per process, and the six Moore spaces. For the Moore spaces the
+hash, the groups, the presentation and every structure constant are identical
+run to run; only the basis cocycle for the torsion class moves, and only
+intermittently. Four of the six name the same class, the cochains differing by
+a coboundary; the other two pick the negative generator, which no structure
+constant sees. Measured over the pre-expansion corpus this was 30 records of
+228; the affected families were the same across the seven-ring grid.
 Treat a record's representatives as one valid answer, not as a fingerprint. See
 [docs/CANONICALIZATION.md](docs/CANONICALIZATION.md#when-the-record-is-not-reproducible-but-the-hash-is).
 
-`MANIFEST.tsv` also carries `f_vector` and `integral_homology` columns. Those
-are invariants of the space rather than of a labelling, which is what lets
-`regenerate_sage.jl` check the nine non-reproducible surfaces meaningfully.
+`MANIFEST.tsv` also carries `f_vector` and `integral_homology` columns. Neither
+depends on a labelling, and every complex Sage's `SurfaceOfGenus` has returned
+for a given surface shares both, which is what lets `regenerate_sage.jl` still
+check the nine pinned surfaces when Sage builds them differently.
 
 Two more columns, `steenrod_ranks` and `stiefel_whitney`, sum up the Steenrod
 records in the same basis-free way. `steenrod_ranks` lists the rank of every
@@ -919,11 +943,14 @@ the file as it is; `--check` compares them without writing. `export_records.jl`
 cannot compute them, so when it rebuilds a row it carries the two values over.
 
 Both verification scripts read `records/MANIFEST.tsv` and fail loudly on a hash
-mismatch rather than warning: a mismatch means the upstream file changed, or your
-Sage builds a different complex than the record was computed from, and either way
-the affected records must not be trusted until that is understood. Sage's example
-definitions and vertex labellings can change between releases, so each Sage record
-pins the version string it was made under.
+mismatch rather than warning. The one exception is a pinned surface, which a
+fresh Sage build need not reproduce: there `regenerate_sage.jl` falls back to
+its f-vector and homology, and fails loudly if those differ. Otherwise a
+mismatch means the upstream file changed, or your Sage builds a different
+complex than the record was computed from, and either way the affected records
+must not be trusted until that is understood. Sage's example definitions and
+vertex labellings can change between releases, so each Sage record pins the
+version string it was made under.
 
 The canonical form the hashes are taken over is fixed in
 [docs/CANONICALIZATION.md](docs/CANONICALIZATION.md); it has to be, because Sage
@@ -1169,7 +1196,7 @@ REUSE.toml                   per-path licensing (oracle/ by its SPDX headers); a
 | `sage(expr)`, `sage_available()` | SageMath's catalogue |
 | `bagchi_datta_cp3()` | `CP^3`, from arXiv:1012.3235 |
 | `parse_gap_blocks`, `relabel_facets` | facet-list input |
-| `cache_dir()`, `clear_cache()` | the download cache |
+| `cache_dir()`, `clear_cache()` | the download cache, which also holds the nine surface pins |
 | `point_space`, `sphere`, `kuehnel_real_projective_space` | models built here |
 | `graded_basis(X, d)`, `basis_indices(X)`, `top_degree(X)` | the computed bases |
 | `cup(X, (p,i), (q,j))`, `cup_power(X, (d,i), k)`, `class_coords` | products, as coordinates |

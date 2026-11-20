@@ -7,10 +7,11 @@ Checks against the textbook answers.
 Everything here is a theorem, not a regression baseline: if one of these fails,
 either a model is wrong or the cup product machinery is.
 
-The offline set uses only models built in this repo, so it runs without Sage and
-without a network. `--online` adds the catalogue entries that need one or both;
-those are also the ones that check our results against the homology their
-sources publish.
+The offline set uses only models built in this repo, plus the pinned facet list
+of `Sigma_4` read from `cache_dir()` (see the README's "Checking it works"), so
+it runs without Sage and without a network. `--online` adds the catalogue
+entries that need one or both; those are also the ones that check our results
+against the homology their sources publish.
 =#
 
 using Test
@@ -124,20 +125,21 @@ const OFFLINE_MODELS = vcat(["point" => point_space()],
   end
 
   @testset "reproducibility of recipes" begin
-    # Sage's SurfaceOfGenus relabels on every process, so its hash is not a
-    # usable fingerprint; everything else here is reproducible.
+    # Sage's SurfaceOfGenus can return a different triangulation on each
+    # process, so its hash is not a usable fingerprint; everything else here is
+    # reproducible.
     @test !is_reproducible(sage_recipe("SurfaceOfGenus(3)"))
     @test !is_reproducible(sage_recipe("SurfaceOfGenus(4, orientable=False)"))
     @test is_reproducible(sage_recipe("K3Surface()"))
     @test is_reproducible(lutz_recipe("K3_16"))
     @test is_reproducible(builtin_recipe("sphere(3)"))
     # Every SurfaceOfGenus entry in the catalogue is pinned to a stored
-    # labelling, which is what makes its hash identify a model again. The bare
-    # recipes above are the unpinned form and stay non-reproducible.
+    # triangulation, which is what makes its hash identify a model again. The
+    # bare recipes above are the unpinned form and stay non-reproducible.
     @test is_reproducible(find_space("Sigma_3"))
     @test is_reproducible(find_space("N_4"))
     @test is_reproducible(find_space("K3"))
-    # A pin must rebuild to the labelling it stores, or it is not a pin.
+    # A pin must rebuild to the complex it stores, or it is not a pin.
     let e = find_space("Sigma_4")
       @test !isempty(e.recipe.file)
       @test facets_sha256(build(e)) ==

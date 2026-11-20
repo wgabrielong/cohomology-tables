@@ -1,16 +1,19 @@
 #=
 Where the simplicial complexes come from.
 
-Nothing is stored in this repository. Every model is either constructed on the
-spot, asked of a local SageMath, or downloaded from Frank Lutz's Manifold Page
-and cached outside the repo (see `cache_dir`).
+Nothing is stored in this repository. Every model is constructed on the spot,
+asked of a local SageMath, downloaded from Frank Lutz's Manifold Page or from
+arXiv and cached outside the repo (see `cache_dir`), or, for the nine pinned
+SurfaceOfGenus surfaces, rebuilt from a facet list kept in that cache (see
+`pinned_sage_recipe` in spaces.jl).
 
-Three source functions:
+Four source functions:
 
   sage("Torus()")            -> SimplicialComplex   via a local `sage` process
   lutz("K3_16")              -> SimplicialComplex   one file = one complex
   lutz("flat_3manifolds", "T^3")
                              -> SimplicialComplex   one file = many complexes
+  bagchi_datta_cp3()         -> SimplicialComplex   CP^3 from arXiv:1012.3235
 =#
 
 ### -------------------------------------------------------------------------
@@ -22,7 +25,10 @@ Three source functions:
 
 Where downloaded triangulations are kept. Defaults to a scratchspace in the
 Julia depot, never inside this repository; override with the
-`COHOMOLOGY_TABLES_CACHE` environment variable. Safe to delete at any time.
+`COHOMOLOGY_TABLES_CACHE` environment variable. It also holds the pinned facet
+lists (`pin_*.txt`) of the nine `SurfaceOfGenus` entries, which nothing
+downloads or rebuilds: keep those. Anything else in it is downloaded again when
+needed, though a later export then records the new download date.
 """
 function cache_dir()
   dir = get(ENV, "COHOMOLOGY_TABLES_CACHE",
@@ -34,7 +40,9 @@ end
 """
     clear_cache()
 
-Delete everything `cache_dir` holds. The next call re-downloads.
+Delete everything `cache_dir` holds, the pinned facet lists `pin_*.txt`
+included, which nothing recreates: back them up first. The next call
+re-downloads the rest.
 """
 function clear_cache()
   dir = cache_dir()
