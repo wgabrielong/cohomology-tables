@@ -1004,7 +1004,10 @@ include regenerating the 990 computed records, are skipped: only Julia 1.12.7
 has regenerated those.
 
 **FpKernel's environment.** Set it up once; it installs `JSON3` and its
-dependencies. `FpKernel/Manifest.toml` is gitignored.
+dependencies. `FpKernel/Manifest.toml` is gitignored. An environment set up
+before `FpKernel/Project.toml` required JSON3 1.14.4 should run
+`Pkg.resolve()` once, since Pkg warns until then, or `Pkg.update("JSON3")` if
+its JSON3 is older than 1.14.4.
 
 ```sh
 julia --project=FpKernel -e 'using Pkg; Pkg.instantiate()'
@@ -1065,9 +1068,11 @@ To check the release without touching `records/`, give `--out` a directory
 outside the repository, such as `"$WORK/steenrod"`. The records written there
 equal the committed ones in everything but `provenance` and `cost`.
 `provenance` differs wherever the run does: in `git_commit` after a later
-commit, in `git_dirty` when `FpKernel/` or the exporter has local changes, in
-`julia_version` on a Julia other than 1.12.7, and in `date` on another day. The
-run takes seconds and ends:
+commit, in `source_sha256` when FpKernel's sources or the exporter are not
+those of the release (see the provenance hash below), in `git_dirty` when
+`FpKernel/` or the exporter has local changes, in `julia_version` on a Julia
+other than 1.12.7, and in `date` on another day. The run takes seconds and
+ends:
 
 ```
   checks: 2091 pass, 0 fail, 4047 not_applicable over 990 computed records
@@ -1230,7 +1235,12 @@ done | LC_ALL=C sort | shasum -a 256
 
 It prints `ce6833af12242689a7495f76cdcfa7330a6190ac490b3578d023419f367ecc27  -`
 as long as FpKernel's sources and the exporter are those that made the
-release.
+release, the files of `b82b470`. Later commits change two of them, and a
+re-export with them still differs from the release only in `provenance` and
+`cost`: `FpKernel/Project.toml` requires JSON3 1.14.4 or a later 1.x, since
+earlier versions call `Base.memhash`, which Julia 1.13 removed, and the
+exporter reads git's output to its end, which Julia 1.10 needs. To recompute
+the release's hash, run the command in a checkout of `b82b470`.
 
 ## Licensing
 

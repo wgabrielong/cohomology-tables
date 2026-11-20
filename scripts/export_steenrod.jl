@@ -96,7 +96,8 @@ A record's `cost.wall_ms` is its gate plus its operations and its checks
 (reading the homology record included), net of JIT compilation and of the
 facet parse shared by the primes (FpKernel.timed_net);
 one discarded warm-up pair per prime, gate and record, runs first, as below. A
-re-run writes the same bytes except provenance.date and cost.
+re-run from the same clean commit, on the same Julia, writes the same bytes
+except provenance.date and cost.
 
 The compute report (`--report`, default cache/steenrod_export.tsv, gitignored)
 is a TSV written atomically, with one row per (space, p) of the run: stem,
@@ -730,15 +731,14 @@ end
 ### provenance
 
 # `git <args>` in `repo`, read-only (no optional locks): its stdout, or nothing
-# when git is missing or fails.
+# when git is missing or fails. `read` takes the output from a pipe, to its end,
+# before it checks the exit status. An IOBuffer passed as stdout would not do:
+# Julia 1.10 does not wait for the copy into it (julia#52461).
 function _git(args::Vector{String}, repo::AbstractString)
   git = Sys.which("git")
   isnothing(git) && return nothing
-  out = IOBuffer()
   try
-    proc = run(pipeline(ignorestatus(`$git --no-optional-locks -C $repo $args`);
-                        stdout = out, stderr = devnull))
-    return success(proc) ? String(take!(out)) : nothing
+    return read(pipeline(`$git --no-optional-locks -C $repo $args`; stderr = devnull), String)
   catch err
     err isa InterruptException && rethrow()
     return nothing

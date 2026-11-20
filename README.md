@@ -142,13 +142,16 @@ julia --project=FpKernel -e 'using Pkg; Pkg.instantiate()'
 julia --project=FpKernel FpKernel/test/runtests.jl
 ```
 
-With the facet cache in place it should report 16345 passing checks. Its
+With the facet cache in place it should report 16346 passing checks. Its
 catalogue parts, which include regenerating every Steenrod record, read
 `cache/canonical/`, the canonical facets of the 198 spaces. `cache/` is
 gitignored, since those are facet lists; `scripts/export_facets.jl` writes them,
 in the main environment, with Sage, the nine surface pins (see
 [Prerequisites](#prerequisites)) and, the first time, the network. Without the
-cache those parts are skipped, each with a warning, never passed silently.
+cache those parts are skipped, each with a warning, never passed silently. The
+count is that of macOS's default file system, which ignores letter case; on a
+case-sensitive one, four checks of letter case in paths are skipped silently,
+and it reports 16342.
 
 ### Using it from Julia
 

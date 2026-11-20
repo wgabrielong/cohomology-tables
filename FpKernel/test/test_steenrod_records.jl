@@ -611,6 +611,21 @@ const r_RECORD_NAME = r"^[A-Za-z0-9_]+\.F(2|3|5|7|11)\.steenrod\.json$"
     prov["git_commit"] == "unknown" && @test prov["git_dirty"]
     # a directory that is not a git work tree: "unknown", and dirty
     @test D.git_state(mktempdir()) == ("unknown", true)
+    # in a git work tree with a commit, git_state says what git itself writes into a file
+    gitbin = Sys.which("git")
+    if !isnothing(gitbin) &&
+       success(pipeline(`$gitbin -C $REPO rev-parse --verify -q HEAD`; stdout = devnull, stderr = devnull))
+      d = mktempdir()
+      head, status = joinpath(d, "head"), joinpath(d, "status")
+      try
+        st = ["status", "--porcelain", "--untracked-files=normal", "--", "FpKernel", "scripts/export_steenrod.jl"]
+        run(pipeline(`$gitbin --no-optional-locks -C $REPO rev-parse HEAD`; stdout = head))
+        run(pipeline(`$gitbin --no-optional-locks -C $REPO $st`; stdout = status))
+        @test D.git_state(REPO) == (String(strip(read(head, String))), !isempty(strip(read(status, String))))
+      finally
+        rm(d; recursive = true, force = true)
+      end
+    end
   end
 
   @testset "the driver: the output directory" begin
