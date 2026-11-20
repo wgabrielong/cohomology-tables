@@ -73,9 +73,17 @@ checks: unit law and graded commutativity hold
 
 ### Prerequisites
 
-* **Julia 1.10+ and OSCAR 1.8+** (developed against Julia 1.12 / OSCAR 1.8.2).
-  The cohomology-ring code lives in OSCAR's
-  `experimental/DoubleAndHyperComplexes`, so an older OSCAR will not have it.
+* **Julia 1.12 and OSCAR 1.8.** This repository is developed and checked with
+  Julia 1.12 and OSCAR 1.8.2: both test suites pass on Julia 1.12.7, and the
+  Steenrod records were made with Julia 1.12.7. Both `Project.toml` files
+  accept any Julia 1.x from 1.10 on, but both suites are run in full only on
+  Julia 1.12; GitHub's Tests workflow runs the FpKernel suite, without its
+  catalogue parts, on Julia 1.10, 1.12 and the latest release. With juliaup,
+  `juliaup add 1.12` installs Julia 1.12 and `juliaup default 1.12` makes it
+  the `julia` that the commands in this README run; to keep another default,
+  start each command with `julia +1.12` instead. The cohomology-ring code lives
+  in OSCAR's `experimental/DoubleAndHyperComplexes`, so an OSCAR older than 1.8
+  will not have it.
 * **SageMath is optional.** 33 of the 204 catalogue entries come from Sage.
   24 of them are built by invoking a Sage constructor; without `sage` on the
   `PATH` those raise a clear error naming the missing binary. The other nine,
@@ -112,9 +120,9 @@ git clone https://github.com/wgabrielong/cohomology-tables
 cd cohomology-tables
 ```
 
-If OSCAR is already in your default Julia environment, every command in this
-README works as written. Otherwise install the dependencies once and add
-`--project=.` to each command:
+If OSCAR is already in Julia 1.12's default environment (`@v1.12`), every
+command in this README works as written. Otherwise install the dependencies
+once and add `--project=.` to each command:
 
 ```bash
 julia --project=. -e 'using Pkg; Pkg.instantiate()'
