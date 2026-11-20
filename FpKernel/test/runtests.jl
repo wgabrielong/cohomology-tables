@@ -811,6 +811,7 @@ include(joinpath(@__DIR__, "helpers.jl"))
     # memory: hashing 10 MB allocates the 64 KiB chunk buffer, not the file
     big = joinpath(dir, "big.txt")
     write(big, repeat("0,1,2,3,4,5,6,7,8,9\n", 2^19))
+    prepare_complex(big)   # warm up, so that what is measured is the hashing, not compilation
     a = @allocated prepare_complex(big)
     Pbig = prepare_complex(big)
     @test a < 2^20 && Pbig.nbytes == filesize(big) == 20 * 2^19 && Pbig.sha256 == file_sha256(big)
