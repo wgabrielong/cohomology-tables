@@ -6,7 +6,7 @@ against the hash recorded there.
     julia scripts/fetch_sources.jl
     julia scripts/fetch_sources.jl --manifest records/MANIFEST.tsv
 
-Downloads land in the gitignored cache (`cache_dir()`), never in the repo. A
+Downloads land in the cache (`cache_dir()`), outside the repository. A
 hash mismatch is a hard failure: it means the upstream file changed, or the
 recipe no longer selects the complex the record was computed from, and either
 way the record must not be trusted until that is understood.

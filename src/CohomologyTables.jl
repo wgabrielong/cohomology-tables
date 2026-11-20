@@ -50,7 +50,7 @@ export
   # the catalogue
   SpaceEntry, Recipe, catalogue, catalogue_names, catalogue_table, find_space,
   catalogue_space, provenances, build, is_reproducible, builtin_recipe, sage_recipe,
-  lutz_recipe,
+  pinned_sage_recipe, PIN_SEEDS, rebuild_pin, lutz_recipe,
   arxiv_recipe, point_space, sphere, kuehnel_real_projective_space,
   # the ring
   CohomologyRing, GradedBasis, simplicial_cohomology_ring, normalize_to_powers,

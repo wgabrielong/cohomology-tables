@@ -26,9 +26,10 @@ Four source functions:
 Where downloaded triangulations are kept. Defaults to a scratchspace in the
 Julia depot, never inside this repository; override with the
 `COHOMOLOGY_TABLES_CACHE` environment variable. It also holds the pinned facet
-lists (`pin_*.txt`) of the nine `SurfaceOfGenus` entries, which nothing
-downloads or rebuilds: keep those. Anything else in it is downloaded again when
-needed, though a later export then records the new download date.
+lists (`pin_*.txt`) of the nine `SurfaceOfGenus` entries, which are never
+downloaded; `scripts/rebuild_pins.jl` recreates them, with Sage. Anything else
+in it is downloaded again when needed, though a later export then records the
+new download date.
 """
 function cache_dir()
   dir = get(ENV, "COHOMOLOGY_TABLES_CACHE",
@@ -38,15 +39,20 @@ function cache_dir()
 end
 
 """
-    clear_cache()
+    clear_cache(; pins = false)
 
-Delete everything `cache_dir` holds, the pinned facet lists `pin_*.txt`
-included, which nothing recreates: back them up first. The next call
-re-downloads the rest.
+Delete what `cache_dir` holds except files named `pin_*.txt`, the pinned facet
+lists of the nine `SurfaceOfGenus` entries, which are never downloaded
+(`scripts/rebuild_pins.jl` recreates them, with Sage); the next call
+re-downloads the rest. `pins = true` deletes those files too.
 """
-function clear_cache()
+function clear_cache(; pins::Bool = false)
   dir = cache_dir()
-  isdir(dir) && rm(dir; recursive = true)
+  for f in readdir(dir)
+    path = joinpath(dir, f)
+    !pins && isfile(path) && startswith(f, "pin_") && endswith(f, ".txt") && continue
+    rm(path; recursive = true, force = true)
+  end
   return nothing
 end
 
@@ -227,7 +233,7 @@ end
 ### -------------------------------------------------------------------------
 
 """
-    sage(expr; command = "sage") -> SimplicialComplex
+    sage(expr; command = "sage", seed = nothing) -> SimplicialComplex
 
 Build one of SageMath's example complexes, e.g. `sage("Torus()")`,
 `sage("RealProjectiveSpace(4)")`, `sage("MooreSpace(5)")`. The argument is
@@ -237,16 +243,27 @@ whatever follows `simplicial_complexes.` in Sage's
 Requires `sage` on the `PATH`; set the `SAGE` environment variable to point
 elsewhere. Sage's vertices can be tuples or integers mod n, so the relabelling
 to `1:n` happens on the Sage side, ordered by `str` for reproducibility.
+
+`seed`, an integer from 0 to 4294967295, is passed to the Sage process as
+`PYTHONHASHSEED`. Python's string hashing decides part of some constructions:
+`SurfaceOfGenus` can build a different triangulation under a different value
+(see [`PIN_SEEDS`](@ref)). Without `seed`, the process inherits the variable
+if it is set, and Python picks a random one if it is not.
 """
-function sage(expr::AbstractString; command::AbstractString = get(ENV, "SAGE", "sage"))
+function sage(expr::AbstractString; command::AbstractString = get(ENV, "SAGE", "sage"),
+              seed::Union{Nothing,Signed,Unsigned} = nothing)
+  isnothing(seed) || 0 <= seed <= typemax(UInt32) ||
+    throw(ArgumentError("seed must lie in 0:$(typemax(UInt32)), got $seed"))
   script = """
   K = simplicial_complexes.$expr
   V = sorted(K.vertices(), key=str)
   idx = {v: i + 1 for i, v in enumerate(V)}
   print([sorted(idx[v] for v in f) for f in K.facets()])
   """
+  cmd = `$command -c $script`
+  isnothing(seed) || (cmd = addenv(cmd, "PYTHONHASHSEED" => string(seed)))
   out = try
-    read(`$command -c $script`, String)
+    read(cmd, String)
   catch e
     throw(ErrorException(
       "could not run `$command` for simplicial_complexes.$expr -- " *

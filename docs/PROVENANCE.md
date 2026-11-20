@@ -68,7 +68,7 @@ triangulation data, and Frank Lutz has died, so no licence can now be sought
 from him. The author of this repository therefore holds no licence to grant over
 this material and **applies no SPDX identifier to it**. Nothing from this source
 is committed here; `scripts/fetch_sources.jl` downloads it on demand into
-`cache_dir()`, which is outside the repository and gitignored. If you
+`cache_dir()`, which is outside the repository. If you
 redistribute a cache you have populated, that is your decision to justify, not
 one this repository makes for you.
 
@@ -111,10 +111,10 @@ not copied into this repository.** Complexes are obtained only by invoking the
 constructors in a local Sage process (`src/sources.jl`, function `sage`), or,
 for the nine pinned surfaces below, from a facet list that such a process
 produced, kept in `cache_dir()` and not in git. What is stored here is the
-invocation string, the Sage version it was recorded under, and a hash.
-`scripts/regenerate_sage.jl` replays the invocations and verifies the hashes,
-or, for a pinned surface that Sage builds differently, its f-vector and
-homology.
+invocation string, the Sage version it was recorded under, a hash and, for a
+pinned surface, the `PYTHONHASHSEED` under which Sage rebuilds its pin
+(`PIN_SEEDS`). `scripts/regenerate_sage.jl` replays the invocations, each
+pinned surface under its seed, and verifies the hashes.
 
 Sage's example definitions and vertex labellings can change between releases, so
 the recorded version string is load-bearing and a hash mismatch is treated as an
@@ -125,9 +125,11 @@ One family is non-reproducible even within a single Sage version:
 not an isomorphic one. The catalogue therefore pins each of its nine
 `SurfaceOfGenus` surfaces to one triangulation, a canonical facet list in
 `cache_dir()` that is not in git, and rebuilds the surface from that; their
-records are `reproducible_labelling: true`. When a fresh Sage build of a pinned
-surface differs from its pin, `scripts/regenerate_sage.jl` checks its f-vector
-and homology instead. See
+records are `reproducible_labelling: true`. Which triangulation Sage returns
+follows Python's string-hash seed, and `PIN_SEEDS` records, for each pin, the
+`PYTHONHASHSEED` under which SageMath 10.3, on its Python 3.11, rebuilds it
+exactly: `scripts/rebuild_pins.jl` recreates a missing pin that way, and
+`scripts/regenerate_sage.jl` checks each pinned surface by its hash. See
 [CANONICALIZATION.md](CANONICALIZATION.md#when-the-hash-is-not-reproducible).
 
 ### Upstream attribution inside Sage
@@ -170,7 +172,8 @@ three triangulations in Brehm–Kühnel that has a transitive automorphism group
   [arXiv:1012.3235](https://arxiv.org/abs/1012.3235),
 
 which lists its 622 facets in the paper text. The source is downloaded on demand
-into the same gitignored cache and is not committed here. Cite the paper.
+into the same cache, outside the repository, and is not committed here. Cite
+the paper.
 
 **Licence status: arXiv non-exclusive distribution licence**
 (<http://arxiv.org/licenses/nonexclusive-distrib/1.0/>). Under it the submitter
@@ -178,7 +181,7 @@ grants arXiv "a perpetual, non-exclusive license to distribute this article".
 That is a licence to *arXiv*, not to the public: it confers no onward
 redistribution right on third parties. This repository therefore does not
 redistribute the source or the facet list, and downloads the e-print on demand
-into the gitignored cache like everything else.
+into that cache, like the Manifold Page files.
 
 ---
 

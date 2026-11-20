@@ -60,10 +60,14 @@ and homology records store no representatives, so they carry no
 The scheme assumes replaying a recipe rebuilds the *same labelled* complex. That
 holds for every source here except Sage's `SurfaceOfGenus`, which can return a
 different triangulation on each process: same f-vector, same homology, but
-generally not isomorphic. Measured over repeated runs, `SurfaceOfGenus(3)`
-alternates between at least two triangulations. `SurfaceOfGenus(2)` was stable
-over three runs, but it is the same code path, so the whole family is treated
-as non-reproducible rather than trusting weak evidence.
+generally not isomorphic. Which facet each of its connected sums removes, and
+the order of that facet's vertices, which decides the gluing, follow the order
+in which Python iterates sets of string-labelled vertices and facets, and so
+the process's string-hash seed, `PYTHONHASHSEED`; with the seed fixed, the
+build is deterministic.
+`SurfaceOfGenus(3)` alternates between two triangulations. `SurfaceOfGenus(2)`
+does not vary at all, but it is the same code path, so a bare recipe of any
+genus is treated as non-reproducible.
 
 `is_reproducible(recipe)` reports this for a bare `SurfaceOfGenus` recipe, and
 `records/MANIFEST.tsv` carries it in the `reproducible` column; a record built
@@ -72,14 +76,24 @@ from such a recipe sets `reproducible_labelling: false` and explains it in
 `SurfaceOfGenus` surfaces is pinned (`pinned_sage_recipe`) to one
 triangulation, a canonical facet list in `cache_dir()` that the manifest's
 `file` column names, and is rebuilt from it, so its hash identifies its model
-again and its records set `reproducible_labelling: true`. A fresh Sage build
-need not reproduce the pinned triangulation. So for a pinned entry, as for a
-non-reproducible one, `scripts/regenerate_sage.jl` compares f-vector and
-integral homology when the hash differs. Every complex `SurfaceOfGenus` has
-returned for a given surface shares both, so it still fails if *those* differ:
+again and its records set `reproducible_labelling: true`. `PIN_SEEDS` records,
+for each pin, the seed under which SageMath 10.3, on its Python 3.11, rebuilds
+that pin exactly. So `scripts/regenerate_sage.jl` verifies a pinned surface by
+its hash, like any other Sage entry, and `scripts/rebuild_pins.jl` can recreate
+a missing pin. For a non-reproducible entry, `scripts/regenerate_sage.jl`
+compares f-vector and integral homology when the hash differs. Every complex
+`SurfaceOfGenus` has returned for a given surface shares both, so it still
+fails if *those* differ:
 Sage would then be building a different space, if the homology differs, or
 else a triangulation with an f-vector that no earlier build had. Both live in
 `MANIFEST.tsv`, in the `f_vector` and `integral_homology` columns.
+
+The `source.pinned_labelling` text in those records predates this account. It
+says the pin fixes "one stored labelling" because Sage does not reproduce "its
+vertex labelling"; in fact the pin fixes one triangulation, as described above,
+and Sage's build of `Sigma_2` does not vary at all. The records are left as
+published. `src/records.jl` still writes that text, so a re-export reproduces
+it until the wording there is corrected too.
 
 The cohomology ring is unaffected: it is a topological invariant. What is tied
 to the triangulation is the cocycle representatives, which belong to the

@@ -150,6 +150,49 @@ const OFFLINE_MODELS = vcat(["point" => point_space()],
     @test !startswith(record_prefix("Sigma_4 x S^1"), record_prefix("Sigma_4"))
   end
 
+  @testset "clear_cache keeps the pins unless asked" begin
+    mktempdir() do dir
+      withenv("COHOMOLOGY_TABLES_CACHE" => dir) do
+        @test cache_dir() == dir
+        write(joinpath(dir, "pin_orientable_surface-9.txt"), "0,1,2")
+        write(joinpath(dir, "lutz_example.txt"), "downloaded")
+        mkpath(joinpath(dir, "pin_dir.txt"))
+        clear_cache()
+        @test readdir(dir) == ["pin_orientable_surface-9.txt"]
+        clear_cache(pins = true)
+        @test isempty(readdir(dir))
+      end
+    end
+  end
+
+  @testset "pins and their seeds" begin
+    pinned = [e for e in catalogue() if e.recipe.kind == "sage" && !isempty(e.recipe.file)]
+    @test length(pinned) == 9
+    @test Set(e.recipe.file for e in pinned) == Set(keys(PIN_SEEDS))
+    @test all(s -> 0 <= s <= typemax(UInt32), values(PIN_SEEDS))
+    @test_throws ArgumentError rebuild_pin(find_space("K3"))    # unpinned
+    @test_throws ArgumentError rebuild_pin(find_space("T^3"))   # not Sage's
+    # sage() hands the seed to the Sage process as PYTHONHASHSEED: this stand-in
+    # command prints a facet list only when it sees seed 7
+    mktempdir() do dir
+      fake = joinpath(dir, "fake-sage")
+      write(fake, "#!/bin/sh\n[ \"\$PYTHONHASHSEED\" = 7 ] && echo '[[1, 2, 3]]' || echo none\n")
+      chmod(fake, 0o755)
+      withenv("PYTHONHASHSEED" => nothing) do
+        @test facets_sha256(sage("Torus()"; command = fake, seed = 7)) ==
+              facets_sha256(simplicial_complex([[1, 2, 3]]))
+        @test_throws ErrorException sage("Torus()"; command = fake)
+        @test_throws ArgumentError sage("Torus()"; command = fake, seed = -1)
+        @test_throws ArgumentError sage("Torus()"; command = fake, seed = 2^32)
+      end
+      # the keyword wins over a PYTHONHASHSEED the process inherits
+      withenv("PYTHONHASHSEED" => "8") do
+        @test facets_sha256(sage("Torus()"; command = fake, seed = 7)) ==
+              facets_sha256(simplicial_complex([[1, 2, 3]]))
+      end
+    end
+  end
+
   @testset "homology: textbook values" begin
     @test hgroups(simplicial_homology("point", point_space(), ZZ)) == ["Z"]
     for n in 1:4

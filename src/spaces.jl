@@ -119,9 +119,35 @@ identify a model. `file` names a facet list in [`cache_dir`](@ref), stored as
 its [`canonical_form`](@ref) text, that fixes one triangulation; the space is
 still Sage's, and `call` still records which constructor produced it. Pinning
 makes the SHA-256 meaningful again, so these entries are reproducible.
+[`PIN_SEEDS`](@ref) records the seed under which Sage rebuilds each pin, for
+[`rebuild_pin`](@ref).
 """
 pinned_sage_recipe(call::AbstractString, file::AbstractString) =
   Recipe("sage", call, file, "")
+
+"""
+    PIN_SEEDS
+
+For each pinned facet list, keyed by its file name, the `PYTHONHASHSEED` under
+which SageMath 10.3, on its Python 3.11, rebuilds that pin exactly with
+[`sage`](@ref). `SurfaceOfGenus` builds a surface by connected sums. Which
+facet each one removes, and the order of that facet's vertices, which decides
+how the two pieces are glued, follow the order in which Python iterates sets of
+string-labelled vertices and facets, and so the string-hash seed; with the seed
+fixed, the build is deterministic. Another Sage or Python version need not
+honour these values.
+"""
+const PIN_SEEDS = Dict{String,Int}(
+  "pin_orientable_surface-2.txt" => 0,  # any seed: genus 2 does not vary
+  "pin_orientable_surface-3.txt" => 2,
+  "pin_orientable_surface-4.txt" => 18,
+  "pin_orientable_surface-5.txt" => 2400,
+  "pin_orientable_surface-6.txt" => 1433654,
+  "pin_nonorientable_surface-3.txt" => 0,
+  "pin_nonorientable_surface-4.txt" => 229,
+  "pin_nonorientable_surface-5.txt" => 2371,
+  "pin_nonorientable_surface-6.txt" => 190627,
+)
 lutz_recipe(file::AbstractString, label::AbstractString = "") = Recipe("lutz", "", file, label)
 arxiv_recipe(id::AbstractString) = Recipe("arxiv", id, "", "")
 
@@ -133,19 +159,19 @@ over its canonical form is a meaningful fingerprint.
 
 False for a bare recipe of Sage's `SurfaceOfGenus`, which can return a
 different triangulation on each process: same f-vector and homology, but
-generally not isomorphic. Measured over repeated runs -- `SurfaceOfGenus(3)`
-alternates between at least two triangulations. `SurfaceOfGenus(2)` happened to
-be stable over three runs, but it is the same code path, so the whole family is
-treated as non-reproducible rather than trusting weak evidence. A recipe pinned
-to a stored triangulation (`pinned_sage_recipe`) is reproducible; the catalogue
-builds its nine `SurfaceOfGenus` entries that way.
+generally not isomorphic. Which one follows the process's string-hash seed.
+`SurfaceOfGenus(3)` alternates between two triangulations; `SurfaceOfGenus(2)`
+does not vary, but it is the same code path, so a bare recipe of any genus is
+treated as non-reproducible. A recipe pinned to a stored triangulation
+(`pinned_sage_recipe`) is reproducible; the catalogue builds its nine
+`SurfaceOfGenus` entries that way.
 
 For a non-reproducible entry the cohomology ring is still correct -- it is a
 topological invariant -- but the cocycle representatives in a record belong to
 the triangulation that produced them. When the hash differs,
-`scripts/regenerate_sage.jl` compares the f-vector and integral homology
-instead, for such an entry and for a pinned one whose fresh Sage build differs
-from its pin.
+`scripts/regenerate_sage.jl` compares the f-vector and integral homology instead
+for such an entry. A pinned entry it builds under its recorded seed (see
+[`PIN_SEEDS`](@ref)) and checks by its hash.
 """
 is_reproducible(r::Recipe) =
   !(r.kind == "sage" && startswith(r.call, "SurfaceOfGenus") && isempty(r.file))
@@ -178,7 +204,8 @@ silently binding records to the wrong model.
 """
 function _pinned(file::AbstractString)
   path = joinpath(cache_dir(), file)
-  isfile(path) || throw(ArgumentError("pinned facet list not found: $path"))
+  isfile(path) || throw(ArgumentError(
+    "pinned facet list not found: $path; scripts/rebuild_pins.jl rebuilds it with Sage"))
   text = rstrip(read(path, String), '\n')
   facets = [[parse(Int, v) + 1 for v in split(line, ",")] for line in split(text, "\n")]
   K = simplicial_complex(facets)
@@ -225,6 +252,22 @@ SpaceEntry(name, type, provenance, recipe::Recipe; coeffs = Any[ZZ], note = "", 
 
 "Execute a catalogue entry's recipe."
 build(e::SpaceEntry) = build(e.recipe)
+
+"""
+    rebuild_pin(e::SpaceEntry; command = "sage") -> SimplicialComplex
+
+Build a pinned entry's complex with Sage, under the seed that
+[`PIN_SEEDS`](@ref) records for its pin, instead of reading the pin.
+`scripts/rebuild_pins.jl` uses this to recreate missing pins, after checking
+each rebuild against its hash.
+"""
+function rebuild_pin(e::SpaceEntry; command::AbstractString = get(ENV, "SAGE", "sage"))
+  r = e.recipe
+  (r.kind == "sage" && !isempty(r.file)) ||
+    throw(ArgumentError("$(e.name) is not pinned to a stored facet list"))
+  haskey(PIN_SEEDS, r.file) || throw(ArgumentError("no seed is recorded for $(r.file)"))
+  return sage(r.call; command, seed = PIN_SEEDS[r.file])
+end
 
 is_reproducible(e::SpaceEntry) = is_reproducible(e.recipe)
 
