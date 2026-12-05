@@ -1,0 +1,14 @@
+# The environment that runs Teocalli.jl for the homotopy records (scripts/homotopy_*.jl).
+# Teocalli.jl is the clone that homotopy/pin_teocalli.sh makes in cache/teocalli, at the revision the records cite.
+[deps]
+Dates = "ade2ca70-3891-5945-98fb-dc099432e06a"
+JSON3 = "0f8b85d8-7281-11e9-16c2-39a750bddbf1"
+SHA = "ea8e919c-243c-51af-8825-aaa63cd721ce"
+Teocalli = "01cf8c0f-fe7a-47f1-9dc7-7ade75160c62"
+
+[sources]
+Teocalli = {path = "../cache/teocalli"}
+
+[compat]
+JSON3 = "1.14.4"
+julia = "1.12"

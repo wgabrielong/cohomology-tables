@@ -16,3 +16,6 @@ __pycache__/
 # Downloaded upstream complexes. Never committed: this repository redistributes
 # no triangulations. See docs/PROVENANCE.md.
 /cache/
+
+# Julia depot for runs in this repository (see CLAUDE.md)
+/.julia-depot/
