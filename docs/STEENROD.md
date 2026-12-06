@@ -1001,7 +1001,9 @@ declares `julia = "1.10"` (any 1.x from 1.10 on). The Tests workflow,
 FpKernel suite on Julia 1.10, 1.12 and the latest 1.x release. GitHub's
 runners have no facet cache, so there the suite's catalogue parts, which
 include regenerating the 990 computed records, are skipped: only Julia 1.12.7
-has regenerated those.
+has regenerated those. On Julia 1.10 one more check is skipped: the bound on
+what hashing a 10 MB facet file may allocate, which 1.10 exceeds for a reason
+not yet measured.
 
 **FpKernel's environment.** Set it up once; it installs `JSON3` and its
 dependencies. `FpKernel/Manifest.toml` is gitignored. An environment set up
