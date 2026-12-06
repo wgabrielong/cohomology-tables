@@ -29,7 +29,7 @@ authors:
     email: gabriel_ong@ieee.org
 repository-code: "https://github.com/wgabrielong/cohomology-tables"
 version: 1.1.0
-date-released: "2026-11-19"
+date-released: "2026-12-06"
 license: GPL-3.0-or-later
 keywords:
   - algebraic topology
