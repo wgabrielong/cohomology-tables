@@ -18,22 +18,24 @@ and docs/PROVENANCE.md.
 
 Alongside the records this writes records/MANIFEST.tsv, the table that
 scripts/fetch_sources.jl and scripts/regenerate_sage.jl verify against. Its
-last two columns, steenrod_ranks and stiefel_whitney, are not computed here:
-scripts/steenrod_manifest.jl writes them from the Steenrod records (FpKernel
-environment). A row this script rebuilds carries them over from the existing
-MANIFEST.tsv, and a space new to the file gets them empty, until that script
-runs again.
+last four columns are not computed here: steenrod_ranks and stiefel_whitney,
+which scripts/steenrod_manifest.jl writes from the Steenrod records (FpKernel
+environment), and homotopy_route and homotopy, which scripts/homotopy_manifest.jl
+writes from the homotopy records. A row this script rebuilds carries them over
+from the existing MANIFEST.tsv, and a space new to the file gets them empty,
+until those scripts run again.
 =#
 
 using Oscar
 include(joinpath(@__DIR__, "..", "src", "CohomologyTables.jl"))
 using .CohomologyTables
 
-# manifest_row fills every column but the last two, which scripts/steenrod_manifest.jl writes
+# manifest_row fills every column but the last four, which scripts/steenrod_manifest.jl and
+# scripts/homotopy_manifest.jl write
 const MANIFEST_HEADER = ["space", "kind", "call", "file", "label",
                          "sage_version", "url", "date_accessed", "reproducible",
                          "facets_sha256", "f_vector", "integral_homology",
-                         "steenrod_ranks", "stiefel_whitney"]
+                         "steenrod_ranks", "stiefel_whitney", "homotopy_route", "homotopy"]
 
 # The shipped corpus covers every space over this grid, matching
 # scripts/export_homology.jl, so a plain run reproduces what is in records/.
@@ -146,11 +148,12 @@ function main(args)
       end
     end
   end
-  # A rebuilt row keeps the old row's Steenrod columns, which this script cannot
-  # compute (empty for a space new to the file, or an old file without them).
-  steenrod = [findfirst(==(h), MANIFEST_HEADER) for h in ("steenrod_ranks", "stiefel_whitney")]
+  # A rebuilt row keeps the old row's Steenrod and homotopy columns, which this
+  # script cannot compute (empty for a space new to the file, or an old file
+  # without them).
+  kept = [findfirst(==(h), MANIFEST_HEADER) for h in ("steenrod_ranks", "stiefel_whitney", "homotopy_route", "homotopy")]
   for r in rows
-    merged[r[1]] = vcat(r, haskey(merged, r[1]) ? merged[r[1]][steenrod] : ["", ""])
+    merged[r[1]] = vcat(r, haskey(merged, r[1]) ? merged[r[1]][kept] : fill("", length(kept)))
   end
   open(path, "w") do io
     println(io, join(MANIFEST_HEADER, "\t"))

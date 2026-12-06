@@ -1,0 +1,2379 @@
+{
+ "files": [
+  {
+   "degrees": [
+    {
+     "group": {
+      "free_rank": 4,
+      "torsion": []
+     },
+     "n": 2
+    },
+    {
+     "group": {
+      "free_rank": 9,
+      "torsion": []
+     },
+     "n": 3
+    }
+   ],
+   "facets_sha256": "0e815af2f515c75a825589d5a7079d1066bc3cb5d12b839f5410f15045f089fe",
+   "golden_file": "0e815af2f515c75a825589d5a7079d1066bc3cb5d12b839f5410f15045f089fe.contractible.json",
+   "golden_file_sha256": "47f49f27b92ac6b14a0e73a964db717c1cca4068197237c532a96117bb81d686",
+   "kenzo_commit": "7fc399c5198d5f38d0d351c1562476fa8754ba69",
+   "lisp_version": "SBCL 2.6.11",
+   "model": "contractible",
+   "stem": "S_2xS_2_S_2xS_2_3d246d63"
+  },
+  {
+   "degrees": [
+    {
+     "group": {
+      "free_rank": 4,
+      "torsion": []
+     },
+     "n": 2
+    },
+    {
+     "group": {
+      "free_rank": 9,
+      "torsion": []
+     },
+     "n": 3
+    }
+   ],
+   "facets_sha256": "0e815af2f515c75a825589d5a7079d1066bc3cb5d12b839f5410f15045f089fe",
+   "golden_file": "0e815af2f515c75a825589d5a7079d1066bc3cb5d12b839f5410f15045f089fe.json",
+   "golden_file_sha256": "02d57adcf9a6e70e8edf68d880e0f7e0114b26d4bb98a8091fc77f002c3e35d8",
+   "kenzo_commit": "7fc399c5198d5f38d0d351c1562476fa8754ba69",
+   "lisp_version": "SBCL 2.6.11",
+   "model": "reduce",
+   "stem": "S_2xS_2_S_2xS_2_3d246d63"
+  },
+  {
+   "degrees": [
+    {
+     "group": {
+      "free_rank": 0,
+      "torsion": []
+     },
+     "n": 2
+    },
+    {
+     "group": {
+      "free_rank": 1,
+      "torsion": []
+     },
+     "n": 3
+    },
+    {
+     "group": {
+      "free_rank": 0,
+      "torsion": [
+       2
+      ]
+     },
+     "n": 4
+    },
+    {
+     "group": {
+      "free_rank": 0,
+      "torsion": [
+       2
+      ]
+     },
+     "n": 5
+    },
+    {
+     "group": {
+      "free_rank": 0,
+      "torsion": [
+       12
+      ]
+     },
+     "n": 6
+    },
+    {
+     "group": {
+      "free_rank": 0,
+      "torsion": [
+       2
+      ]
+     },
+     "n": 7
+    }
+   ],
+   "facets_sha256": "128ebeebd4b4f727d8e4273c75a1d7ffc05d7dff4c1d5ce08d0b398ebb383536",
+   "golden_file": "128ebeebd4b4f727d8e4273c75a1d7ffc05d7dff4c1d5ce08d0b398ebb383536.contractible.json",
+   "golden_file_sha256": "d86c1915e459ff6cdb2b6161778774cfdf4931b02a35b10cc9dbbb48ffe03f3e",
+   "kenzo_commit": "7fc399c5198d5f38d0d351c1562476fa8754ba69",
+   "lisp_version": "SBCL 2.6.11",
+   "model": "contractible",
+   "stem": "S_3_1e95f725"
+  },
+  {
+   "degrees": [
+    {
+     "group": {
+      "free_rank": 0,
+      "torsion": []
+     },
+     "n": 2
+    },
+    {
+     "group": {
+      "free_rank": 1,
+      "torsion": []
+     },
+     "n": 3
+    },
+    {
+     "group": {
+      "free_rank": 0,
+      "torsion": [
+       2
+      ]
+     },
+     "n": 4
+    },
+    {
+     "group": {
+      "free_rank": 0,
+      "torsion": [
+       2
+      ]
+     },
+     "n": 5
+    },
+    {
+     "group": {
+      "free_rank": 0,
+      "torsion": [
+       12
+      ]
+     },
+     "n": 6
+    }
+   ],
+   "facets_sha256": "128ebeebd4b4f727d8e4273c75a1d7ffc05d7dff4c1d5ce08d0b398ebb383536",
+   "golden_file": "128ebeebd4b4f727d8e4273c75a1d7ffc05d7dff4c1d5ce08d0b398ebb383536.json",
+   "golden_file_sha256": "378cc9b45dea45ebb56272acc51f5f63ed97b01c04b93dce0f4e36b2e90c991a",
+   "kenzo_commit": "7fc399c5198d5f38d0d351c1562476fa8754ba69",
+   "lisp_version": "SBCL 2.6.11",
+   "model": "reduce",
+   "stem": "S_3_1e95f725"
+  },
+  {
+   "degrees": [
+    {
+     "group": {
+      "free_rank": 22,
+      "torsion": []
+     },
+     "n": 2
+    }
+   ],
+   "facets_sha256": "22d52e886f630bce38fb1d54f5bb05c4ac84bf66d4115c97a0dd8ad3016a358e",
+   "golden_file": "22d52e886f630bce38fb1d54f5bb05c4ac84bf66d4115c97a0dd8ad3016a358e.json",
+   "golden_file_sha256": "55f83d4fab8b2b0dce32e6508f287be9f6c809ea809e92db222f1dcded312b70",
+   "kenzo_commit": "7fc399c5198d5f38d0d351c1562476fa8754ba69",
+   "lisp_version": "SBCL 2.6.11",
+   "model": "reduce",
+   "stem": "K3_54c41e04"
+  },
+  {
+   "degrees": [
+    {
+     "group": {
+      "free_rank": 2,
+      "torsion": []
+     },
+     "n": 2
+    },
+    {
+     "group": {
+      "free_rank": 2,
+      "torsion": []
+     },
+     "n": 3
+    },
+    {
+     "group": {
+      "free_rank": 0,
+      "torsion": [
+       2,
+       2
+      ]
+     },
+     "n": 4
+    }
+   ],
+   "facets_sha256": "24585a8caf0e0bd9be08f46cbad92594fef2c5461e8ec8eebb5e154842d7a0b6",
+   "golden_file": "24585a8caf0e0bd9be08f46cbad92594fef2c5461e8ec8eebb5e154842d7a0b6.contractible.json",
+   "golden_file_sha256": "39af1fdd1f5109b14ca81caaf63c56e86931e35a809f785bdb7a9e7f37c26db5",
+   "kenzo_commit": "7fc399c5198d5f38d0d351c1562476fa8754ba69",
+   "lisp_version": "SBCL 2.6.11",
+   "model": "contractible",
+   "stem": "CP_2_CP_2_ee882b99"
+  },
+  {
+   "degrees": [
+    {
+     "group": {
+      "free_rank": 2,
+      "torsion": []
+     },
+     "n": 2
+    },
+    {
+     "group": {
+      "free_rank": 2,
+      "torsion": []
+     },
+     "n": 3
+    },
+    {
+     "group": {
+      "free_rank": 0,
+      "torsion": [
+       2,
+       2
+      ]
+     },
+     "n": 4
+    }
+   ],
+   "facets_sha256": "24585a8caf0e0bd9be08f46cbad92594fef2c5461e8ec8eebb5e154842d7a0b6",
+   "golden_file": "24585a8caf0e0bd9be08f46cbad92594fef2c5461e8ec8eebb5e154842d7a0b6.json",
+   "golden_file_sha256": "29dfe6808e73bfe6a5da99304da71abfd977b93e45eb62043ab0f73e2db57298",
+   "kenzo_commit": "7fc399c5198d5f38d0d351c1562476fa8754ba69",
+   "lisp_version": "SBCL 2.6.11",
+   "model": "reduce",
+   "stem": "CP_2_CP_2_ee882b99"
+  },
+  {
+   "degrees": [
+    {
+     "group": {
+      "free_rank": 2,
+      "torsion": []
+     },
+     "n": 2
+    },
+    {
+     "group": {
+      "free_rank": 2,
+      "torsion": []
+     },
+     "n": 3
+    },
+    {
+     "group": {
+      "free_rank": 0,
+      "torsion": [
+       2,
+       2
+      ]
+     },
+     "n": 4
+    }
+   ],
+   "facets_sha256": "291a03a28fa86d5ce0c37463a376b4268785386ac11ad0d0fcc4a5ee74507a32",
+   "golden_file": "291a03a28fa86d5ce0c37463a376b4268785386ac11ad0d0fcc4a5ee74507a32.contractible.json",
+   "golden_file_sha256": "5c7690c1c5aaedc59d17e5905e721687525dc7bd0811bce521ea73fc83f6b1cb",
+   "kenzo_commit": "7fc399c5198d5f38d0d351c1562476fa8754ba69",
+   "lisp_version": "SBCL 2.6.11",
+   "model": "contractible",
+   "stem": "CP_2_CP_2_dc48fc19"
+  },
+  {
+   "degrees": [
+    {
+     "group": {
+      "free_rank": 2,
+      "torsion": []
+     },
+     "n": 2
+    },
+    {
+     "group": {
+      "free_rank": 2,
+      "torsion": []
+     },
+     "n": 3
+    },
+    {
+     "group": {
+      "free_rank": 0,
+      "torsion": [
+       2,
+       2
+      ]
+     },
+     "n": 4
+    }
+   ],
+   "facets_sha256": "291a03a28fa86d5ce0c37463a376b4268785386ac11ad0d0fcc4a5ee74507a32",
+   "golden_file": "291a03a28fa86d5ce0c37463a376b4268785386ac11ad0d0fcc4a5ee74507a32.json",
+   "golden_file_sha256": "451d395b81058048fb4e29f4f6f52e5b39d1c605c8122086c008d737c0f5a1ab",
+   "kenzo_commit": "7fc399c5198d5f38d0d351c1562476fa8754ba69",
+   "lisp_version": "SBCL 2.6.11",
+   "model": "reduce",
+   "stem": "CP_2_CP_2_dc48fc19"
+  },
+  {
+   "degrees": [
+    {
+     "group": {
+      "free_rank": 3,
+      "torsion": []
+     },
+     "n": 2
+    },
+    {
+     "group": {
+      "free_rank": 5,
+      "torsion": []
+     },
+     "n": 3
+    }
+   ],
+   "facets_sha256": "342a9f76df3030711c77c876abba02eb09409f922cf2856ae546a67398c72369",
+   "golden_file": "342a9f76df3030711c77c876abba02eb09409f922cf2856ae546a67398c72369.contractible.json",
+   "golden_file_sha256": "f207d5c23bbe55913dfad345b9bcc419c4b8993dc894f94a652019638a828a3e",
+   "kenzo_commit": "7fc399c5198d5f38d0d351c1562476fa8754ba69",
+   "lisp_version": "SBCL 2.6.11",
+   "model": "contractible",
+   "stem": "CP_2_S_2xS_2_55285420"
+  },
+  {
+   "degrees": [
+    {
+     "group": {
+      "free_rank": 3,
+      "torsion": []
+     },
+     "n": 2
+    },
+    {
+     "group": {
+      "free_rank": 5,
+      "torsion": []
+     },
+     "n": 3
+    }
+   ],
+   "facets_sha256": "342a9f76df3030711c77c876abba02eb09409f922cf2856ae546a67398c72369",
+   "golden_file": "342a9f76df3030711c77c876abba02eb09409f922cf2856ae546a67398c72369.json",
+   "golden_file_sha256": "cd60711f97ab41dd1d4193ed26fca40a9ff86f8e5b04a2f96d34cd105cd76ffd",
+   "kenzo_commit": "7fc399c5198d5f38d0d351c1562476fa8754ba69",
+   "lisp_version": "SBCL 2.6.11",
+   "model": "reduce",
+   "stem": "CP_2_S_2xS_2_55285420"
+  },
+  {
+   "degrees": [
+    {
+     "group": {
+      "free_rank": 1,
+      "torsion": []
+     },
+     "n": 2
+    },
+    {
+     "group": {
+      "free_rank": 1,
+      "torsion": []
+     },
+     "n": 3
+    },
+    {
+     "group": {
+      "free_rank": 0,
+      "torsion": [
+       2
+      ]
+     },
+     "n": 4
+    },
+    {
+     "group": {
+      "free_rank": 0,
+      "torsion": [
+       2
+      ]
+     },
+     "n": 5
+    },
+    {
+     "group": {
+      "free_rank": 0,
+      "torsion": [
+       12
+      ]
+     },
+     "n": 6
+    },
+    {
+     "group": {
+      "free_rank": 0,
+      "torsion": [
+       2
+      ]
+     },
+     "n": 7
+    }
+   ],
+   "facets_sha256": "41d49c975f160871b5e3210fa4e0d84f9b4abfb79c57c63a692ab77ead820200",
+   "golden_file": "41d49c975f160871b5e3210fa4e0d84f9b4abfb79c57c63a692ab77ead820200.contractible.json",
+   "golden_file_sha256": "63e9a1dd31270c47a416033ad4081cce3cea5d01266e95fb5e4320600f3e3aaf",
+   "kenzo_commit": "7fc399c5198d5f38d0d351c1562476fa8754ba69",
+   "lisp_version": "SBCL 2.6.11",
+   "model": "contractible",
+   "stem": "S_2_c8d0b37b"
+  },
+  {
+   "degrees": [
+    {
+     "group": {
+      "free_rank": 1,
+      "torsion": []
+     },
+     "n": 2
+    },
+    {
+     "group": {
+      "free_rank": 1,
+      "torsion": []
+     },
+     "n": 3
+    },
+    {
+     "group": {
+      "free_rank": 0,
+      "torsion": [
+       2
+      ]
+     },
+     "n": 4
+    },
+    {
+     "group": {
+      "free_rank": 0,
+      "torsion": [
+       2
+      ]
+     },
+     "n": 5
+    },
+    {
+     "group": {
+      "free_rank": 0,
+      "torsion": [
+       12
+      ]
+     },
+     "n": 6
+    }
+   ],
+   "facets_sha256": "41d49c975f160871b5e3210fa4e0d84f9b4abfb79c57c63a692ab77ead820200",
+   "golden_file": "41d49c975f160871b5e3210fa4e0d84f9b4abfb79c57c63a692ab77ead820200.json",
+   "golden_file_sha256": "a658fb772a6e805bf230342ace66769bdafb35f54bb73214c6199dde12e14c6b",
+   "kenzo_commit": "7fc399c5198d5f38d0d351c1562476fa8754ba69",
+   "lisp_version": "SBCL 2.6.11",
+   "model": "reduce",
+   "stem": "S_2_c8d0b37b"
+  },
+  {
+   "degrees": [
+    {
+     "group": {
+      "free_rank": 0,
+      "torsion": []
+     },
+     "n": 2
+    },
+    {
+     "group": {
+      "free_rank": 0,
+      "torsion": []
+     },
+     "n": 3
+    },
+    {
+     "group": {
+      "free_rank": 0,
+      "torsion": []
+     },
+     "n": 4
+    },
+    {
+     "group": {
+      "free_rank": 1,
+      "torsion": []
+     },
+     "n": 5
+    },
+    {
+     "group": {
+      "free_rank": 0,
+      "torsion": [
+       2
+      ]
+     },
+     "n": 6
+    },
+    {
+     "group": {
+      "free_rank": 0,
+      "torsion": [
+       2
+      ]
+     },
+     "n": 7
+    },
+    {
+     "group": {
+      "free_rank": 0,
+      "torsion": [
+       24
+      ]
+     },
+     "n": 8
+    }
+   ],
+   "facets_sha256": "51f8a3b74dfaa20d0899cb4aea52a8151408aabb518ebf7c4f9795368c21ae46",
+   "golden_file": "51f8a3b74dfaa20d0899cb4aea52a8151408aabb518ebf7c4f9795368c21ae46.contractible.json",
+   "golden_file_sha256": "3987fe28993a9402965f2bf1f0fe6f0bbbc3ef226c7424ec35f9d7e3d5bc8f6d",
+   "kenzo_commit": "7fc399c5198d5f38d0d351c1562476fa8754ba69",
+   "lisp_version": "SBCL 2.6.11",
+   "model": "contractible",
+   "stem": "S_5_954b3156"
+  },
+  {
+   "degrees": [
+    {
+     "group": {
+      "free_rank": 0,
+      "torsion": []
+     },
+     "n": 2
+    },
+    {
+     "group": {
+      "free_rank": 0,
+      "torsion": []
+     },
+     "n": 3
+    },
+    {
+     "group": {
+      "free_rank": 0,
+      "torsion": []
+     },
+     "n": 4
+    },
+    {
+     "group": {
+      "free_rank": 1,
+      "torsion": []
+     },
+     "n": 5
+    },
+    {
+     "group": {
+      "free_rank": 0,
+      "torsion": [
+       2
+      ]
+     },
+     "n": 6
+    },
+    {
+     "group": {
+      "free_rank": 0,
+      "torsion": [
+       2
+      ]
+     },
+     "n": 7
+    },
+    {
+     "group": {
+      "free_rank": 0,
+      "torsion": [
+       24
+      ]
+     },
+     "n": 8
+    }
+   ],
+   "facets_sha256": "51f8a3b74dfaa20d0899cb4aea52a8151408aabb518ebf7c4f9795368c21ae46",
+   "golden_file": "51f8a3b74dfaa20d0899cb4aea52a8151408aabb518ebf7c4f9795368c21ae46.json",
+   "golden_file_sha256": "e413c86b67213f9bbb1eeb97e6a066b0d6911fbb6a16f5a1a70860381e8ef3c3",
+   "kenzo_commit": "7fc399c5198d5f38d0d351c1562476fa8754ba69",
+   "lisp_version": "SBCL 2.6.11",
+   "model": "reduce",
+   "stem": "S_5_954b3156"
+  },
+  {
+   "degrees": [
+    {
+     "group": {
+      "free_rank": 0,
+      "torsion": [
+       11
+      ]
+     },
+     "n": 2
+    },
+    {
+     "group": {
+      "free_rank": 0,
+      "torsion": [
+       11
+      ]
+     },
+     "n": 3
+    },
+    {
+     "group": {
+      "free_rank": 0,
+      "torsion": []
+     },
+     "n": 4
+    },
+    {
+     "corrected": "hurewicz_last_stage",
+     "group": {
+      "free_rank": 0,
+      "torsion": [
+       11
+      ]
+     },
+     "n": 5
+    }
+   ],
+   "facets_sha256": "57a693db6198c0c34e83bece4a57adc22e89041ea783c03115df231f928cfb89",
+   "golden_file": "57a693db6198c0c34e83bece4a57adc22e89041ea783c03115df231f928cfb89.contractible.json",
+   "golden_file_sha256": "a755382233592ee6ecdbe13f376149b83b29eb548ec2c408e2b8165df7999160",
+   "kenzo_commit": "7fc399c5198d5f38d0d351c1562476fa8754ba69",
+   "lisp_version": "SBCL 2.6.11",
+   "model": "contractible",
+   "stem": "M_Z_11_2_eea7bac5"
+  },
+  {
+   "degrees": [
+    {
+     "group": {
+      "free_rank": 0,
+      "torsion": [
+       11
+      ]
+     },
+     "n": 2
+    },
+    {
+     "group": {
+      "free_rank": 0,
+      "torsion": [
+       11
+      ]
+     },
+     "n": 3
+    },
+    {
+     "group": {
+      "free_rank": 0,
+      "torsion": []
+     },
+     "n": 4
+    },
+    {
+     "corrected": "hurewicz_last_stage",
+     "group": {
+      "free_rank": 0,
+      "torsion": [
+       11
+      ]
+     },
+     "n": 5
+    }
+   ],
+   "facets_sha256": "57a693db6198c0c34e83bece4a57adc22e89041ea783c03115df231f928cfb89",
+   "golden_file": "57a693db6198c0c34e83bece4a57adc22e89041ea783c03115df231f928cfb89.json",
+   "golden_file_sha256": "e0acdfb3cd9c54a63925c2b6844bba3274eef26ff6e931ea3311f3515a5ed0f9",
+   "kenzo_commit": "7fc399c5198d5f38d0d351c1562476fa8754ba69",
+   "lisp_version": "SBCL 2.6.11",
+   "model": "reduce",
+   "stem": "M_Z_11_2_eea7bac5"
+  },
+  {
+   "degrees": [
+    {
+     "group": {
+      "free_rank": 0,
+      "torsion": []
+     },
+     "n": 2
+    },
+    {
+     "group": {
+      "free_rank": 0,
+      "torsion": []
+     },
+     "n": 3
+    },
+    {
+     "group": {
+      "free_rank": 0,
+      "torsion": []
+     },
+     "n": 4
+    },
+    {
+     "group": {
+      "free_rank": 0,
+      "torsion": []
+     },
+     "n": 5
+    },
+    {
+     "group": {
+      "free_rank": 1,
+      "torsion": []
+     },
+     "n": 6
+    },
+    {
+     "group": {
+      "free_rank": 0,
+      "torsion": [
+       2
+      ]
+     },
+     "n": 7
+    },
+    {
+     "group": {
+      "free_rank": 0,
+      "torsion": [
+       2
+      ]
+     },
+     "n": 8
+    },
+    {
+     "group": {
+      "free_rank": 0,
+      "torsion": [
+       24
+      ]
+     },
+     "n": 9
+    }
+   ],
+   "facets_sha256": "59436b96f2e96c6a2270447b92323c7e5522feb19db628fe0114ea511e7a7a24",
+   "golden_file": "59436b96f2e96c6a2270447b92323c7e5522feb19db628fe0114ea511e7a7a24.contractible.json",
+   "golden_file_sha256": "63e50e7d7093fd3be4e2f73b0f8fd8972729e359fc47ac1559ec4184b2432069",
+   "kenzo_commit": "7fc399c5198d5f38d0d351c1562476fa8754ba69",
+   "lisp_version": "SBCL 2.6.11",
+   "model": "contractible",
+   "stem": "S_6_013e81c2"
+  },
+  {
+   "degrees": [
+    {
+     "group": {
+      "free_rank": 0,
+      "torsion": []
+     },
+     "n": 2
+    },
+    {
+     "group": {
+      "free_rank": 0,
+      "torsion": []
+     },
+     "n": 3
+    },
+    {
+     "group": {
+      "free_rank": 0,
+      "torsion": []
+     },
+     "n": 4
+    },
+    {
+     "group": {
+      "free_rank": 0,
+      "torsion": []
+     },
+     "n": 5
+    },
+    {
+     "group": {
+      "free_rank": 1,
+      "torsion": []
+     },
+     "n": 6
+    },
+    {
+     "group": {
+      "free_rank": 0,
+      "torsion": [
+       2
+      ]
+     },
+     "n": 7
+    },
+    {
+     "group": {
+      "free_rank": 0,
+      "torsion": [
+       2
+      ]
+     },
+     "n": 8
+    },
+    {
+     "group": {
+      "free_rank": 0,
+      "torsion": [
+       24
+      ]
+     },
+     "n": 9
+    }
+   ],
+   "facets_sha256": "59436b96f2e96c6a2270447b92323c7e5522feb19db628fe0114ea511e7a7a24",
+   "golden_file": "59436b96f2e96c6a2270447b92323c7e5522feb19db628fe0114ea511e7a7a24.json",
+   "golden_file_sha256": "c34b8a2078e76020c33c146f39c966d64ec820f10f1988d65a1e3e1710f61a6b",
+   "kenzo_commit": "7fc399c5198d5f38d0d351c1562476fa8754ba69",
+   "lisp_version": "SBCL 2.6.11",
+   "model": "reduce",
+   "stem": "S_6_013e81c2"
+  },
+  {
+   "degrees": [
+    {
+     "group": {
+      "free_rank": 475,
+      "torsion": []
+     },
+     "n": 2
+    }
+   ],
+   "facets_sha256": "5b41e1d92569cf2397d9cfe6266633f9a84b8b0b893e8172f190782746634ad8",
+   "golden_file": "5b41e1d92569cf2397d9cfe6266633f9a84b8b0b893e8172f190782746634ad8.contractible.json",
+   "golden_file_sha256": "7603ed1e0d53acd73d8b9f83c53f15c53025b4b8ddc91b11108f97f852335e3e",
+   "kenzo_commit": "7fc399c5198d5f38d0d351c1562476fa8754ba69",
+   "lisp_version": "SBCL 2.6.11",
+   "model": "contractible",
+   "stem": "rand2_n25_940a06f7"
+  },
+  {
+   "degrees": [
+    {
+     "group": {
+      "free_rank": 475,
+      "torsion": []
+     },
+     "n": 2
+    }
+   ],
+   "facets_sha256": "5b41e1d92569cf2397d9cfe6266633f9a84b8b0b893e8172f190782746634ad8",
+   "golden_file": "5b41e1d92569cf2397d9cfe6266633f9a84b8b0b893e8172f190782746634ad8.json",
+   "golden_file_sha256": "07d15e87d9231e4427675393c56e06d43ab5d449f3f1be30d1e580152d0a1552",
+   "kenzo_commit": "7fc399c5198d5f38d0d351c1562476fa8754ba69",
+   "lisp_version": "SBCL 2.6.11",
+   "model": "reduce",
+   "stem": "rand2_n25_940a06f7"
+  },
+  {
+   "degrees": [
+    {
+     "group": {
+      "free_rank": 0,
+      "torsion": []
+     },
+     "n": 2
+    },
+    {
+     "group": {
+      "free_rank": 0,
+      "torsion": []
+     },
+     "n": 3
+    },
+    {
+     "group": {
+      "free_rank": 0,
+      "torsion": [
+       8
+      ]
+     },
+     "n": 4
+    },
+    {
+     "group": {
+      "free_rank": 0,
+      "torsion": [
+       2
+      ]
+     },
+     "n": 5
+    },
+    {
+     "group": {
+      "free_rank": 0,
+      "torsion": [
+       2,
+       2
+      ]
+     },
+     "n": 6
+    }
+   ],
+   "facets_sha256": "5ce9c634e80ea7143e598665dc63569e0270470953209ea2b70f6fcaaecdfb48",
+   "golden_file": "5ce9c634e80ea7143e598665dc63569e0270470953209ea2b70f6fcaaecdfb48.contractible.json",
+   "golden_file_sha256": "2793f6ce0f6db2c27e9d66d2587466fb96a223b4ecea49040c5898e58fc309d2",
+   "kenzo_commit": "7fc399c5198d5f38d0d351c1562476fa8754ba69",
+   "lisp_version": "SBCL 2.6.11",
+   "model": "contractible",
+   "stem": "M_Z_8_4_295aabe4"
+  },
+  {
+   "degrees": [
+    {
+     "group": {
+      "free_rank": 0,
+      "torsion": []
+     },
+     "n": 2
+    },
+    {
+     "group": {
+      "free_rank": 0,
+      "torsion": []
+     },
+     "n": 3
+    },
+    {
+     "group": {
+      "free_rank": 0,
+      "torsion": [
+       8
+      ]
+     },
+     "n": 4
+    },
+    {
+     "group": {
+      "free_rank": 0,
+      "torsion": [
+       2
+      ]
+     },
+     "n": 5
+    },
+    {
+     "group": {
+      "free_rank": 0,
+      "torsion": [
+       2,
+       2
+      ]
+     },
+     "n": 6
+    }
+   ],
+   "facets_sha256": "5ce9c634e80ea7143e598665dc63569e0270470953209ea2b70f6fcaaecdfb48",
+   "golden_file": "5ce9c634e80ea7143e598665dc63569e0270470953209ea2b70f6fcaaecdfb48.json",
+   "golden_file_sha256": "ef9ef672e2e008321592274b7be90d71ed670b9dfbc3411587beb33fc1694e69",
+   "kenzo_commit": "7fc399c5198d5f38d0d351c1562476fa8754ba69",
+   "lisp_version": "SBCL 2.6.11",
+   "model": "reduce",
+   "stem": "M_Z_8_4_295aabe4"
+  },
+  {
+   "degrees": [
+    {
+     "group": {
+      "free_rank": 0,
+      "torsion": []
+     },
+     "n": 2
+    },
+    {
+     "group": {
+      "free_rank": 0,
+      "torsion": []
+     },
+     "n": 3
+    },
+    {
+     "group": {
+      "free_rank": 0,
+      "torsion": []
+     },
+     "n": 4
+    },
+    {
+     "group": {
+      "free_rank": 0,
+      "torsion": []
+     },
+     "n": 5
+    },
+    {
+     "group": {
+      "free_rank": 0,
+      "torsion": []
+     },
+     "n": 6
+    },
+    {
+     "group": {
+      "free_rank": 0,
+      "torsion": []
+     },
+     "n": 7
+    },
+    {
+     "group": {
+      "free_rank": 0,
+      "torsion": []
+     },
+     "n": 8
+    },
+    {
+     "group": {
+      "free_rank": 0,
+      "torsion": []
+     },
+     "n": 9
+    },
+    {
+     "group": {
+      "free_rank": 0,
+      "torsion": []
+     },
+     "n": 10
+    },
+    {
+     "group": {
+      "free_rank": 0,
+      "torsion": []
+     },
+     "n": 11
+    },
+    {
+     "group": {
+      "free_rank": 0,
+      "torsion": []
+     },
+     "n": 12
+    },
+    {
+     "group": {
+      "free_rank": 0,
+      "torsion": []
+     },
+     "n": 13
+    },
+    {
+     "group": {
+      "free_rank": 0,
+      "torsion": []
+     },
+     "n": 14
+    },
+    {
+     "group": {
+      "free_rank": 0,
+      "torsion": []
+     },
+     "n": 15
+    },
+    {
+     "group": {
+      "free_rank": 0,
+      "torsion": []
+     },
+     "n": 16
+    }
+   ],
+   "facets_sha256": "5dc2dde8e87e2b6e9ade2861fbf6bbc43bcadb00d7861e562a2b39f8e10fcdda",
+   "golden_file": "5dc2dde8e87e2b6e9ade2861fbf6bbc43bcadb00d7861e562a2b39f8e10fcdda.contractible.json",
+   "golden_file_sha256": "952ad2d9944e453238d3280498bf8ca10974a90f8235cd4e2af8c4f5f10b1cb5",
+   "kenzo_commit": "7fc399c5198d5f38d0d351c1562476fa8754ba69",
+   "lisp_version": "SBCL 2.6.11",
+   "model": "contractible",
+   "stem": "SumComplex_5_0_1_3_6e31a649"
+  },
+  {
+   "degrees": [
+    {
+     "group": {
+      "free_rank": 0,
+      "torsion": []
+     },
+     "n": 2
+    },
+    {
+     "group": {
+      "free_rank": 0,
+      "torsion": []
+     },
+     "n": 3
+    },
+    {
+     "group": {
+      "free_rank": 0,
+      "torsion": []
+     },
+     "n": 4
+    },
+    {
+     "group": {
+      "free_rank": 0,
+      "torsion": []
+     },
+     "n": 5
+    },
+    {
+     "group": {
+      "free_rank": 0,
+      "torsion": []
+     },
+     "n": 6
+    },
+    {
+     "group": {
+      "free_rank": 0,
+      "torsion": []
+     },
+     "n": 7
+    },
+    {
+     "group": {
+      "free_rank": 0,
+      "torsion": []
+     },
+     "n": 8
+    },
+    {
+     "group": {
+      "free_rank": 0,
+      "torsion": []
+     },
+     "n": 9
+    },
+    {
+     "group": {
+      "free_rank": 0,
+      "torsion": []
+     },
+     "n": 10
+    },
+    {
+     "group": {
+      "free_rank": 0,
+      "torsion": []
+     },
+     "n": 11
+    },
+    {
+     "group": {
+      "free_rank": 0,
+      "torsion": []
+     },
+     "n": 12
+    },
+    {
+     "group": {
+      "free_rank": 0,
+      "torsion": []
+     },
+     "n": 13
+    },
+    {
+     "group": {
+      "free_rank": 0,
+      "torsion": []
+     },
+     "n": 14
+    },
+    {
+     "group": {
+      "free_rank": 0,
+      "torsion": []
+     },
+     "n": 15
+    },
+    {
+     "group": {
+      "free_rank": 0,
+      "torsion": []
+     },
+     "n": 16
+    }
+   ],
+   "facets_sha256": "5dc2dde8e87e2b6e9ade2861fbf6bbc43bcadb00d7861e562a2b39f8e10fcdda",
+   "golden_file": "5dc2dde8e87e2b6e9ade2861fbf6bbc43bcadb00d7861e562a2b39f8e10fcdda.json",
+   "golden_file_sha256": "cbaa6361e221194d9b2f3e15acd958cf4b1e21c4ee5d72ed05d35decd7fc10d6",
+   "kenzo_commit": "7fc399c5198d5f38d0d351c1562476fa8754ba69",
+   "lisp_version": "SBCL 2.6.11",
+   "model": "reduce",
+   "stem": "SumComplex_5_0_1_3_6e31a649"
+  },
+  {
+   "degrees": [
+    {
+     "group": {
+      "free_rank": 58,
+      "torsion": []
+     },
+     "n": 2
+    }
+   ],
+   "facets_sha256": "65a0310a17cbf9bdf18149f793ce1548acf39c56dabdc42860495776439b8272",
+   "golden_file": "65a0310a17cbf9bdf18149f793ce1548acf39c56dabdc42860495776439b8272.json",
+   "golden_file_sha256": "a6c57078621b92c5d3dea496a512875b833f5d66b7dfa682bfe4ae86b17ca498",
+   "kenzo_commit": "7fc399c5198d5f38d0d351c1562476fa8754ba69",
+   "lisp_version": "SBCL 2.6.11",
+   "model": "reduce",
+   "stem": "Hom_C6_compl_K5_small_b6ea929e"
+  },
+  {
+   "degrees": [
+    {
+     "group": {
+      "free_rank": 15,
+      "torsion": []
+     },
+     "n": 2
+    }
+   ],
+   "facets_sha256": "7c25bcfad260c5d494dc18ef1f382b98f1ec1501df2d4e6d12f759fdc6666912",
+   "golden_file": "7c25bcfad260c5d494dc18ef1f382b98f1ec1501df2d4e6d12f759fdc6666912.contractible.json",
+   "golden_file_sha256": "6b98e1adcbf9c332fbd90023128ade43976cb0c777e2200291595ca08423b28a",
+   "kenzo_commit": "7fc399c5198d5f38d0d351c1562476fa8754ba69",
+   "lisp_version": "SBCL 2.6.11",
+   "model": "contractible",
+   "stem": "Chessboard_4_4_b8325c1c"
+  },
+  {
+   "degrees": [
+    {
+     "group": {
+      "free_rank": 15,
+      "torsion": []
+     },
+     "n": 2
+    }
+   ],
+   "facets_sha256": "7c25bcfad260c5d494dc18ef1f382b98f1ec1501df2d4e6d12f759fdc6666912",
+   "golden_file": "7c25bcfad260c5d494dc18ef1f382b98f1ec1501df2d4e6d12f759fdc6666912.json",
+   "golden_file_sha256": "24442dee03aba83a22ac8bb833eb2ae4ed49b076a74d93e1d14e445b90de9c1e",
+   "kenzo_commit": "7fc399c5198d5f38d0d351c1562476fa8754ba69",
+   "lisp_version": "SBCL 2.6.11",
+   "model": "reduce",
+   "stem": "Chessboard_4_4_b8325c1c"
+  },
+  {
+   "degrees": [
+    {
+     "group": {
+      "free_rank": 0,
+      "torsion": []
+     },
+     "n": 2
+    },
+    {
+     "group": {
+      "free_rank": 0,
+      "torsion": [
+       7
+      ]
+     },
+     "n": 3
+    },
+    {
+     "group": {
+      "free_rank": 0,
+      "torsion": []
+     },
+     "n": 4
+    },
+    {
+     "group": {
+      "free_rank": 0,
+      "torsion": []
+     },
+     "n": 5
+    },
+    {
+     "corrected": "hurewicz_last_stage",
+     "group": {
+      "free_rank": 0,
+      "torsion": [
+       7
+      ]
+     },
+     "n": 6
+    }
+   ],
+   "facets_sha256": "8d46473cddadd770a61300a2bb3bbf42ed9a3afa98ee7018ef433d3b407614e1",
+   "golden_file": "8d46473cddadd770a61300a2bb3bbf42ed9a3afa98ee7018ef433d3b407614e1.contractible.json",
+   "golden_file_sha256": "287d24a89b8a383dcaf092db873ac41c7e87c4153f81e945b828872067c687c8",
+   "kenzo_commit": "7fc399c5198d5f38d0d351c1562476fa8754ba69",
+   "lisp_version": "SBCL 2.6.11",
+   "model": "contractible",
+   "stem": "M_Z_7_3_1b5a0243"
+  },
+  {
+   "degrees": [
+    {
+     "group": {
+      "free_rank": 0,
+      "torsion": []
+     },
+     "n": 2
+    },
+    {
+     "group": {
+      "free_rank": 0,
+      "torsion": [
+       7
+      ]
+     },
+     "n": 3
+    },
+    {
+     "group": {
+      "free_rank": 0,
+      "torsion": []
+     },
+     "n": 4
+    },
+    {
+     "group": {
+      "free_rank": 0,
+      "torsion": []
+     },
+     "n": 5
+    },
+    {
+     "corrected": "hurewicz_last_stage",
+     "group": {
+      "free_rank": 0,
+      "torsion": [
+       7
+      ]
+     },
+     "n": 6
+    }
+   ],
+   "facets_sha256": "8d46473cddadd770a61300a2bb3bbf42ed9a3afa98ee7018ef433d3b407614e1",
+   "golden_file": "8d46473cddadd770a61300a2bb3bbf42ed9a3afa98ee7018ef433d3b407614e1.json",
+   "golden_file_sha256": "675916f3db33b67d14db1f89a4805a9d3c4af2280425a5afae9233f59e39c625",
+   "kenzo_commit": "7fc399c5198d5f38d0d351c1562476fa8754ba69",
+   "lisp_version": "SBCL 2.6.11",
+   "model": "reduce",
+   "stem": "M_Z_7_3_1b5a0243"
+  },
+  {
+   "degrees": [
+    {
+     "group": {
+      "free_rank": 1,
+      "torsion": []
+     },
+     "n": 2
+    },
+    {
+     "group": {
+      "free_rank": 2,
+      "torsion": []
+     },
+     "n": 3
+    },
+    {
+     "group": {
+      "free_rank": 0,
+      "torsion": [
+       2,
+       2
+      ]
+     },
+     "n": 4
+    },
+    {
+     "group": {
+      "free_rank": 0,
+      "torsion": [
+       2,
+       2
+      ]
+     },
+     "n": 5
+    }
+   ],
+   "facets_sha256": "9353801549ac072e62061b123659be3afdf847fa66ce8f08b458417ea4b1c56a",
+   "golden_file": "9353801549ac072e62061b123659be3afdf847fa66ce8f08b458417ea4b1c56a.contractible.json",
+   "golden_file_sha256": "6c64dd7fcda2c9351ad3d3b1f978d1f0a0d917db181b94a2f98495488ba6016a",
+   "kenzo_commit": "7fc399c5198d5f38d0d351c1562476fa8754ba69",
+   "lisp_version": "SBCL 2.6.11",
+   "model": "contractible",
+   "stem": "S_3xS_2_4ae40a43"
+  },
+  {
+   "degrees": [
+    {
+     "group": {
+      "free_rank": 1,
+      "torsion": []
+     },
+     "n": 2
+    },
+    {
+     "group": {
+      "free_rank": 2,
+      "torsion": []
+     },
+     "n": 3
+    },
+    {
+     "group": {
+      "free_rank": 0,
+      "torsion": [
+       2,
+       2
+      ]
+     },
+     "n": 4
+    }
+   ],
+   "facets_sha256": "9353801549ac072e62061b123659be3afdf847fa66ce8f08b458417ea4b1c56a",
+   "golden_file": "9353801549ac072e62061b123659be3afdf847fa66ce8f08b458417ea4b1c56a.json",
+   "golden_file_sha256": "51e484fc824d716d8658b4d4feb458195f44013cf1ec0946ad7aff13caf48b1d",
+   "kenzo_commit": "7fc399c5198d5f38d0d351c1562476fa8754ba69",
+   "lisp_version": "SBCL 2.6.11",
+   "model": "reduce",
+   "stem": "S_3xS_2_4ae40a43"
+  },
+  {
+   "degrees": [
+    {
+     "group": {
+      "free_rank": 0,
+      "torsion": [
+       9
+      ]
+     },
+     "n": 2
+    },
+    {
+     "group": {
+      "free_rank": 0,
+      "torsion": [
+       9
+      ]
+     },
+     "n": 3
+    },
+    {
+     "group": {
+      "free_rank": 0,
+      "torsion": []
+     },
+     "n": 4
+    },
+    {
+     "corrected": "hurewicz_last_stage",
+     "group": {
+      "free_rank": 0,
+      "torsion": [
+       27
+      ]
+     },
+     "n": 5
+    }
+   ],
+   "facets_sha256": "abaaa54589e044a1e59d5d728b149fb3491395bfacb159c767113d6a91f3da73",
+   "golden_file": "abaaa54589e044a1e59d5d728b149fb3491395bfacb159c767113d6a91f3da73.contractible.json",
+   "golden_file_sha256": "39fa48d448516fed1184c09bbbc5ea63381de2ee5d42f5d334450b1be2b5527e",
+   "kenzo_commit": "7fc399c5198d5f38d0d351c1562476fa8754ba69",
+   "lisp_version": "SBCL 2.6.11",
+   "model": "contractible",
+   "stem": "M_Z_9_2_664db8a2"
+  },
+  {
+   "degrees": [
+    {
+     "group": {
+      "free_rank": 0,
+      "torsion": [
+       9
+      ]
+     },
+     "n": 2
+    },
+    {
+     "group": {
+      "free_rank": 0,
+      "torsion": [
+       9
+      ]
+     },
+     "n": 3
+    },
+    {
+     "group": {
+      "free_rank": 0,
+      "torsion": []
+     },
+     "n": 4
+    },
+    {
+     "corrected": "hurewicz_last_stage",
+     "group": {
+      "free_rank": 0,
+      "torsion": [
+       27
+      ]
+     },
+     "n": 5
+    }
+   ],
+   "facets_sha256": "abaaa54589e044a1e59d5d728b149fb3491395bfacb159c767113d6a91f3da73",
+   "golden_file": "abaaa54589e044a1e59d5d728b149fb3491395bfacb159c767113d6a91f3da73.json",
+   "golden_file_sha256": "b40305a36dd9a9334111d66ad067ce4204aa4c7735b8cb174fdec92341b3063e",
+   "kenzo_commit": "7fc399c5198d5f38d0d351c1562476fa8754ba69",
+   "lisp_version": "SBCL 2.6.11",
+   "model": "reduce",
+   "stem": "M_Z_9_2_664db8a2"
+  },
+  {
+   "degrees": [
+    {
+     "group": {
+      "free_rank": 2,
+      "torsion": []
+     },
+     "n": 2
+    },
+    {
+     "group": {
+      "free_rank": 2,
+      "torsion": []
+     },
+     "n": 3
+    },
+    {
+     "group": {
+      "free_rank": 0,
+      "torsion": [
+       2,
+       2
+      ]
+     },
+     "n": 4
+    }
+   ],
+   "facets_sha256": "af997902694756a717f43eb58c677de0b28cfbe4b017ae776bdb512afeeafd40",
+   "golden_file": "af997902694756a717f43eb58c677de0b28cfbe4b017ae776bdb512afeeafd40.contractible.json",
+   "golden_file_sha256": "7f0253c36da64a29b5d0ab50ea9a6fe90e9c40a83fa4b93b7108b215b7f7cab9",
+   "kenzo_commit": "7fc399c5198d5f38d0d351c1562476fa8754ba69",
+   "lisp_version": "SBCL 2.6.11",
+   "model": "contractible",
+   "stem": "S_2xS_2_541697f5"
+  },
+  {
+   "degrees": [
+    {
+     "group": {
+      "free_rank": 2,
+      "torsion": []
+     },
+     "n": 2
+    },
+    {
+     "group": {
+      "free_rank": 2,
+      "torsion": []
+     },
+     "n": 3
+    },
+    {
+     "group": {
+      "free_rank": 0,
+      "torsion": [
+       2,
+       2
+      ]
+     },
+     "n": 4
+    }
+   ],
+   "facets_sha256": "af997902694756a717f43eb58c677de0b28cfbe4b017ae776bdb512afeeafd40",
+   "golden_file": "af997902694756a717f43eb58c677de0b28cfbe4b017ae776bdb512afeeafd40.json",
+   "golden_file_sha256": "23f4016b46fd4b99cbee0e0bb20412f0767c71efb96f70b74f204fef778643dc",
+   "kenzo_commit": "7fc399c5198d5f38d0d351c1562476fa8754ba69",
+   "lisp_version": "SBCL 2.6.11",
+   "model": "reduce",
+   "stem": "S_2xS_2_541697f5"
+  },
+  {
+   "degrees": [
+    {
+     "group": {
+      "free_rank": 0,
+      "torsion": []
+     },
+     "n": 2
+    },
+    {
+     "group": {
+      "free_rank": 0,
+      "torsion": []
+     },
+     "n": 3
+    },
+    {
+     "group": {
+      "free_rank": 0,
+      "torsion": []
+     },
+     "n": 4
+    },
+    {
+     "group": {
+      "free_rank": 6,
+      "torsion": []
+     },
+     "n": 5
+    },
+    {
+     "group": {
+      "free_rank": 0,
+      "torsion": [
+       2,
+       2,
+       2,
+       2,
+       2,
+       2
+      ]
+     },
+     "n": 6
+    }
+   ],
+   "facets_sha256": "b4dbbe03c829715b5afc56e0885f337eb80adb4f8bd958331be5364b6749630b",
+   "golden_file": "b4dbbe03c829715b5afc56e0885f337eb80adb4f8bd958331be5364b6749630b.contractible.json",
+   "golden_file_sha256": "bcb4a8e957edad628954eb75b41dd70367c05d41c4518947fbd46b8b8d36654b",
+   "kenzo_commit": "7fc399c5198d5f38d0d351c1562476fa8754ba69",
+   "lisp_version": "SBCL 2.6.11",
+   "model": "contractible",
+   "stem": "NotIConnected_5_2_a05ce633"
+  },
+  {
+   "degrees": [
+    {
+     "group": {
+      "free_rank": 0,
+      "torsion": []
+     },
+     "n": 2
+    },
+    {
+     "group": {
+      "free_rank": 0,
+      "torsion": []
+     },
+     "n": 3
+    },
+    {
+     "group": {
+      "free_rank": 0,
+      "torsion": []
+     },
+     "n": 4
+    },
+    {
+     "group": {
+      "free_rank": 6,
+      "torsion": []
+     },
+     "n": 5
+    },
+    {
+     "group": {
+      "free_rank": 0,
+      "torsion": [
+       2,
+       2,
+       2,
+       2,
+       2,
+       2
+      ]
+     },
+     "n": 6
+    }
+   ],
+   "facets_sha256": "b4dbbe03c829715b5afc56e0885f337eb80adb4f8bd958331be5364b6749630b",
+   "golden_file": "b4dbbe03c829715b5afc56e0885f337eb80adb4f8bd958331be5364b6749630b.json",
+   "golden_file_sha256": "1d240a5a7e8f53ea22f46548515cd712138ffc20cef937f21fc2bc758c31666f",
+   "kenzo_commit": "7fc399c5198d5f38d0d351c1562476fa8754ba69",
+   "lisp_version": "SBCL 2.6.11",
+   "model": "reduce",
+   "stem": "NotIConnected_5_2_a05ce633"
+  },
+  {
+   "degrees": [
+    {
+     "group": {
+      "free_rank": 0,
+      "torsion": [
+       5
+      ]
+     },
+     "n": 2
+    },
+    {
+     "group": {
+      "free_rank": 0,
+      "torsion": [
+       5
+      ]
+     },
+     "n": 3
+    },
+    {
+     "group": {
+      "free_rank": 0,
+      "torsion": []
+     },
+     "n": 4
+    },
+    {
+     "corrected": "hurewicz_last_stage",
+     "group": {
+      "free_rank": 0,
+      "torsion": [
+       5
+      ]
+     },
+     "n": 5
+    }
+   ],
+   "facets_sha256": "c700440f61001b376ee6d84a06893de9ff2e9f53cdc65b7a1509def62c857816",
+   "golden_file": "c700440f61001b376ee6d84a06893de9ff2e9f53cdc65b7a1509def62c857816.contractible.json",
+   "golden_file_sha256": "9b371ca0a4cb0b1da12f252c4b11c7d68d402e94813eb30e31b8563044b26d95",
+   "kenzo_commit": "7fc399c5198d5f38d0d351c1562476fa8754ba69",
+   "lisp_version": "SBCL 2.6.11",
+   "model": "contractible",
+   "stem": "M_Z_5_2_be0098f2"
+  },
+  {
+   "degrees": [
+    {
+     "group": {
+      "free_rank": 0,
+      "torsion": [
+       5
+      ]
+     },
+     "n": 2
+    },
+    {
+     "group": {
+      "free_rank": 0,
+      "torsion": [
+       5
+      ]
+     },
+     "n": 3
+    },
+    {
+     "group": {
+      "free_rank": 0,
+      "torsion": []
+     },
+     "n": 4
+    },
+    {
+     "corrected": "hurewicz_last_stage",
+     "group": {
+      "free_rank": 0,
+      "torsion": [
+       5
+      ]
+     },
+     "n": 5
+    }
+   ],
+   "facets_sha256": "c700440f61001b376ee6d84a06893de9ff2e9f53cdc65b7a1509def62c857816",
+   "golden_file": "c700440f61001b376ee6d84a06893de9ff2e9f53cdc65b7a1509def62c857816.json",
+   "golden_file_sha256": "2ff199c93f94e7bfb86a82c9fd2573f4de49d923d53b453d34260f3cf5484737",
+   "kenzo_commit": "7fc399c5198d5f38d0d351c1562476fa8754ba69",
+   "lisp_version": "SBCL 2.6.11",
+   "model": "reduce",
+   "stem": "M_Z_5_2_be0098f2"
+  },
+  {
+   "degrees": [
+    {
+     "group": {
+      "free_rank": 1,
+      "torsion": []
+     },
+     "n": 2
+    },
+    {
+     "group": {
+      "free_rank": 0,
+      "torsion": []
+     },
+     "n": 3
+    },
+    {
+     "group": {
+      "free_rank": 0,
+      "torsion": []
+     },
+     "n": 4
+    },
+    {
+     "group": {
+      "free_rank": 1,
+      "torsion": []
+     },
+     "n": 5
+    },
+    {
+     "group": {
+      "free_rank": 0,
+      "torsion": [
+       2
+      ]
+     },
+     "n": 6
+    },
+    {
+     "group": {
+      "free_rank": 0,
+      "torsion": [
+       2
+      ]
+     },
+     "n": 7
+    },
+    {
+     "group": {
+      "free_rank": 0,
+      "torsion": [
+       24
+      ]
+     },
+     "n": 8
+    }
+   ],
+   "facets_sha256": "d971a268a347c27aa9ddda5c5b04290d9d98049297f4a9cc73e7fddf9454a34a",
+   "golden_file": "d971a268a347c27aa9ddda5c5b04290d9d98049297f4a9cc73e7fddf9454a34a.contractible.json",
+   "golden_file_sha256": "28b0d550faa8150425c156d74c4ef7b7ee6d4e1900d4b76459918f35323b405b",
+   "kenzo_commit": "7fc399c5198d5f38d0d351c1562476fa8754ba69",
+   "lisp_version": "SBCL 2.6.11",
+   "model": "contractible",
+   "stem": "CP_2_644de9b6"
+  },
+  {
+   "degrees": [
+    {
+     "group": {
+      "free_rank": 1,
+      "torsion": []
+     },
+     "n": 2
+    },
+    {
+     "group": {
+      "free_rank": 0,
+      "torsion": []
+     },
+     "n": 3
+    },
+    {
+     "group": {
+      "free_rank": 0,
+      "torsion": []
+     },
+     "n": 4
+    },
+    {
+     "group": {
+      "free_rank": 1,
+      "torsion": []
+     },
+     "n": 5
+    },
+    {
+     "group": {
+      "free_rank": 0,
+      "torsion": [
+       2
+      ]
+     },
+     "n": 6
+    },
+    {
+     "group": {
+      "free_rank": 0,
+      "torsion": [
+       2
+      ]
+     },
+     "n": 7
+    }
+   ],
+   "facets_sha256": "d971a268a347c27aa9ddda5c5b04290d9d98049297f4a9cc73e7fddf9454a34a",
+   "golden_file": "d971a268a347c27aa9ddda5c5b04290d9d98049297f4a9cc73e7fddf9454a34a.json",
+   "golden_file_sha256": "b6862b8912adaa56e8da561ff34cfaf84041bae1212c196b088605449533238c",
+   "kenzo_commit": "7fc399c5198d5f38d0d351c1562476fa8754ba69",
+   "lisp_version": "SBCL 2.6.11",
+   "model": "reduce",
+   "stem": "CP_2_644de9b6"
+  },
+  {
+   "degrees": [
+    {
+     "group": {
+      "free_rank": 0,
+      "torsion": []
+     },
+     "n": 2
+    },
+    {
+     "group": {
+      "free_rank": 0,
+      "torsion": []
+     },
+     "n": 3
+    },
+    {
+     "group": {
+      "free_rank": 1,
+      "torsion": []
+     },
+     "n": 4
+    },
+    {
+     "group": {
+      "free_rank": 0,
+      "torsion": [
+       2
+      ]
+     },
+     "n": 5
+    },
+    {
+     "group": {
+      "free_rank": 0,
+      "torsion": [
+       2
+      ]
+     },
+     "n": 6
+    },
+    {
+     "group": {
+      "free_rank": 1,
+      "torsion": [
+       12
+      ]
+     },
+     "n": 7
+    }
+   ],
+   "facets_sha256": "e6c3f70e42fa3a825f97c336d275c35d96ea5d55e58b957aabb5621ab766af44",
+   "golden_file": "e6c3f70e42fa3a825f97c336d275c35d96ea5d55e58b957aabb5621ab766af44.contractible.json",
+   "golden_file_sha256": "3921eb11445d85bbd69cc22bbeaf301fb4c7d228bfb0fd1cfc90ad79445417ff",
+   "kenzo_commit": "7fc399c5198d5f38d0d351c1562476fa8754ba69",
+   "lisp_version": "SBCL 2.6.11",
+   "model": "contractible",
+   "stem": "S_4_994ff0da"
+  },
+  {
+   "degrees": [
+    {
+     "group": {
+      "free_rank": 0,
+      "torsion": []
+     },
+     "n": 2
+    },
+    {
+     "group": {
+      "free_rank": 0,
+      "torsion": []
+     },
+     "n": 3
+    },
+    {
+     "group": {
+      "free_rank": 1,
+      "torsion": []
+     },
+     "n": 4
+    },
+    {
+     "group": {
+      "free_rank": 0,
+      "torsion": [
+       2
+      ]
+     },
+     "n": 5
+    },
+    {
+     "group": {
+      "free_rank": 0,
+      "torsion": [
+       2
+      ]
+     },
+     "n": 6
+    },
+    {
+     "group": {
+      "free_rank": 1,
+      "torsion": [
+       12
+      ]
+     },
+     "n": 7
+    }
+   ],
+   "facets_sha256": "e6c3f70e42fa3a825f97c336d275c35d96ea5d55e58b957aabb5621ab766af44",
+   "golden_file": "e6c3f70e42fa3a825f97c336d275c35d96ea5d55e58b957aabb5621ab766af44.json",
+   "golden_file_sha256": "dd7f40e40145fac4f09936127e4689b3fcb6ba3a5a40f8419724a480e4b74038",
+   "kenzo_commit": "7fc399c5198d5f38d0d351c1562476fa8754ba69",
+   "lisp_version": "SBCL 2.6.11",
+   "model": "reduce",
+   "stem": "S_4_994ff0da"
+  },
+  {
+   "degrees": [
+    {
+     "group": {
+      "free_rank": 0,
+      "torsion": []
+     },
+     "n": 2
+    },
+    {
+     "group": {
+      "free_rank": 0,
+      "torsion": []
+     },
+     "n": 3
+    },
+    {
+     "group": {
+      "free_rank": 1,
+      "torsion": []
+     },
+     "n": 4
+    },
+    {
+     "group": {
+      "free_rank": 0,
+      "torsion": [
+       2
+      ]
+     },
+     "n": 5
+    },
+    {
+     "group": {
+      "free_rank": 0,
+      "torsion": [
+       2
+      ]
+     },
+     "n": 6
+    }
+   ],
+   "facets_sha256": "e8ecf934af8e087c497d1a50e5db5f6b39d718119a7500500209acdce3bc1215",
+   "golden_file": "e8ecf934af8e087c497d1a50e5db5f6b39d718119a7500500209acdce3bc1215.contractible.json",
+   "golden_file_sha256": "54c854cd36187e693317dbfc446d80746d5fa1b6780c4d100f2b6789568943c7",
+   "kenzo_commit": "7fc399c5198d5f38d0d351c1562476fa8754ba69",
+   "lisp_version": "SBCL 2.6.11",
+   "model": "contractible",
+   "stem": "HP_2_688e1aab"
+  },
+  {
+   "degrees": [
+    {
+     "group": {
+      "free_rank": 0,
+      "torsion": []
+     },
+     "n": 2
+    },
+    {
+     "group": {
+      "free_rank": 0,
+      "torsion": []
+     },
+     "n": 3
+    },
+    {
+     "group": {
+      "free_rank": 1,
+      "torsion": []
+     },
+     "n": 4
+    }
+   ],
+   "facets_sha256": "e8ecf934af8e087c497d1a50e5db5f6b39d718119a7500500209acdce3bc1215",
+   "golden_file": "e8ecf934af8e087c497d1a50e5db5f6b39d718119a7500500209acdce3bc1215.json",
+   "golden_file_sha256": "b1406208b2e5dfccd762bf2fce73ca619be7b222fe9938cd06196716861cfe1e",
+   "kenzo_commit": "7fc399c5198d5f38d0d351c1562476fa8754ba69",
+   "lisp_version": "SBCL 2.6.11",
+   "model": "reduce",
+   "stem": "HP_2_688e1aab"
+  },
+  {
+   "degrees": [
+    {
+     "group": {
+      "free_rank": 0,
+      "torsion": [
+       2
+      ]
+     },
+     "n": 2
+    },
+    {
+     "group": {
+      "free_rank": 0,
+      "torsion": [
+       4
+      ]
+     },
+     "n": 3
+    },
+    {
+     "group": {
+      "free_rank": 0,
+      "torsion": []
+     },
+     "n": 4
+    },
+    {
+     "corrected": "hurewicz_last_stage",
+     "group": {
+      "free_rank": 1,
+      "torsion": [
+       2
+      ]
+     },
+     "n": 5
+    }
+   ],
+   "facets_sha256": "f5830897e4857540e467550d1904adac5af01239373c73d5b6ec57373302e263",
+   "golden_file": "f5830897e4857540e467550d1904adac5af01239373c73d5b6ec57373302e263.contractible.json",
+   "golden_file_sha256": "d23e5439c6defb94bd5299effd8a5d09bdaf16d1429044a1d4f644b552ae090d",
+   "kenzo_commit": "7fc399c5198d5f38d0d351c1562476fa8754ba69",
+   "lisp_version": "SBCL 2.6.11",
+   "model": "contractible",
+   "stem": "Wu_manifold_ca2a1a8a"
+  },
+  {
+   "degrees": [
+    {
+     "group": {
+      "free_rank": 0,
+      "torsion": [
+       2
+      ]
+     },
+     "n": 2
+    },
+    {
+     "group": {
+      "free_rank": 0,
+      "torsion": [
+       4
+      ]
+     },
+     "n": 3
+    },
+    {
+     "group": {
+      "free_rank": 0,
+      "torsion": []
+     },
+     "n": 4
+    }
+   ],
+   "facets_sha256": "f5830897e4857540e467550d1904adac5af01239373c73d5b6ec57373302e263",
+   "golden_file": "f5830897e4857540e467550d1904adac5af01239373c73d5b6ec57373302e263.json",
+   "golden_file_sha256": "156911b325a6fcc7b9eb18d592481906d8b0dd512cbfdbefe50e417142d376b5",
+   "kenzo_commit": "7fc399c5198d5f38d0d351c1562476fa8754ba69",
+   "lisp_version": "SBCL 2.6.11",
+   "model": "reduce",
+   "stem": "Wu_manifold_ca2a1a8a"
+  },
+  {
+   "degrees": [
+    {
+     "group": {
+      "free_rank": 1,
+      "torsion": []
+     },
+     "n": 2
+    },
+    {
+     "group": {
+      "free_rank": 0,
+      "torsion": []
+     },
+     "n": 3
+    },
+    {
+     "group": {
+      "free_rank": 0,
+      "torsion": []
+     },
+     "n": 4
+    },
+    {
+     "group": {
+      "free_rank": 0,
+      "torsion": []
+     },
+     "n": 5
+    },
+    {
+     "group": {
+      "free_rank": 0,
+      "torsion": []
+     },
+     "n": 6
+    },
+    {
+     "group": {
+      "free_rank": 1,
+      "torsion": []
+     },
+     "n": 7
+    },
+    {
+     "group": {
+      "free_rank": 0,
+      "torsion": [
+       2
+      ]
+     },
+     "n": 8
+    },
+    {
+     "group": {
+      "free_rank": 0,
+      "torsion": [
+       2
+      ]
+     },
+     "n": 9
+    },
+    {
+     "group": {
+      "free_rank": 0,
+      "torsion": [
+       24
+      ]
+     },
+     "n": 10
+    }
+   ],
+   "facets_sha256": "f7f58a27e2315c39c4bbda1a6de275f9321821248213726aa5deae13dacdecfe",
+   "golden_file": "f7f58a27e2315c39c4bbda1a6de275f9321821248213726aa5deae13dacdecfe.contractible.json",
+   "golden_file_sha256": "5c02d6b0fef24ffbe01b7c54bb1de4d63a097b44585884eb0632d520c15a7603",
+   "kenzo_commit": "7fc399c5198d5f38d0d351c1562476fa8754ba69",
+   "lisp_version": "SBCL 2.6.11",
+   "model": "contractible",
+   "stem": "CP_3_13288718"
+  },
+  {
+   "degrees": [
+    {
+     "group": {
+      "free_rank": 1,
+      "torsion": []
+     },
+     "n": 2
+    },
+    {
+     "group": {
+      "free_rank": 0,
+      "torsion": []
+     },
+     "n": 3
+    },
+    {
+     "group": {
+      "free_rank": 0,
+      "torsion": []
+     },
+     "n": 4
+    },
+    {
+     "group": {
+      "free_rank": 0,
+      "torsion": []
+     },
+     "n": 5
+    },
+    {
+     "group": {
+      "free_rank": 0,
+      "torsion": []
+     },
+     "n": 6
+    },
+    {
+     "group": {
+      "free_rank": 1,
+      "torsion": []
+     },
+     "n": 7
+    },
+    {
+     "group": {
+      "free_rank": 0,
+      "torsion": [
+       2
+      ]
+     },
+     "n": 8
+    }
+   ],
+   "facets_sha256": "f7f58a27e2315c39c4bbda1a6de275f9321821248213726aa5deae13dacdecfe",
+   "golden_file": "f7f58a27e2315c39c4bbda1a6de275f9321821248213726aa5deae13dacdecfe.json",
+   "golden_file_sha256": "76fe56bef5b0bd97e680f474bb3948e01181c019fd139d96bc67dc13090f5d08",
+   "kenzo_commit": "7fc399c5198d5f38d0d351c1562476fa8754ba69",
+   "lisp_version": "SBCL 2.6.11",
+   "model": "reduce",
+   "stem": "CP_3_13288718"
+  }
+ ],
+ "schema": "cohomology-tables/kenzo-references/1",
+ "source": "Kenzo (fork miguelmarco/kenzo) HOMOTOPY-LIST on the catalogue's complexes, from the golden files of Teocalli.jl (test/golden/kenzo) at commit 94aaac09ea20563928a9fd6606946270c7a77cda; the reduce model is SageMath's SimplicialSet(K).reduce(), the contractible one the quotient by K._contractible_subcomplex(). \"corrected\": \"hurewicz_last_stage\" marks a degree where Kenzo returned no group and the value is H_k of the last stage of its tower.",
+ "teocalli_commit": "94aaac09ea20563928a9fd6606946270c7a77cda",
+ "use": "Checks only. No homotopy record takes a value from this file: every recorded group comes from a Teocalli.jl computation."
+}

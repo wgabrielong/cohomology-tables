@@ -216,6 +216,40 @@ construction. It keeps ComCH's copyright and MIT permission notice
 
 ---
 
+## Homotopy records and their reference data
+
+The homotopy records (`records/*.homotopy.json`) are computed by
+**Teocalli.jl**, a Julia translation (GPL-3.0-or-later) of the parts of Kenzo
+that the Whitehead tower needs. Kenzo is © 2008 Francis Sergeraert,
+GPL-3.0-or-later, with modules by Jonathan Heras and Ana Romero; Teocalli.jl
+follows the fork <https://github.com/miguelmarco/kenzo>. Every record names the
+Teocalli.jl commit it was computed with (`provenance.teocalli.commit`), and the
+π_1 gate certificate it embeds names the same commit. No Teocalli.jl or Kenzo
+code is copied into this repository: the scripts load Teocalli.jl from a clone
+(`homotopy/pin_teocalli.sh`). When using the homotopy records, cite Teocalli.jl
+and Kenzo as well as this repository. See
+[HOMOTOPY.md](HOMOTOPY.md#teocallijl).
+
+`data/homotopy/` holds two files of reference values, used only by the checks
+of those records:
+
+* `sphere-groups.json` is π_d(S^n) for d ≤ 10, transcribed from H. Toda,
+  *Composition Methods in Homotopy Groups of Spheres*, Annals of Mathematics
+  Studies 49, 1962 (the tables of Chapter XIV). It is checked against itself
+  (the Hopf fibrations and the stable stems) and against every sphere that
+  Teocalli computes.
+* `kenzo-references.json` is the π_k that Kenzo's HOMOTOPY-LIST computed on the
+  catalogue's complexes, at Kenzo commit 7fc399c of `miguelmarco/kenzo`. They
+  were extracted by `scripts/homotopy_kenzo_refs.jl` from the golden files that
+  Teocalli.jl kept in `test/golden/kenzo` up to commit
+  94aaac09ea20563928a9fd6606946270c7a77cda. Each entry names its file and that
+  file's SHA-256.
+
+**Licence status: CC0-1.0**, like `records/`: these are computed values and
+values from the literature, not code.
+
+---
+
 ## Fields still to be established
 
 None. Every citation above is confirmed, `REUSE.toml` carries the copyright line

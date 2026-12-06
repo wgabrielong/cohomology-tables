@@ -1,5 +1,5 @@
-# The tests that can run on GitHub's runners: the FpKernel suite and the two
-# Python checks. FpKernel is tested on Julia 1.10, the oldest version its
+# The tests that can run on GitHub's runners: the FpKernel suite, the release
+# test of the homotopy records, and the two Python checks. FpKernel is tested on Julia 1.10, the oldest version its
 # Project.toml allows; 1.12, which the release was made with; and the latest
 # release.
 #
@@ -38,6 +38,10 @@ jobs:
         run: julia --project=FpKernel -e 'using Pkg; Pkg.instantiate()'
       - name: Run the FpKernel suite
         run: julia --project=FpKernel FpKernel/test/runtests.jl
+      # The homotopy records need JSON3, SHA and Test only, so FpKernel's environment
+      # runs their release test: every record regenerated from records/ alone.
+      - name: Run the homotopy record test
+        run: julia --project=FpKernel homotopy/test/test_homotopy_records.jl
 
   python:
     name: Python checks

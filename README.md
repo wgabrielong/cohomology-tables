@@ -22,7 +22,15 @@ Wu and Stiefel–Whitney classes of the closed manifolds, computed by `FpKernel`
 separate kernel that does not load OSCAR; see [docs/STEENROD.md](docs/STEENROD.md).
 They add **1020 JSON records**: 990 computed, one for each computable space over
 each of `GF(2)`, `GF(3)`, `GF(5)`, `GF(7)` and `GF(11)`, and 30 `not computed`
-stubs for the six heavy spaces. That makes **3792 JSON records** in all.
+stubs for the six heavy spaces.
+
+Release 1.1 adds the **homotopy groups** `π_2 … π_16` of every catalogue entry,
+one record per entry (**204 JSON records**): computed by
+[Teocalli.jl](docs/HOMOTOPY.md#teocallijl) on the simply connected entries,
+carried over by cited theorems to universal covers and fibrations, or recorded as
+vanishing (aspherical spaces) or not finitely generated; see
+[Homotopy groups](#homotopy-groups) and [docs/HOMOTOPY.md](docs/HOMOTOPY.md).
+That makes **3996 JSON records** in all.
 
 ```julia
 julia> X = simplicial_cohomology_ring("K3_16", lutz("K3_16"), GF(7));
@@ -136,15 +144,15 @@ julia test/runtests.jl                  # offline checks; no network, no Sage
 julia test/runtests.jl --online         # + Sage and Manifold Page checks
 ```
 
-The first line should print 204 entries, the second should report 7846 passing
-checks. Neither needs Sage or a network connection: the 3792 records under
-`records/` are committed — 1386 cup product rings, 1386 homology records and
-1020 Steenrod records — so every computed result can be read straight from the
-repository. Sage and the network are needed only to rebuild a complex and
+The first line should print 204 entries, the second should report 8254 passing
+checks. Neither needs Sage or a network connection: the 3996 records under
+`records/` are committed — 1386 cup product rings, 1386 homology records, 1020
+Steenrod records and 204 homotopy records — so every computed result can be read
+straight from the repository. Sage and the network are needed only to rebuild a complex and
 recompute from it. One check of the second line does need a file that is not in
 the repository: it rebuilds `Sigma_4` from its pin,
 `pin_orientable_surface-4.txt` (see [Prerequisites](#prerequisites)). Without
-that file in `cache_dir()` the check errors, and the suite reports 7845 passing
+that file in `cache_dir()` the check errors, and the suite reports 8253 passing
 checks and 1 error; `scripts/rebuild_pins.jl` writes it, with Sage.
 
 The Steenrod records have a suite of their own, in FpKernel's environment. Set
@@ -155,7 +163,7 @@ julia --project=FpKernel -e 'using Pkg; Pkg.instantiate()'
 julia --project=FpKernel FpKernel/test/runtests.jl
 ```
 
-With the facet cache in place it should report 16346 passing checks. Its
+With the facet cache in place it should report 16754 passing checks. Its
 catalogue parts, which include regenerating every Steenrod record, read
 `cache/canonical/`, the canonical facets of the 198 spaces. `cache/` is
 gitignored, since those are facet lists; `scripts/export_facets.jl` writes them,
@@ -823,6 +831,100 @@ cache `cache/canonical/`.
 
 ---
 
+## Homotopy groups
+
+For every catalogue entry, `records/<stem>.homotopy.json` holds `π_n` for
+n = 2, …, 16. Every group it states comes from a computation by Teocalli.jl, a
+Julia translation of the parts of Kenzo that the Whitehead tower needs: on the
+entry itself (`computed`), or on another record or a model of the universal
+cover, carried over by a cited theorem (`known_by_theorem`). Toda's tables, Kenzo
+and theorem formulas are checks only. Two theorem statements carry no data: π_n
+= 0 on aspherical and contractible entries (`vanishing_by_theorem`), and π_n not
+finitely generated on most connected sums of 3-manifolds
+(`not_finitely_generated`). A degree is never zero by default: past the reach of
+the computation it is `over_budget` or `not_computed`.
+
+<!-- homotopy-report:routes -->
+| route | kind | entries | examples |
+|---|---|---:|---|
+| Whitehead tower (Teocalli.jl) | `computed` | 26 | (S^2xS^2)#(S^2xS^2), CP^2, CP^2#(S^2xS^2), CP^2#-CP^2, … |
+| universal cover ∨_2 S^2 | `model` | 1 | M(Z/3,1) |
+| universal cover ∨_3 S^2 | `model` | 1 | M(Z/4,1) |
+| universal cover ∨_62 S^2 | `model` | 1 | Matching(7) |
+| universal cover S^2 | `carry` | 1 | RP^2 |
+| universal cover S^2 × R | `carry` | 4 | RP^2xS^1, RP^3#RP^3, S^2twistS^1, S^2xS^1 |
+| universal cover S^2 × S^3 | `carry` | 1 | S^2 x Poincare sphere |
+| universal cover S^3 | `carry` | 26 | L(10,1), L(10,3), L(3,1), L(4,1), … |
+| universal cover S^3 × R | `carry` | 2 | S^3twistS^1, S^3xS^1 |
+| universal cover S^4 | `carry` | 1 | RP^4 |
+| universal cover S^5 | `carry` | 1 | RP^5 |
+| aspherical (E^3 geometry) | `vanishing` | 10 | B2, B3, B4, G2, … |
+| aspherical (H^2 × R geometry) | `vanishing` | 12 | N_10 x S^1, N_3 x S^1, N_4 x S^1, N_5 x S^1, … |
+| aspherical (H^3 geometry) | `vanishing` | 21 | Weber-Seifert space, hyperbolic vol 0.94270736, hyperbolic vol 0.98136883, hyperbolic vol 1.01494161, … |
+| aspherical (Nil geometry) | `vanishing` | 5 | Nil_Oo1_1, Nil_Oo1_2, Nil_Oo1_3, Nil_Oo1_4, … |
+| aspherical (SL_2 geometry) | `vanishing` | 6 | Sigma(2,3,7), Sigma(2,5,7), Sigma(3,4,5), Sigma(3,4,7), … |
+| aspherical (S^1) | `vanishing` | 1 | S^1 |
+| aspherical (graph) | `vanishing` | 1 | Matching(5) |
+| aspherical (surface) | `vanishing` | 13 | Klein bottle, N_3, N_4, N_5, … |
+| contractible | `vanishing` | 2 | S^0, point |
+| not finitely generated | `nfg` | 54 | (S^2twistS^1)#10, (S^2twistS^1)#11, (S^2twistS^1)#12, (S^2twistS^1)#13, … |
+| not computed | `not_computed` | 8 | Chessboard(3,3), HMT_16, HMT_32, HMT_4, … |
+| not computed (heavy) | `heavy` | 6 | AG_5_3, Hom_C5_K5, Hom_C6_compl_K5, Hom_n9_655_compl_K4, … |
+| **all** | | **204** | |
+<!-- /homotopy-report:routes -->
+
+The simply connected entries, as far as Teocalli reached within 1800 s, 12 GiB
+of live heap and an 18 GiB resident cap per run:
+
+<!-- homotopy-report:computed -->
+| space | π_2 … π_k (Teocalli on the entry) | computed through | stopped by | carried over beyond |
+|---|---|---:|---|---|
+| (S^2xS^2)#(S^2xS^2) | Z^4, Z^9 | 3 | over_budget (memory) |  |
+| CP^2 | Z, 0, 0, Z, Z/2, Z/2, Z/24 | 8 | over_budget (memory) | π_9 = Z/2 (from S^5) |
+| CP^2#(S^2xS^2) | Z^3, Z^5, Z^5 + (Z/2)^5 | 4 | over_budget (memory) |  |
+| CP^2#-CP^2 | Z^2, Z^2, (Z/2)^2, (Z/2)^2 | 5 | over_budget (memory) | π_6 = (Z/12)^2, π_7 = (Z/2)^2 (from S^2, S^3) |
+| CP^2#CP^2 | Z^2, Z^2, (Z/2)^2, (Z/2)^2, (Z/12)^2 | 6 | over_budget (memory) | π_7 = (Z/2)^2 (from S^2, S^3) |
+| CP^3 | Z, 0, 0, 0, 0, Z, Z/2, Z/2, Z/24 | 10 | over_budget (memory) |  |
+| Chessboard(4,4) | Z^15, Z^120 | 3 | over_budget (memory) |  |
+| HP^2 | 0, 0, Z, Z/2, Z/2, Z/12, Z/2 | 8 | over_budget (memory) |  |
+| Hom_C6_compl_K5_small | Z^58 | 2 | over_budget (memory) |  |
+| K3 | Z^22 | 2 | over_budget (memory) |  |
+| M(Z/11,2) | Z/11, Z/11 | 3 | over_budget (memory) |  |
+| M(Z/5,2) | Z/5, Z/5, 0, Z/5, Z/5 | 6 | over_budget (memory) |  |
+| M(Z/7,3) | 0, Z/7, 0, 0, Z/7, 0 | 7 | over_budget (memory) |  |
+| M(Z/8,4) | 0, 0, Z/8, Z/2, (Z/2)^2, Z/2 + Z/4 + Z/16 | 7 | over_budget (memory) |  |
+| M(Z/9,2) | Z/9, Z/9, 0 | 4 | over_budget (memory) |  |
+| NotIConnected(5,2) | 0, 0, 0, Z^6, (Z/2)^6, (Z/2)^6 | 7 | over_budget (memory) |  |
+| S^2 | Z, Z, Z/2, Z/2, Z/12, Z/2 | 7 | over_budget (memory) |  |
+| S^2xS^2 | Z^2, Z^2, (Z/2)^2, (Z/2)^2, (Z/12)^2 | 6 | over_budget (memory) | π_7 = (Z/2)^2 (from S^2, S^3) |
+| S^3 | 0, Z, Z/2, Z/2, Z/12, Z/2 | 7 | over_budget (memory) |  |
+| S^3xS^2 | Z, Z^2, (Z/2)^2, (Z/2)^2, (Z/12)^2 | 6 | over_budget (memory) | π_7 = (Z/2)^2 (from S^3, S^2) |
+| S^4 | 0, 0, Z, Z/2, Z/2, Z + Z/12, (Z/2)^2 | 8 | over_budget (memory) |  |
+| S^5 | 0, 0, 0, Z, Z/2, Z/2, Z/24, Z/2 | 9 | over_budget (memory) |  |
+| S^6 | 0, 0, 0, 0, Z, Z/2, Z/2, Z/24, 0 | 10 | over_budget (memory) |  |
+| SumComplex(5,[0,1,3]) | 0 in every degree | 16 | the cap n = 16 |  |
+| Wu manifold | Z/2, Z/4, 0, Z + Z/2 | 5 | over_budget (memory) |  |
+| rand2_n25 | Z^475 | 2 | over_budget (memory) |  |
+<!-- /homotopy-report:computed -->
+
+Each record also carries the π_1 gate's certificate (rerun here and compared
+with the one Teocalli made: all 198 match), and per degree its `checks`: against
+Kenzo's values on the same complex, Hurewicz, Toda's tables for spheres and
+wedges of spheres (Hilton–Milnor), Moore spaces, the closed 4-manifold formulas
+(J. H. C. Whitehead; Duan and Liang), the Hopf fibrations and products, and the
+carried-over value where both exist. None fails. `records/MANIFEST.tsv` sums the
+records up in two columns, `homotopy_route` and `homotopy` (`2:Z 3:Z 4:Z/2 …`).
+
+```bash
+julia --project=FpKernel homotopy/test/test_homotopy_records.jl   # the release test (no Teocalli needed)
+```
+
+The release test regenerates every record from `records/` alone and checks it
+byte for byte. Computing the records again needs Teocalli.jl and the facet
+cache; see [Reproducing](docs/HOMOTOPY.md#reproducing).
+
+---
+
 ## Using your own simplicial complex
 
 Anything that produces an OSCAR `SimplicialComplex` works. Give the **maximal
@@ -892,12 +994,14 @@ representatives are expressed in.
 support of each chosen cocycle representative — a small subset of the complex's
 faces, in dimensions where cohomology is non-zero, from which the complex cannot
 be reconstructed. Nothing else about the input is stored beyond its f-vector and
-hash.
+hash. (The three homotopy records of the model route store the facets of their
+model, a wedge of boundaries of 3-simplices built here, not an input complex.)
 
-There are three record families, distinguished by a token in the filename:
+There are four record families, distinguished by a token in the filename:
 `<slug>_<digest>.<coeff>.json` holds a cup product ring,
-`<slug>_<digest>.homology.<coeff>.json` holds homology, and
-`<slug>_<digest>.F<p>.steenrod.json` holds Steenrod operations. The first two
+`<slug>_<digest>.homology.<coeff>.json` holds homology,
+`<slug>_<digest>.F<p>.steenrod.json` holds Steenrod operations, and
+`<slug>_<digest>.homotopy.json` holds homotopy groups. The first two
 are generated over the same fixed grid — `ZZ`, `QQ`, `GF(2)`, `GF(3)`, `GF(5)`,
 `GF(7)`, `GF(11)`.
 Homology
@@ -907,8 +1011,10 @@ the vertex order). As shipped that is 1386 of each, 2772 records over 198
 spaces, about 47 MB. The Steenrod records cover the five finite fields, in the
 bases of the ring records over them, and `scripts/export_steenrod.jl` writes
 them (see [Steenrod operations](#steenrod-operations)): 1020 records, 990
-computed and 30 `not computed` stubs for the six heavy spaces, about 8 MB. In
-all, `records/` holds 3792 records, about 55 MB.
+computed and 30 `not computed` stubs for the six heavy spaces, about 8 MB. The
+homotopy records, one per entry, are written by `scripts/homotopy_export.jl` (see
+[Homotopy groups](#homotopy-groups)): 204 records, about 3 MB. In all,
+`records/` holds 3996 records, about 57 MB.
 
 ```bash
 julia scripts/export_records.jl                  # ring records + MANIFEST.tsv
@@ -1183,11 +1289,24 @@ scripts/export_facets.jl     freeze the input complexes in the gitignored cache/
 scripts/export_steenrod.jl   generate the Steenrod records (FpKernel environment)
 scripts/steenrod_manifest.jl write the two Steenrod columns of records/MANIFEST.tsv
 scripts/steenrod_chains.py   make the chain tables with ComCH; --check needs no ComCH
+homotopy/                    the homotopy records: the environment that runs Teocalli.jl
+  HomotopyRecords.jl         routes, carry-overs, checks and the record (JSON3, SHA only)
+  julia.sh pin_teocalli.sh   run Julia with every write kept in the repository; pin Teocalli
+  rsscap.jl                  the 18 GiB resident cap of a run
+  test/                      the release test of the homotopy records
+scripts/homotopy_gate.jl     rerun the π_1 gate, compare it with Teocalli's certificates
+scripts/homotopy_batch.jl    the Teocalli runs, one at a time (homotopy_run.jl is a run)
+scripts/homotopy_export.jl   generate the homotopy records
+scripts/homotopy_manifest.jl write the two homotopy columns of records/MANIFEST.tsv
+scripts/homotopy_report.jl   the homotopy tables of the README and docs/HOMOTOPY.md
+scripts/homotopy_kenzo_refs.jl  extract Kenzo's values (checks only) from Teocalli's history
 docs/CANONICALIZATION.md     the canonical form the hashes are taken over
 docs/PROVENANCE.md           where the complexes come from and what to cite
 docs/STEENROD.md             the Steenrod records: schema, conventions, signs, checks
-records/                     generated ring, homology and Steenrod records (CC0-1.0)
+docs/HOMOTOPY.md             the homotopy records: rule, routes, record, checks, runs
+records/                     generated ring, homology, Steenrod and homotopy records (CC0-1.0)
 data/steenrod_chains/        ComCH's reference chain tables, for the tests (CC0-1.0)
+data/homotopy/               Toda's and Kenzo's values: checks of the homotopy records (CC0-1.0)
 oracle/                      an independent Python check of every Sq entry (p = 2)
 test/runtests.jl             checks against known cohomology and homology
 FpKernel/test/runtests.jl    the FpKernel suite, the release test among them
@@ -1226,9 +1345,11 @@ REUSE.toml                   per-path licensing (oracle/ by its SPDX headers); a
 
 The package source is **GPL-3.0-or-later**, because it depends on Oscar.jl,
 which is GPL-3.0-or-later; `FpKernel/` and `oracle/` are under the same licence.
-The computed records under `records/` (ring, homology and Steenrod) are the
-author's own work and are released under **CC0-1.0**, and so are the reference
-tables in `data/steenrod_chains/`, data computed with ComCH. One file carries a
+The computed records under `records/` (ring, homology, Steenrod and homotopy)
+are the author's own work and are released under **CC0-1.0**, and so are the
+reference tables in `data/steenrod_chains/`, data computed with ComCH, and in
+`data/homotopy/` (Toda's table and the values Kenzo computed, used only as
+checks). One file carries a
 second licence: `FpKernel/src/maysteenrod.jl` ports ComCH's May–Steenrod
 construction and keeps ComCH's MIT notice (Copyright (c) 2020 Anibal M.
 Medina-Mardones), so it is `GPL-3.0-or-later AND MIT`, and `LICENSES/MIT.txt`

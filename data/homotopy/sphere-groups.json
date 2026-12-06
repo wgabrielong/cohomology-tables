@@ -1,0 +1,76 @@
+{
+  "schema": "cohomology-tables/sphere-groups/1",
+  "use": "Checks only. No homotopy record takes a value from this file: every recorded group comes from a Teocalli.jl computation. A transcription error here shows up as a failed check, which is resolved by hand.",
+  "source": "H. Toda, Composition Methods in Homotopy Groups of Spheres, Annals of Mathematics Studies 49, Princeton University Press, 1962, the tables of Chapter XIV (π_{n+k}(S^n) for k ≤ 19).",
+  "convention": "groups[\"n\"][\"d\"] is π_d(S^n) as {free_rank, torsion}; only d > n is listed (π_d(S^n) = 0 for d < n and Z for d = n, by the Hurewicz theorem). Range: d ≤ 10, the highest degree a Teocalli run of this release reaches on a complex with nonzero groups.",
+  "self_checks": [
+    "π_d(S^2) = π_d(S^3) for d ≥ 3 (Hopf fibration S^1 → S^3 → S^2)",
+    "π_d(S^4) = π_{d−1}(S^3) ⊕ π_d(S^7) (Hopf fibration S^3 → S^7 → S^4, which has a section after looping)",
+    "π_d(S^n) = π^s_{d−n} when n ≥ d − n + 2 (Freudenthal), with the stable stems below"
+  ],
+  "stable_stems": {
+    "0": {"free_rank": 1, "torsion": []},
+    "1": {"free_rank": 0, "torsion": [2]},
+    "2": {"free_rank": 0, "torsion": [2]},
+    "3": {"free_rank": 0, "torsion": [24]},
+    "4": {"free_rank": 0, "torsion": []},
+    "5": {"free_rank": 0, "torsion": []},
+    "6": {"free_rank": 0, "torsion": [2]},
+    "7": {"free_rank": 0, "torsion": [240]},
+    "8": {"free_rank": 0, "torsion": [2, 2]}
+  },
+  "groups": {
+    "2": {
+      "3": {"free_rank": 1, "torsion": []},
+      "4": {"free_rank": 0, "torsion": [2]},
+      "5": {"free_rank": 0, "torsion": [2]},
+      "6": {"free_rank": 0, "torsion": [12]},
+      "7": {"free_rank": 0, "torsion": [2]},
+      "8": {"free_rank": 0, "torsion": [2]},
+      "9": {"free_rank": 0, "torsion": [3]},
+      "10": {"free_rank": 0, "torsion": [15]}
+    },
+    "3": {
+      "4": {"free_rank": 0, "torsion": [2]},
+      "5": {"free_rank": 0, "torsion": [2]},
+      "6": {"free_rank": 0, "torsion": [12]},
+      "7": {"free_rank": 0, "torsion": [2]},
+      "8": {"free_rank": 0, "torsion": [2]},
+      "9": {"free_rank": 0, "torsion": [3]},
+      "10": {"free_rank": 0, "torsion": [15]}
+    },
+    "4": {
+      "5": {"free_rank": 0, "torsion": [2]},
+      "6": {"free_rank": 0, "torsion": [2]},
+      "7": {"free_rank": 1, "torsion": [12]},
+      "8": {"free_rank": 0, "torsion": [2, 2]},
+      "9": {"free_rank": 0, "torsion": [2, 2]},
+      "10": {"free_rank": 0, "torsion": [3, 24]}
+    },
+    "5": {
+      "6": {"free_rank": 0, "torsion": [2]},
+      "7": {"free_rank": 0, "torsion": [2]},
+      "8": {"free_rank": 0, "torsion": [24]},
+      "9": {"free_rank": 0, "torsion": [2]},
+      "10": {"free_rank": 0, "torsion": [2]}
+    },
+    "6": {
+      "7": {"free_rank": 0, "torsion": [2]},
+      "8": {"free_rank": 0, "torsion": [2]},
+      "9": {"free_rank": 0, "torsion": [24]},
+      "10": {"free_rank": 0, "torsion": []}
+    },
+    "7": {
+      "8": {"free_rank": 0, "torsion": [2]},
+      "9": {"free_rank": 0, "torsion": [2]},
+      "10": {"free_rank": 0, "torsion": [24]}
+    },
+    "8": {
+      "9": {"free_rank": 0, "torsion": [2]},
+      "10": {"free_rank": 0, "torsion": [2]}
+    },
+    "9": {
+      "10": {"free_rank": 0, "torsion": [2]}
+    }
+  }
+}

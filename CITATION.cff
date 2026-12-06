@@ -16,14 +16,19 @@ abstract: >-
   and the reduced powers P^k over GF(2), GF(3), GF(5), GF(7) and GF(11)) and the
   Wu and Stiefel-Whitney classes of the closed manifolds are computed in the
   bases of those records by FpKernel, a separate kernel that does not load OSCAR
-  and independently re-checks the ring records it reads.
+  and independently re-checks the ring records it reads. Release 1.1 adds the
+  homotopy groups pi_2 to pi_16 of every entry: computed by Teocalli.jl (a Julia
+  translation of Kenzo's Whitehead tower) on the simply connected entries and
+  carried over by cited theorems to universal covers, or recorded as vanishing
+  or not finitely generated, each with a pi_1 gate certificate and checks
+  against Kenzo, Toda's tables and theorem formulas.
 type: software
 authors:
   - family-names: Ong
     given-names: Wern Juin Gabriel
     email: gabriel_ong@ieee.org
 repository-code: "https://github.com/wgabrielong/cohomology-tables"
-version: 1.0.0
+version: 1.1.0
 date-released: "2026-11-19"
 license: GPL-3.0-or-later
 keywords:
