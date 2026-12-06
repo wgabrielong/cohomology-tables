@@ -17,5 +17,7 @@ __pycache__/
 # no triangulations. See docs/PROVENANCE.md.
 /cache/
 
-# Julia depot for runs in this repository (see CLAUDE.md)
+# Julia depot for runs in this repository (see homotopy/julia.sh)
 /.julia-depot/
+# Local instructions for Claude Code
+/CLAUDE.md
