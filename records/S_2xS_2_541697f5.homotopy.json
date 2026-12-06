@@ -140,7 +140,7 @@
         "torsion": []
        },
        "result": "pass",
-       "statement": "b_2 = 2: π_k ≅ π_k(S^2) ⊕ π_k(S^3) for k ≥ 3 (Duan and Liang, Circle bundles over 4-manifolds, Arch. Math. 85 (2005) 278–282); Toda 1962 (data/homotopy/sphere-groups.json)"
+       "statement": "b_2 = 2: π_k ≅ π_k(S^2) ⊕ π_k(S^3) for k ≥ 3 (Duan and Liang, Circle bundles over 4-manifolds, Arch. Math. 85 (2005) 278–282, doi:10.1007/s00013-005-1214-4, arXiv:math/0502469); Toda 1962 (data/homotopy/sphere-groups.json)"
       },
       "four_manifold_pi3": {
        "expected": {
@@ -246,7 +246,7 @@
         ]
        },
        "result": "pass",
-       "statement": "b_2 = 2: π_k ≅ π_k(S^2) ⊕ π_k(S^3) for k ≥ 3 (Duan and Liang, Circle bundles over 4-manifolds, Arch. Math. 85 (2005) 278–282); Toda 1962 (data/homotopy/sphere-groups.json)"
+       "statement": "b_2 = 2: π_k ≅ π_k(S^2) ⊕ π_k(S^3) for k ≥ 3 (Duan and Liang, Circle bundles over 4-manifolds, Arch. Math. 85 (2005) 278–282, doi:10.1007/s00013-005-1214-4, arXiv:math/0502469); Toda 1962 (data/homotopy/sphere-groups.json)"
       },
       "kenzo_golden": {
        "references": [
@@ -363,7 +363,7 @@
         ]
        },
        "result": "pass",
-       "statement": "b_2 = 2: π_k ≅ π_k(S^2) ⊕ π_k(S^3) for k ≥ 3 (Duan and Liang, Circle bundles over 4-manifolds, Arch. Math. 85 (2005) 278–282); Toda 1962 (data/homotopy/sphere-groups.json)"
+       "statement": "b_2 = 2: π_k ≅ π_k(S^2) ⊕ π_k(S^3) for k ≥ 3 (Duan and Liang, Circle bundles over 4-manifolds, Arch. Math. 85 (2005) 278–282, doi:10.1007/s00013-005-1214-4, arXiv:math/0502469); Toda 1962 (data/homotopy/sphere-groups.json)"
       },
       "product": {
        "expected": {
@@ -454,7 +454,7 @@
         ]
        },
        "result": "pass",
-       "statement": "b_2 = 2: π_k ≅ π_k(S^2) ⊕ π_k(S^3) for k ≥ 3 (Duan and Liang, Circle bundles over 4-manifolds, Arch. Math. 85 (2005) 278–282); Toda 1962 (data/homotopy/sphere-groups.json)"
+       "statement": "b_2 = 2: π_k ≅ π_k(S^2) ⊕ π_k(S^3) for k ≥ 3 (Duan and Liang, Circle bundles over 4-manifolds, Arch. Math. 85 (2005) 278–282, doi:10.1007/s00013-005-1214-4, arXiv:math/0502469); Toda 1962 (data/homotopy/sphere-groups.json)"
       },
       "product": {
        "expected": {
@@ -850,7 +850,7 @@
  "route": {
   "carry_over": {
    "applies": "past the entry's own reach; a check where both exist",
-   "citation": "Duan and Liang, Circle bundles over 4-manifolds, Arch. Math. 85 (2005) 278–282",
+   "citation": "Duan and Liang, Circle bundles over 4-manifolds, Arch. Math. 85 (2005) 278–282, doi:10.1007/s00013-005-1214-4, arXiv:math/0502469",
    "degree_shift": 0,
    "degrees": [
     3,

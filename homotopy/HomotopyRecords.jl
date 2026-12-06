@@ -190,7 +190,7 @@ Base.@kwdef struct Route
 end
 
 # Carry-overs on computed entries, past their own reach (they are checks where the entry's own value exists).
-const DUAN_LIANG = "Duan and Liang, Circle bundles over 4-manifolds, Arch. Math. 85 (2005) 278–282"
+const DUAN_LIANG = "Duan and Liang, Circle bundles over 4-manifolds, Arch. Math. 85 (2005) 278–282, doi:10.1007/s00013-005-1214-4, arXiv:math/0502469"
 const COMPUTED_CARRY = Dict(
     "CP^2" => Carry(["S^5"], 3:last(DEGREES), 0, "S^1 → S^5 → CP^2 gives π_k(CP^2) ≅ π_k(S^5) for k ≥ 3 (long exact sequence of the Hopf fibration).",
                     "Hatcher, Algebraic Topology, 2002, Thm. 4.41 and Example 4.45"),
@@ -338,8 +338,21 @@ function route(e::Entry, gate::Union{Nothing,GateView}, S)
             reason = "π_1 = Z/2; the universal cover is a simply connected 4-manifold with b_2 = 44 (two copies of the summand), which this release does not compute",
             label = [(1, Group(0, [2]), "$(sp): H_1 = Z/2")])
     end
-    # two-complexes (point 4)
+    # two-complexes
     if e.dimension == 2
+        # free π_1 (the gate's presentation has no relators) and H_2 = 0: aspherical, by rule rather than by name
+        if c.relators == 0 && H(e, 2) == ZERO
+            b = c.gens
+            H(e, 1) == Group(b) || error("$(sp): the gate's π_1 is free of rank $b, but H_1 = $(group_string(H(e, 1)))")
+            e.euler == 1 - b || error("$(sp): free π_1 of rank $b and H_2 = 0 need χ = 1 − $b = $(1 - b), the homology record says χ = $(e.euler)")
+            return asph("2-complex, free π_1",
+                "π_1 is free of rank $b (the gate's presentation has no relators) and H_2 = 0. π_2 = H_2 of the universal cover is a finitely generated " *
+                "projective Z[F]-module, since the cellular chain complex of the cover splits (Z has projective dimension 1 over Z[F]); by Bass it is free, " *
+                "of rank rank H_2(X) = 0 (χ = 1 − $b). So the universal cover is a contractible 2-complex: π_n = 0 for n ≥ 2, and X ≃ ∨_$b S^1.",
+                "Bass, Projective modules over free groups are free, J. Algebra 1 (1964) 367–373; Whitehead's theorem with the Hurewicz theorem " *
+                "(Hatcher, Algebraic Topology, 2002, Thm. 4.5 and Cor. 4.33)";
+                label = [(1, Group(b), "free π_1 of rank $b: H_1 = Z^$b"), (2, ZERO, "aspherical 2-complex with free π_1: H_2 = 0")])
+        end
         if c.gens == 1 && c.relators == 1 && c.length >= 2
             q = c.length                              # one generator, one cyclically reduced relator of length q: ⟨a | a^q⟩, π_1 = Z/q
             r = q * e.euler - 1
@@ -351,7 +364,7 @@ function route(e::Entry, gate::Union{Nothing,GateView}, S)
                 label = [(1, Group(0, [q]), "π_1 = Z/$q: H_1 = Z/$q")])
         end
         return Route(kind = :not_computed, name = "not computed",
-            reason = "two-complex whose π_1 the gate does not reduce to ⟨a | a^q⟩ (simplified presentation $(c.gens) generators, $(c.relators) relators); " *
+            reason = "two-complex whose π_1 the gate reduces neither to ⟨a | a^q⟩ nor to a free group with H_2 = 0 (simplified presentation $(c.gens) generators, $(c.relators) relators); " *
                      "π_2 is a module over Z[π_1] that this release does not compute")
     end
     error("$(sp) (type '$(ty)'): no route")

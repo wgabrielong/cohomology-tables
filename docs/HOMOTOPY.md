@@ -54,10 +54,10 @@ Over the release:
 |---|---:|
 | `computed` | 135 |
 | `known_by_theorem` | 233 |
-| `vanishing_by_theorem` | 1080 |
+| `vanishing_by_theorem` | 1110 |
 | `not_finitely_generated` | 810 |
 | `over_budget` | 58 |
-| `not_computed` | 759 |
+| `not_computed` | 729 |
 | **all** | **3075** |
 <!-- /homotopy-report:statuses -->
 
@@ -83,6 +83,7 @@ route needs a trivial π_1, the others a nontrivial one.
 | universal cover S^3 × R | `carry` | 2 | S^3twistS^1, S^3xS^1 |
 | universal cover S^4 | `carry` | 1 | RP^4 |
 | universal cover S^5 | `carry` | 1 | RP^5 |
+| aspherical (2-complex, free π_1) | `vanishing` | 2 | Chessboard(3,3), Matching(6) |
 | aspherical (E^3 geometry) | `vanishing` | 10 | B2, B3, B4, G2, … |
 | aspherical (H^2 × R geometry) | `vanishing` | 12 | N_10 x S^1, N_3 x S^1, N_4 x S^1, N_5 x S^1, … |
 | aspherical (H^3 geometry) | `vanishing` | 21 | Weber-Seifert space, hyperbolic vol 0.94270736, hyperbolic vol 0.98136883, hyperbolic vol 1.01494161, … |
@@ -93,7 +94,7 @@ route needs a trivial π_1, the others a nontrivial one.
 | aspherical (surface) | `vanishing` | 13 | Klein bottle, N_3, N_4, N_5, … |
 | contractible | `vanishing` | 2 | S^0, point |
 | not finitely generated | `nfg` | 54 | (S^2twistS^1)#10, (S^2twistS^1)#11, (S^2twistS^1)#12, (S^2twistS^1)#13, … |
-| not computed | `not_computed` | 8 | Chessboard(3,3), HMT_16, HMT_32, HMT_4, … |
+| not computed | `not_computed` | 6 | HMT_16, HMT_32, HMT_4, HMT_8, … |
 | not computed (heavy) | `heavy` | 6 | AG_5_3, Hom_C5_K5, Hom_C6_compl_K5, Hom_n9_655_compl_K4, … |
 | **all** | | **204** | |
 <!-- /homotopy-report:routes -->
@@ -126,6 +127,14 @@ route needs a trivial π_1, the others a nontrivial one.
   (π_1 = Z/3, χ = 21, r = 62).
 * **Aspherical (`vanishing`).** The universal cover is contractible:
   * a graph has a tree as universal cover;
+  * a connected 2-complex whose π_1 the gate certifies free (its final
+    presentation has no relators) and with H_2 = 0. Here π_2 = H_2 of the
+    universal cover is a finitely generated projective Z[F]-module: the
+    cellular chain complex of the cover splits, since Z has projective
+    dimension 1 over Z[F]. By Bass (1964) it is free, of rank
+    rank H_2(X) = 0, so X ≃ ∨S^1. The rule goes by the certificate and the
+    homology record, not by name, and it checks χ = 1 − b_1. It covers
+    Chessboard(3,3) (b_1 = 4, χ = −3) and Matching(6) (b_1 = 16, χ = −15);
   * a closed surface other than S^2 and RP^2 has R^2;
   * closed 3-manifolds with E^3, Nil, H^2 × R or H^3 geometry have R^3
     (Scott 1983);
@@ -142,8 +151,9 @@ route needs a trivial π_1, the others a nontrivial one.
   at least two and none that is S^3.
 * **Not computed.** RP^4#K3 and RP^4#11(S^2xS^2), whose universal covers are
   simply connected 4-manifolds with b_2 = 44 that this release does not compute;
-  the two-complexes whose presentation does not simplify to ⟨a | a^q⟩
-  (Chessboard(3,3), Matching(6), HMT_4 … HMT_32); and the six heavy entries,
+  the two-complexes whose presentation simplifies neither to ⟨a | a^q⟩ nor to
+  a free group (HMT_4 … HMT_32, whose final presentations still have 3 to 31
+  relators); and the six heavy entries,
   which have no facet cache and no gate result.
 
 Disconnected entries are recorded per component: S^0 has two components, each a
@@ -215,11 +225,11 @@ Over the release:
 | `hilton_milnor` | 17 | 0 |
 | `hurewicz` | 46 | 0 |
 | `kenzo_golden` | 118 | 0 |
-| `label` | 132 | 0 |
+| `label` | 136 | 0 |
 | `moore` | 5 | 0 |
 | `product` | 10 | 0 |
 | `toda` | 36 | 0 |
-| **all** | **444** | **0** |
+| **all** | **448** | **0** |
 <!-- /homotopy-report:checks -->
 
 The two reference files these checks read are data, kept in this repository:
@@ -298,7 +308,7 @@ the jobs one at a time. Each job is a separate process
 (`scripts/homotopy_run.jl`) with:
 
 * `--heap-size-hint=12G`, 8 threads;
-* Teocalli's cooperative budget of 1800 s and 12 GiB of live heap;
+* Teocalli's cooperative budget of 1800 s and 12 GiB of GC heap;
 * an 18 GiB cap on its resident size (`homotopy/rsscap.jl`), past which the
   whole process tree is killed and the degree in progress becomes
   `over_budget`;
@@ -310,10 +320,15 @@ killed run keeps the degrees it finished.
 Memory ended 28 of this release's 29 runs; only SumComplex(5,[0,1,3]) reached
 π_16. Teocalli's own budget stopped 13 of them. The other 15, Chessboard(4,4)
 and rand2_n25 among them, were killed at the 18 GiB resident cap partway through
-a degree: their resident size grew well past the live heap that the cooperative
-budget measures, before the next point at which Teocalli checks its budget.
-Either way, the record says `over_budget` with `limit: memory` from that degree
-on. No run reached the time limit.
+a degree. No run reached the time limit. Either way, the record says
+`over_budget` with `limit: memory` from that degree on.
+
+**Known limitation of Teocalli.jl v0.1.0.** Its `ResourceBudget` bounds the
+Julia GC heap, not the resident memory of the process. In these 15 runs the
+resident size grew well past the heap (CP^2#CP^2, for instance, was at 15.7 GiB
+resident against 9.2 GiB of heap at its last finished degree), so the budget
+did not stop them. That is not the intended behaviour. The external 18 GiB cap
+is what bounds memory in this release, and the pin stays at 4e67d5a.
 
 The model is always the contractible
 one: the quotient of the canonical complex by a contractible subcomplex, which
@@ -396,10 +411,8 @@ it. It checks that:
 * π_1 itself, beyond the gate's certificate of (non)triviality.
 * Universal covers other than those listed. RP^4#K3 and RP^4#11(S^2xS^2) are
   examples.
-* Two-complexes with infinite π_1: Chessboard(3,3) and Matching(6) have free π_1
-  (their gate presentations simplify to 4 and 16 generators with no relators)
-  and H_2 = 0, and the HMT complexes have π_1 not decided finite. None is
-  recorded.
+* The HMT two-complexes, whose gate presentations keep their relators, so
+  π_1 is neither certified free nor reduced to a cyclic group.
 * Rational homotopy (Stage 2 of the plan) and H_*(ΩX), for later releases.
 
 ## References
@@ -418,6 +431,8 @@ it. It checks that:
 * J. H. C. Whitehead, A certain exact sequence, *Ann. of Math.* 52 (1950)
   51–110.
 * H. Duan and C. Liang, Circle bundles over 4-manifolds, *Arch. Math.* 85
-  (2005) 278–282.
+  (2005) 278–282, doi:10.1007/s00013-005-1214-4, arXiv:math/0502469.
+* H. Bass, Projective modules over free groups are free, *J. Algebra* 1 (1964)
+  367–373.
 * F. Sergeraert, J. Rubio and others, Kenzo; the fork
   <https://github.com/miguelmarco/kenzo>, commit 7fc399c.

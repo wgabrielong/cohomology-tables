@@ -3502,7 +3502,7 @@
  "route": {
   "kind": "not_computed",
   "name": "not computed",
-  "reason": "two-complex whose π_1 the gate does not reduce to ⟨a | a^q⟩ (simplified presentation 15 generators, 15 relators); π_2 is a module over Z[π_1] that this release does not compute"
+  "reason": "two-complex whose π_1 the gate reduces neither to ⟨a | a^q⟩ nor to a free group with H_2 = 0 (simplified presentation 15 generators, 15 relators); π_2 is a module over Z[π_1] that this release does not compute"
  },
  "schema": "cohomology-tables/homotopy-record/1",
  "source": {

@@ -144,7 +144,7 @@ julia test/runtests.jl                  # offline checks; no network, no Sage
 julia test/runtests.jl --online         # + Sage and Manifold Page checks
 ```
 
-The first line should print 204 entries, the second should report 8254 passing
+The first line should print 204 entries, the second should report 7846 passing
 checks. Neither needs Sage or a network connection: the 3996 records under
 `records/` are committed — 1386 cup product rings, 1386 homology records, 1020
 Steenrod records and 204 homotopy records — so every computed result can be read
@@ -152,7 +152,7 @@ straight from the repository. Sage and the network are needed only to rebuild a 
 recompute from it. One check of the second line does need a file that is not in
 the repository: it rebuilds `Sigma_4` from its pin,
 `pin_orientable_surface-4.txt` (see [Prerequisites](#prerequisites)). Without
-that file in `cache_dir()` the check errors, and the suite reports 8253 passing
+that file in `cache_dir()` the check errors, and the suite reports 7845 passing
 checks and 1 error; `scripts/rebuild_pins.jl` writes it, with Sage.
 
 The Steenrod records have a suite of their own, in FpKernel's environment. Set
@@ -163,7 +163,7 @@ julia --project=FpKernel -e 'using Pkg; Pkg.instantiate()'
 julia --project=FpKernel FpKernel/test/runtests.jl
 ```
 
-With the facet cache in place it should report 16754 passing checks. Its
+With the facet cache in place it should report 16346 passing checks. Its
 catalogue parts, which include regenerating every Steenrod record, read
 `cache/canonical/`, the canonical facets of the 198 spaces. `cache/` is
 gitignored, since those are facet lists; `scripts/export_facets.jl` writes them,
@@ -858,6 +858,7 @@ the computation it is `over_budget` or `not_computed`.
 | universal cover S^3 × R | `carry` | 2 | S^3twistS^1, S^3xS^1 |
 | universal cover S^4 | `carry` | 1 | RP^4 |
 | universal cover S^5 | `carry` | 1 | RP^5 |
+| aspherical (2-complex, free π_1) | `vanishing` | 2 | Chessboard(3,3), Matching(6) |
 | aspherical (E^3 geometry) | `vanishing` | 10 | B2, B3, B4, G2, … |
 | aspherical (H^2 × R geometry) | `vanishing` | 12 | N_10 x S^1, N_3 x S^1, N_4 x S^1, N_5 x S^1, … |
 | aspherical (H^3 geometry) | `vanishing` | 21 | Weber-Seifert space, hyperbolic vol 0.94270736, hyperbolic vol 0.98136883, hyperbolic vol 1.01494161, … |
@@ -868,13 +869,13 @@ the computation it is `over_budget` or `not_computed`.
 | aspherical (surface) | `vanishing` | 13 | Klein bottle, N_3, N_4, N_5, … |
 | contractible | `vanishing` | 2 | S^0, point |
 | not finitely generated | `nfg` | 54 | (S^2twistS^1)#10, (S^2twistS^1)#11, (S^2twistS^1)#12, (S^2twistS^1)#13, … |
-| not computed | `not_computed` | 8 | Chessboard(3,3), HMT_16, HMT_32, HMT_4, … |
+| not computed | `not_computed` | 6 | HMT_16, HMT_32, HMT_4, HMT_8, … |
 | not computed (heavy) | `heavy` | 6 | AG_5_3, Hom_C5_K5, Hom_C6_compl_K5, Hom_n9_655_compl_K4, … |
 | **all** | | **204** | |
 <!-- /homotopy-report:routes -->
 
 The simply connected entries, as far as Teocalli reached within 1800 s, 12 GiB
-of live heap and an 18 GiB resident cap per run:
+of GC heap and an 18 GiB resident cap per run:
 
 <!-- homotopy-report:computed -->
 | space | π_2 … π_k (Teocalli on the entry) | computed through | stopped by | carried over beyond |

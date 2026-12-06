@@ -1,4 +1,34 @@
 {
+ "checks": {
+  "label": [
+   {
+    "degree": 1,
+    "expected": {
+     "free_rank": 4,
+     "torsion": []
+    },
+    "observed": {
+     "free_rank": 4,
+     "torsion": []
+    },
+    "result": "pass",
+    "statement": "free π_1 of rank 4: H_1 = Z^4"
+   },
+   {
+    "degree": 2,
+    "expected": {
+     "free_rank": 0,
+     "torsion": []
+    },
+    "observed": {
+     "free_rank": 0,
+     "torsion": []
+    },
+    "result": "pass",
+    "statement": "aspherical 2-complex with free π_1: H_2 = 0"
+   }
+  ]
+ },
  "complex": {
   "canonicalization": "cohomology-tables/canonical-facets/1",
   "dimension": 2,
@@ -15,49 +45,124 @@
   {
    "degrees": {
     "10": {
-     "status": "not_computed"
+     "group": {
+      "free_rank": 0,
+      "torsion": []
+     },
+     "group_text": "0",
+     "status": "vanishing_by_theorem"
     },
     "11": {
-     "status": "not_computed"
+     "group": {
+      "free_rank": 0,
+      "torsion": []
+     },
+     "group_text": "0",
+     "status": "vanishing_by_theorem"
     },
     "12": {
-     "status": "not_computed"
+     "group": {
+      "free_rank": 0,
+      "torsion": []
+     },
+     "group_text": "0",
+     "status": "vanishing_by_theorem"
     },
     "13": {
-     "status": "not_computed"
+     "group": {
+      "free_rank": 0,
+      "torsion": []
+     },
+     "group_text": "0",
+     "status": "vanishing_by_theorem"
     },
     "14": {
-     "status": "not_computed"
+     "group": {
+      "free_rank": 0,
+      "torsion": []
+     },
+     "group_text": "0",
+     "status": "vanishing_by_theorem"
     },
     "15": {
-     "status": "not_computed"
+     "group": {
+      "free_rank": 0,
+      "torsion": []
+     },
+     "group_text": "0",
+     "status": "vanishing_by_theorem"
     },
     "16": {
-     "status": "not_computed"
+     "group": {
+      "free_rank": 0,
+      "torsion": []
+     },
+     "group_text": "0",
+     "status": "vanishing_by_theorem"
     },
     "2": {
-     "status": "not_computed"
+     "group": {
+      "free_rank": 0,
+      "torsion": []
+     },
+     "group_text": "0",
+     "status": "vanishing_by_theorem"
     },
     "3": {
-     "status": "not_computed"
+     "group": {
+      "free_rank": 0,
+      "torsion": []
+     },
+     "group_text": "0",
+     "status": "vanishing_by_theorem"
     },
     "4": {
-     "status": "not_computed"
+     "group": {
+      "free_rank": 0,
+      "torsion": []
+     },
+     "group_text": "0",
+     "status": "vanishing_by_theorem"
     },
     "5": {
-     "status": "not_computed"
+     "group": {
+      "free_rank": 0,
+      "torsion": []
+     },
+     "group_text": "0",
+     "status": "vanishing_by_theorem"
     },
     "6": {
-     "status": "not_computed"
+     "group": {
+      "free_rank": 0,
+      "torsion": []
+     },
+     "group_text": "0",
+     "status": "vanishing_by_theorem"
     },
     "7": {
-     "status": "not_computed"
+     "group": {
+      "free_rank": 0,
+      "torsion": []
+     },
+     "group_text": "0",
+     "status": "vanishing_by_theorem"
     },
     "8": {
-     "status": "not_computed"
+     "group": {
+      "free_rank": 0,
+      "torsion": []
+     },
+     "group_text": "0",
+     "status": "vanishing_by_theorem"
     },
     "9": {
-     "status": "not_computed"
+     "group": {
+      "free_rank": 0,
+      "torsion": []
+     },
+     "group_text": "0",
+     "status": "vanishing_by_theorem"
     }
    },
    "index": 1
@@ -196,9 +301,10 @@
   "values_from": "Teocalli.jl"
  },
  "route": {
-  "kind": "not_computed",
-  "name": "not computed",
-  "reason": "two-complex whose π_1 the gate does not reduce to ⟨a | a^q⟩ (simplified presentation 4 generators, 0 relators); π_2 is a module over Z[π_1] that this release does not compute"
+  "citation": "Bass, Projective modules over free groups are free, J. Algebra 1 (1964) 367–373; Whitehead's theorem with the Hurewicz theorem (Hatcher, Algebraic Topology, 2002, Thm. 4.5 and Cor. 4.33)",
+  "kind": "vanishing",
+  "name": "aspherical (2-complex, free π_1)",
+  "theorem": "π_1 is free of rank 4 (the gate's presentation has no relators) and H_2 = 0. π_2 = H_2 of the universal cover is a finitely generated projective Z[F]-module, since the cellular chain complex of the cover splits (Z has projective dimension 1 over Z[F]); by Bass it is free, of rank rank H_2(X) = 0 (χ = 1 − 4). So the universal cover is a contractible 2-complex: π_n = 0 for n ≥ 2, and X ≃ ∨_4 S^1."
  },
  "schema": "cohomology-tables/homotopy-record/1",
  "source": {
@@ -211,9 +317,9 @@
  "space": "Chessboard(3,3)",
  "stem": "Chessboard_3_3_7f226f6e",
  "summary": {
-  "manifest": "not computed",
+  "manifest": "0 for n>=2",
   "statuses": {
-   "not_computed": 15
+   "vanishing_by_theorem": 15
   }
  },
  "topological_type": "chessboard complex"
