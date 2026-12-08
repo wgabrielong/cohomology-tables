@@ -1349,13 +1349,15 @@ homotopy/                    the homotopy records: the environment that runs Teo
   HomotopyRecords.jl         routes, carry-overs, checks and the record (JSON3, SHA only)
   julia.sh pin_teocalli.sh   run Julia with every write kept in the repository; pin Teocalli
   rsscap.jl                  the 18 GiB resident cap of a run
-  test/                      the release test of the homotopy records
+  ablation_configs.jl        the five configurations of the ablation harness
+  test/                      the release test of the homotopy records; the ablation comparison
 scripts/homotopy_gate.jl     rerun the π_1 gate, compare it with Teocalli's certificates
 scripts/homotopy_batch.jl    the Teocalli runs, one at a time (homotopy_run.jl is a run)
 scripts/homotopy_export.jl   generate the homotopy records
 scripts/homotopy_manifest.jl write the two homotopy columns of records/MANIFEST.tsv
 scripts/homotopy_report.jl   the homotopy tables of the README and docs/HOMOTOPY.md
 scripts/homotopy_kenzo_refs.jl  extract Kenzo's values (checks only) from Teocalli's history
+scripts/homotopy_ablation.jl rerun the computed entries with one optimisation off, compare
 scripts/integral_certificates.jl  the integral reduction certificates (untrusted producer)
 CertCheck/                   the certificate checker: homology, Z and Q rings, π_1 replays
 docs/CANONICALIZATION.md     the canonical form the hashes are taken over
@@ -1364,7 +1366,8 @@ docs/STEENROD.md             the Steenrod records: schema, conventions, signs, c
 docs/HOMOTOPY.md             the homotopy records: rule, routes, record, checks, runs
 records/                     generated ring, homology, Steenrod and homotopy records (CC0-1.0)
 data/steenrod_chains/        ComCH's reference chain tables, for the tests (CC0-1.0)
-data/homotopy/               Toda's and Kenzo's values: checks of the homotopy records (CC0-1.0)
+data/homotopy/               Toda's and Kenzo's values: checks of the homotopy records;
+                             the ablation's results (CC0-1.0)
 data/certificates/           the certificate check of the whole catalogue (CC0-1.0)
 oracle/                      independent Python checks of every Sq entry (p = 2) and of
                              every β and P entry (odd p); Julia tests of the odd-p one

@@ -369,6 +369,42 @@ The budget, not the method, sets these limits. The cost grows quickly with the
 degree: the groups of the tower's fibres, and so the effective complexes, grow
 with every stage killed.
 
+### Ablation: the optimisations change no value
+
+Teocalli makes several choices for speed that should not change any group.
+`scripts/homotopy_ablation.jl` tests this by running every entry on the
+computed route again, under the same memory rule, with one choice switched
+off or changed (`homotopy/ablation_configs.jl`):
+
+| configuration | what changes |
+|---|---|
+| `route_summand` | Kenzo's route: one stage per cyclic summand, instead of one stage per degree with the product fibre |
+| `model_reduce` | the reduce model (a spanning tree collapsed), instead of the quotient by a greedy contractible subcomplex |
+| `no_bypass` | the bottom perturbation computed on every generator (`Teocalli.BYPASS[] = false`) |
+| `serial` | one thread: no parallel regions, no locks on the shared tables |
+| `memo_tight` | memo tables that stop storing after 64 results unless each is hit once per 64, and shed at any size, so results are recomputed rather than reused |
+
+Each degree an ablated run computes is compared with the group in the
+record. A degree the run does not reach is reported, not compared.
+
+For this release, all 26 computed entries ran under each of the five
+configurations, with a 600 s budget each. Each entry went up to the last
+degree that its record run had finished within 60 s (`--quick 60`), which
+gives 123 degrees per configuration, from π_2 up to π_16 of
+SumComplex(5,[0,1,3]):
+
+- **No group differs from its record.** All five configurations agree on all
+  123 degrees, except one degree on the summand route: π_3 of
+  Chessboard(4,4) (Z^120) ran out of time there and was not compared.
+- The summary and the table of all 615 (configuration, entry, degree) rows
+  (614 compared, all agreeing, and the one not reached) are in
+  [`data/homotopy/ablation/`](../data/homotopy/ablation/).
+
+This shows that the record values do not depend on these optimisations. It
+does not show that the method is right: every configuration runs the same
+effective-homology machinery. The checks above and the Kenzo references do
+that work.
+
 ## Reproducing
 
 The facet cache `cache/canonical/` is needed (see the README's
@@ -386,6 +422,7 @@ homotopy/julia.sh scripts/homotopy_export.jl --pi1 <pi1 dir>    # records/*.homo
 julia --project=FpKernel scripts/homotopy_manifest.jl           # the two MANIFEST.tsv columns
 julia --project=FpKernel scripts/homotopy_report.jl             # the tables of this document and the README
 julia --project=FpKernel homotopy/test/test_homotopy_records.jl # the release test
+homotopy/julia.sh scripts/homotopy_ablation.jl --quick 60 --seconds 600   # the ablation (hours; one run at a time)
 ```
 
 `homotopy_export.jl --check` compares with `records/` instead of writing, and

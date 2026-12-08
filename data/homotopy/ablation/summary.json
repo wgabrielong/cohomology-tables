@@ -1,0 +1,153 @@
+{
+ "budget": {
+  "gib": 12,
+  "rss_cap_gib": 18,
+  "seconds": 600
+ },
+ "configs": {
+  "memo_tight": {
+   "agree": 123,
+   "differ": 0,
+   "no_run": 0,
+   "not_reached": 0,
+   "what": "memo tables that stop storing after 64 results unless hit once per 64, and shed at any size (results recomputed instead of reused)"
+  },
+  "model_reduce": {
+   "agree": 123,
+   "differ": 0,
+   "no_run": 0,
+   "not_reached": 0,
+   "what": "the reduce model (a spanning tree collapsed) instead of the quotient by a greedy contractible subcomplex"
+  },
+  "no_bypass": {
+   "agree": 123,
+   "differ": 0,
+   "no_run": 0,
+   "not_reached": 0,
+   "what": "the bottom perturbation computed on every generator (Teocalli.BYPASS[] = false)"
+  },
+  "route_summand": {
+   "agree": 122,
+   "differ": 0,
+   "no_run": 0,
+   "not_reached": 1,
+   "what": "Kenzo's route, one stage per cyclic summand, instead of one stage per degree with the product fibre"
+  },
+  "serial": {
+   "agree": 123,
+   "differ": 0,
+   "no_run": 0,
+   "not_reached": 0,
+   "what": "one thread: no parallel regions, no locks on the shared tables"
+  }
+ },
+ "date": "2026-12-08T16:56:23",
+ "plan": [
+  {
+   "n": 7,
+   "stem": "S_2_c8d0b37b"
+  },
+  {
+   "n": 16,
+   "stem": "SumComplex_5_0_1_3_6e31a649"
+  },
+  {
+   "n": 7,
+   "stem": "S_3_1e95f725"
+  },
+  {
+   "n": 7,
+   "stem": "S_4_994ff0da"
+  },
+  {
+   "n": 8,
+   "stem": "S_5_954b3156"
+  },
+  {
+   "n": 9,
+   "stem": "S_6_013e81c2"
+  },
+  {
+   "n": 3,
+   "stem": "Chessboard_4_4_b8325c1c"
+  },
+  {
+   "n": 7,
+   "stem": "CP_2_644de9b6"
+  },
+  {
+   "n": 6,
+   "stem": "NotIConnected_5_2_a05ce633"
+  },
+  {
+   "n": 5,
+   "stem": "M_Z_5_2_be0098f2"
+  },
+  {
+   "n": 5,
+   "stem": "CP_2_CP_2_dc48fc19"
+  },
+  {
+   "n": 5,
+   "stem": "CP_2_CP_2_ee882b99"
+  },
+  {
+   "n": 5,
+   "stem": "S_2xS_2_541697f5"
+  },
+  {
+   "n": 4,
+   "stem": "CP_2_S_2xS_2_55285420"
+  },
+  {
+   "n": 3,
+   "stem": "S_2xS_2_S_2xS_2_3d246d63"
+  },
+  {
+   "n": 3,
+   "stem": "M_Z_9_2_664db8a2"
+  },
+  {
+   "n": 5,
+   "stem": "S_3xS_2_4ae40a43"
+  },
+  {
+   "n": 3,
+   "stem": "M_Z_11_2_eea7bac5"
+  },
+  {
+   "n": 5,
+   "stem": "Wu_manifold_ca2a1a8a"
+  },
+  {
+   "n": 7,
+   "stem": "M_Z_7_3_1b5a0243"
+  },
+  {
+   "n": 2,
+   "stem": "K3_54c41e04"
+  },
+  {
+   "n": 2,
+   "stem": "rand2_n25_940a06f7"
+  },
+  {
+   "n": 7,
+   "stem": "M_Z_8_4_295aabe4"
+  },
+  {
+   "n": 7,
+   "stem": "HP_2_688e1aab"
+  },
+  {
+   "n": 9,
+   "stem": "CP_3_13288718"
+  },
+  {
+   "n": 2,
+   "stem": "Hom_C6_compl_K5_small_b6ea929e"
+  }
+ ],
+ "quick_seconds": 60,
+ "schema": "cohomology-tables/homotopy-ablation/1"
+}

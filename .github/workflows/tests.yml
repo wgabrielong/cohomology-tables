@@ -1,7 +1,11 @@
 # The tests that can run on GitHub's runners: the FpKernel suite, the release
-# test of the homotopy records, and the two Python checks. FpKernel is tested on Julia 1.10, the oldest version its
-# Project.toml allows; 1.12, which the release was made with; and the latest
-# release.
+# test of the homotopy records, the ablation harness's comparison, the odd-p
+# oracle's tests (Julia driving oracle/odd_oracle.py), the certificate checker
+# (CertCheck), the fast property suite, and the two Python checks. FpKernel and
+# CertCheck are tested on Julia 1.10, the oldest version their Project.toml
+# files allow; 1.12, which the release was made with; and the latest release.
+# The property suite needs 1.11 or later ([sources] in its Project.toml); the
+# nightly workflow (property.yml) runs it with more examples.
 #
 # The input triangulations are never stored in this repository, so the
 # FpKernel suite's catalogue parts, which read the facet cache, are skipped,
@@ -42,6 +46,9 @@ jobs:
       # runs their release test: every record regenerated from records/ alone.
       - name: Run the homotopy record test
         run: julia --project=FpKernel homotopy/test/test_homotopy_records.jl
+      # The ablation harness's comparison, on made-up streams (no Teocalli run).
+      - name: Run the ablation comparison test
+        run: julia --project=FpKernel homotopy/test/test_ablation.jl
       # Complexes and ring records built in Julia, checked by the Python oracle
       # run as a subprocess (python3 of the runner; standard library only).
       - name: Run the odd-p oracle's tests
