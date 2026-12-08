@@ -516,7 +516,9 @@ Bockstein computed by a second route, the ranks of `Sq^1` and `β` against the
 integral torsion, the Adem relations and Wu's formula. Over the release they
 give 2091 `pass`, 0 `fail` and 4047 `not_applicable`. At `p = 2` an independent
 implementation in standard-library Python, `oracle/sq_oracle.py`, agrees exactly
-with all 1810 `Sq` entries; at odd `p` there is no second route. See
+with all 1810 `Sq` entries, and at odd `p` a second one, `oracle/odd_oracle.py`,
+agrees exactly with all 6564 `β` and 2 `P` entries; it fixes the scale of `β`,
+which no record check can see. See
 [docs/STEENROD.md](docs/STEENROD.md#checks) for the definitions and for what the
 checks do not cover.
 
@@ -804,8 +806,9 @@ release they give 2091 `pass`, 0 `fail` and 4047 `not_applicable`;
 `not_applicable` means that nothing the check compares could be made to fail by
 the record's own data, or that its precondition (a closed manifold, say) does
 not hold. At `p = 2`, `oracle/sq_oracle.py`, an independent implementation in
-standard-library Python, agrees exactly with all 1810 `Sq` entries. At odd `p`
-there is no second route; see [Independence](docs/STEENROD.md#independence).
+standard-library Python, agrees exactly with all 1810 `Sq` entries. At odd `p`,
+`oracle/odd_oracle.py` agrees exactly with all 6564 `β` and 2 `P` entries; see
+[Independence](docs/STEENROD.md#independence).
 
 With FpKernel's environment set up (see [Checking it works](#checking-it-works))
 and `WORK` a directory outside the repository:
@@ -1308,7 +1311,8 @@ docs/HOMOTOPY.md             the homotopy records: rule, routes, record, checks,
 records/                     generated ring, homology, Steenrod and homotopy records (CC0-1.0)
 data/steenrod_chains/        ComCH's reference chain tables, for the tests (CC0-1.0)
 data/homotopy/               Toda's and Kenzo's values: checks of the homotopy records (CC0-1.0)
-oracle/                      an independent Python check of every Sq entry (p = 2)
+oracle/                      independent Python checks of every Sq entry (p = 2) and of
+                             every β and P entry (odd p); Julia tests of the odd-p one
 test/runtests.jl             checks against known cohomology and homology
 FpKernel/test/runtests.jl    the FpKernel suite, the release test among them
 LICENSES/                    canonical licence texts, fetched by `reuse download`

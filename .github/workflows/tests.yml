@@ -42,6 +42,10 @@ jobs:
       # runs their release test: every record regenerated from records/ alone.
       - name: Run the homotopy record test
         run: julia --project=FpKernel homotopy/test/test_homotopy_records.jl
+      # Complexes and ring records built in Julia, checked by the Python oracle
+      # run as a subprocess (python3 of the runner; standard library only).
+      - name: Run the odd-p oracle's tests
+        run: julia --project=FpKernel oracle/test_odd_oracle.jl
 
   python:
     name: Python checks

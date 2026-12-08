@@ -23,15 +23,12 @@ It is independent by construction:
   FpKernel instead pairs up faces of the representative's support. Both
   evaluate the same formula, so their matrices must agree exactly.
 
-The oracle covers p = 2 only. At odd p there is no second route: FpKernel
-builds the May–Steenrod chains itself (`FpKernel/src/maysteenrod.jl`), and
-ComCH's reference tables in `data/steenrod_chains/` only cross-check that
-construction in FpKernel's tests. There the correctness of P^k rests on the
-tests in `FpKernel/test/test_powers.jl` (P^1 y = y^3 on CP^3; P^1 an
-isomorphism H^4 -> H^8 on HP^2; the suspensions of CP^3 and HP^2 and the
-double suspension of CP^3, which fixed the sign) and, where one applies, on
-the mathematical checks in the records (their `checks` field), not on this
-oracle.
+`sq_oracle.py` covers p = 2 only. The odd primes have their own oracle,
+`odd_oracle.py` (see [The odd-p oracle](#the-odd-p-oracle-odd_oraclepy)
+below). It recomputes β and P^k at p = 3, 5, 7, 11 from the definitions and
+the Kaufmann–Medina-Mardones formula. So the normalisations that the records'
+own checks cannot see now have a second route: the scale of β, and the sign of
+P^1 on HP^2.
 
 ## Running
 
@@ -287,3 +284,251 @@ These figures are from a single core on an Apple-silicon laptop:
 Elimination is cheap because nearly every column becomes a pivot without any
 reduction. With the default order, the most XOR steps any space needs is
 7,876 (`HMT_32`), and the whole catalogue needs about 56,000.
+
+## The odd-p oracle (`odd_oracle.py`)
+
+`odd_oracle.py` recomputes the Bockstein β and the reduced powers P^k over
+F_p, for p = 3, 5, 7 and 11. Like `sq_oracle.py`, it works from the canonical
+facet text and the ring record `records/<stem>.F<p>.json`, and gives its
+results in the basis that record names. It is the odd-p cross-check of the β
+and P matrices in FpKernel's `<stem>.F<p>.steenrod.json`.
+
+### Independence
+
+- **No shared code.** It was written from the definitions and the literature:
+  the definition of β, and Kaufmann and Medina-Mardones, "Cochain level
+  May–Steenrod operations" (Forum Math. 33 (2021), arXiv:2010.02571), with
+  May's constants (May, "A general algebraic approach to Steenrod
+  operations", 1970). From the repository it took only the record formats and
+  the conventions in `docs/STEENROD.md` and `docs/CANONICALIZATION.md`. It
+  does not read `FpKernel/`, the Julia exporter, `scripts/steenrod_chains.py`
+  or ComCH's tables in `data/steenrod_chains/`.
+- **Its own sign conventions, checked rather than copied.** The surjection
+  operad's boundary, its C_p action and the sign of the interval cut were
+  fixed here. They were checked for consistency while the oracle was written
+  (ψ a chain map, the cut a C_p-equivariant chain map, the suspension
+  identity), not by the repository's tests, which check the oracle's outputs
+  (see [Tests](#tests-1)). The normalising constant of P^k is May's.
+- **No dependencies.** It uses only the Python standard library, and runs
+  under `python3 -I -B`.
+- **Shared with `sq_oracle.py`:** the facet parser, the stored-basis
+  machinery (generalised from bitsets to sparse vectors mod p), the CLI shape
+  and the JSON writer.
+
+### Method
+
+**Linear algebra.** This is the method of `sq_oracle.py`, carried out over
+F_p.
+
+- A cochain is a sparse dict {face index: residue}.
+- The coboundary is (δα)(σ) = Σ_i (−1)^i α(d_i σ).
+- B^d is put in echelon form, with the pivot at the largest index and pivot
+  coefficient 1, and with clearing.
+- Coordinates are taken in the stored basis: normal form modulo B^d, then
+  reduction against the stored representatives, each reduced vector carrying
+  the combination of stored representatives it equals.
+
+**β.** β is the connecting map of 0 → Z/p → Z/p² → Z/p → 0, computed from its
+definition:
+
+1. Lift the stored representative x (residues 0 … p − 1) to an integer
+   cochain X.
+2. Take the integer coboundary δX, with the sign above.
+3. Require p | δX.
+4. Set βx = [(δX)/p mod p], with no further sign.
+
+The same is done with the symmetric lift (residues in −(p−1)/2 … (p−1)/2),
+and both lifts must give the same coordinates. The records' own checks
+(rank, ββ = 0, derivation) are blind to replacing β by λβ, so the scale of β
+comes from this definition alone.
+
+**P^k.** The chain level comes from Kaufmann–Medina-Mardones, Def. 18. They
+define a C_p-equivariant chain map ψ : W(p) → X(p), from the minimal
+resolution to the surjection operad:
+
+- W(p) has ∂e_(2m+1) = T e_(2m) and ∂e_(2m) = N e_(2m−1), with T = ρ − 1
+  and N = 1 + ρ + … + ρ^(p−1).
+- ψ(e_0) = (1, 2, …, p), ψ(e_(2m+1)) = h T ψ(e_(2m)) and
+  ψ(e_(2m)) = h N ψ(e_(2m−1)).
+- h = s + i s π + … + i^(p−1) s π^(p−1). Here s prepends 1 (and is 0 on a
+  sequence that starts with 1); i prepends 1 and raises the other values by
+  1; and π deletes a single 1 and lowers the other values (0 unless 1 occurs
+  once).
+- ρ relabels a ↦ a + 1 (mod p).
+
+The signs in X(p) follow the Koszul convention. A surjection u is the top
+generator of the tensor product, in value order, of the normalised chains on
+Δ^(|u⁻¹(a)|−1).
+
+- The boundary deletes the i-th occurrence (counted from 0) of the value a,
+  with sign (−1)^(i + Σ_(b<a)(|u⁻¹(b)| − 1)).
+- A relabelling carries the Koszul sign of permuting those factors.
+
+A surjection u acts on the standard N-simplex by the interval cut. For each
+0 = j_0 ≤ j_1 ≤ … ≤ j_L = N, interval t is [j_(t−1) … j_t], and the face of
+value a is the union of its intervals (the term is zero if a vertex repeats).
+The sign is (−1)^e, where e is the sum of:
+
+- the Koszul sign of regrouping the intervals by value, an interval having
+  degree l_t = j_t − j_(t−1);
+- Σ_(a<b) (m_b − 1)·X_a, where m_a is the number of intervals of value a and
+  X_a is the sum of their degrees;
+- for each value a, the partial sums l_(a,1) + … + l_(a,i) of its interval
+  degrees, for i < m_a. This is the join x∗y of simplices, taken with sign
+  (−1)^|x|.
+
+For a degree-n cochain x, D_d(x)(σ) = ⟨x^⊗p, Δ_(ψ(e_d)) σ⟩, with the
+Koszul pairing ⟨x_1 ⊗ … ⊗ x_p, c_1 ⊗ … ⊗ c_p⟩ =
+(−1)^(Σ_(a<b) |x_b||c_a|) Π x_a(c_a). On even-degree classes that pairing
+sign is +1. Then
+
+```
+P^k x = (−1)^k · ν(−n) · D_((n−2k)(p−1))(x),
+ν(q)  = (−1)^(q(q−1)m/2) · (m!)^q,     m = (p − 1)/2.
+```
+
+This is KMM Def. 10 (May's constant ν(q)), written with KMM §6.4's
+cohomological indices k = −s and n = −q.
+
+- At p = 3 and k = 1, the constant is +1, −1, −1, +1 for n = 2, 3, 4, 5.
+- For |x| = 2k it is +1, and D_0 is the iterated Alexander–Whitney product.
+
+The oracle evaluates P^k one simplex at a time. For the standard
+(n + 2k(p − 1))-simplex it builds the terms (c; F_1, …, F_p) with every
+dim F_a = n, merging terms that differ only in the order of their factors.
+It then sums c·Π x(σ|F_a) over every face σ of that dimension. It computes
+every slot with 2k ≤ n and n + 2k(p − 1) ≤ dim, so P^2 and higher are
+included when the dimension allows; the catalogue's dimension (at most 8)
+allows only P^1 at p = 3.
+
+### Checks (fail closed)
+
+The input checks are those of `sq_oracle.py`, over F_p:
+
+- `record_coefficients` requires one of `F_3`, `F_5`, `F_7` or `F_11`.
+- `representative_coefficients` requires the residue strings `"0"` …
+  `"p−1"`. A term with coefficient `"0"` is accepted.
+- `facets_sha256`, `facet_text_canonical`, `complex_matches_record`,
+  `record_shape`, `representative_faces`, `representatives_are_cocycles`
+  (mod p), `representative_count`, `representatives_independent`,
+  `stored_basis_coordinates`, `structure_constants_shape` and
+  `structure_constants_aw` are as in the table above. Products are recomputed
+  by Alexander–Whitney mod p.
+
+The operation checks are new:
+
+| check | what it requires |
+|---|---|
+| `bockstein_lift_divisible` | p divides the integer coboundary of each lifted representative |
+| `bockstein_lift_independent` | the 0 … p−1 lift and the symmetric lift give the same β coordinates |
+| `beta_beta_zero` | ββ = 0, as a product of the oracle's β matrices |
+| `images_are_cocycles` | every βx and P^k x is a cocycle mod p |
+| `p_top_equals_aw_power` | P^k x = x^p on cochains for \|x\| = 2k (iterated Alexander–Whitney) |
+| `p_top_equals_stored_power` | for \|x\| = 2k, the coordinates of P^k x equal x^p computed from the record's `structure_constants` |
+
+### Output and comparison
+
+- **Batch output.** It writes `<stem>.F<p>.json` (or
+  `<stem>.F<p>.FAILED.json`) and `summary.json`, which has per-prime
+  totals.
+- **Fields.** The fields are those of `sq_oracle.py`, with these changes:
+  - `p` is the prime;
+  - `dim_H_Fp` replaces `dim_H_F2`;
+  - `n_beta` and `n_P` count the entries;
+  - `P_slots` lists each (k, n) with its constant.
+- **Entries.** They have the records' shape: `{"op": "beta", "k": null, …}`
+  or `{"op": "P", "k": k, …}`, with residue strings. They come in the order
+  of the records: every β by degree, then P by (k, n), then by source index.
+- **Comparison.** `--compare` keys entries by (op, degree, k, index) and
+  requires, per (stem, p), the same ring-record binding (file and sha256),
+  `coefficients` `F_<p>`, and exactly the same β and P entries. Sq entries
+  and other keys are ignored. A disagreement lists every differing entry in
+  `differences`.
+
+```sh
+python3 -I -B oracle/odd_oracle.py --facets cache/canonical/<stem>.txt \
+    --record records/<stem>.F3.json --out "$WORK/<stem>.F3.json"
+python3 -I -B oracle/odd_oracle.py --facets some_complex.txt --p 5 --out "$WORK/own.json"
+python3 -I -B oracle/odd_oracle.py --all --cache cache/canonical --records records \
+    --out "$WORK/odd" [--p 3,5] [--stems a,b]
+python3 -I -B oracle/odd_oracle.py --compare "$WORK/odd" --steenrod records \
+    --out "$WORK/odd-compare.json"
+```
+
+The exit codes are those of `sq_oracle.py`. `--kmax K` restricts P^k to
+k ≤ K. On the release records the two commands print:
+
+```
+792/792 (space, p) pass, 0 failed; 6564 beta and 2 P entries (61 non-zero); <seconds> s; summary in WORK/odd/summary.json
+compare: {'agree': 792, 'disagree': 0, 'missing': 0, 'oracle_failed': 0}; 6564 beta and 2 P entries agree; written to WORK/odd-compare.json
+```
+
+The two P entries are P^1 x2 = x6 on CP^3 and P^1 x4 = x8 on HP^2, both at
+p = 3. In the stored basis of HP^2, x4·x4 = x8, so P^1 u = +u² for that
+generator. The oracle reaches this sign independently: its degree-4 constant
+is fixed from P^1 y = y³ on CP^3 through the suspension. When the oracle was
+written, it was also checked on the real complexes that [P^1 σy] = σ[y³] in
+H^7(ΣCP^3), that [P^1 σ²y] = σ²[y³] in H^8(Σ²CP^3) and that
+[P^1 σu] = σ[P^1 u] in H^9(ΣHP^2). Each holds exactly on cochains and is
+non-zero in cohomology.
+
+### Tests
+
+```sh
+julia --project=FpKernel oracle/test_odd_oracle.jl
+```
+
+The tests are in Julia and treat the oracle as a black box: they build every
+complex and every ring record in code, write them to a temporary folder, and
+run `python3 -I -B oracle/odd_oracle.py` as a subprocess (`PYTHON` names
+another interpreter). They load nothing of FpKernel, so the answers they
+expect come from the mathematics, not from the code the oracle checks. The
+182 tests run in about 10 s, on CI too. They cover:
+
+- **Known spaces** (own-basis mode).
+  - On the Moore spaces M(Z/q, n), built as mapping cones of the degree-q map
+    S¹ → S¹ and suspended for n = 1, 2, 3 at p = 3, 5, 7: β is an isomorphism
+    H^n → H^(n+1) for q = p, and zero for q = p². M(Z/2, 1) is acyclic mod p.
+  - Spheres S^1, S^3 and S^6 have no non-zero operation at p = 3 and 5.
+- **The stored-basis gate,** on a record for M(Z/3,1) ⊔ M(Z/3,1) with the
+  basis (x_b, 2x_a) of H¹ and (w_a, w_a + w_b) of H², where w_c = βx_c is
+  computed in the test from the integer coboundary, and the structure
+  constants are the test's own Alexander–Whitney products.
+  - The oracle's β is (2, 1) and (2, 0) in those coordinates: this pins both
+    the scale and the sign of β (β → −β fails it).
+  - The same operations in all four face orders; a representative moved by a
+    coboundary and a zero-coefficient term change nothing.
+- **Thirteen forgeries, each refused** with exit code 2, no output file, and
+  the named check failed: a wrong hash, a trailing newline, the wrong
+  coefficients field (`F_2`, `Z`, `F_13`, none), a non-cocycle (a dropped
+  term or a rescaled term), dependent representatives, a coboundary
+  representative, a wrong count, a bad residue (`"3"`, `"-1"`, `"01"`, a
+  number), an unknown face, a wrong structure constant, a structure constant
+  that is not a residue, and a stored cube a³ ≠ 0 on S² × S⁴ where P¹a = 0
+  (`p_top_equals_stored_power`; the honest record passes it).
+- **The CLI.**
+  - Single-space mode, own-basis mode (and its missing `--p`).
+  - A batch with one failing space.
+  - `--compare` on synthetic records: agree, a β sign slip, a wrong binding,
+    a dropped entry, missing.
+
+What they do not reach: the oracle's internals (the surjection operad's signs,
+the interval cut, May's constant) are tested only through its outputs. No
+complex small enough to build in code has y³ ≠ 0 (CP^3 is the smallest), so
+P^1 y = y³ in cohomology, its sign, and the Cartan formula with non-zero terms
+are checked on the real CP^3 and HP^2 complexes only: by the comparison with
+FpKernel's records above and by `p_top_equals_stored_power`. That needs the
+facet cache, so it runs locally, not on CI.
+
+### Performance
+
+These figures are from a single core on an Apple-silicon laptop:
+
+- The batch over all 792 (stem, p) pairs takes about 8 s, including the
+  product recheck.
+- No space takes more than about 0.1 s.
+- The P^1 chain on degree 4 at p = 3 (HP^2) has 177 terms after merging, and
+  is built in well under a second.
+- Chains grow quickly with p and n. At p = 5, the P^1 chain on degree 3 has
+  about 400,000 raw terms and takes about 40 s to build. The catalogue needs
+  no such chain.
