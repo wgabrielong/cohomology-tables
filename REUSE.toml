@@ -5,6 +5,7 @@ version = 1
 path = [
   "src/**",
   "FpKernel/**",
+  "CertCheck/**",
   "homotopy/**",
   "scripts/**",
   "test/**",

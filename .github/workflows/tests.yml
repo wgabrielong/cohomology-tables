@@ -47,6 +47,28 @@ jobs:
       - name: Run the odd-p oracle's tests
         run: julia --project=FpKernel oracle/test_odd_oracle.jl
 
+  certcheck:
+    name: CertCheck (Julia ${{ matrix.julia-version }})
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        julia-version: ["1.10", "1.12", "1"]
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: julia-actions/setup-julia@v3
+        with:
+          version: ${{ matrix.julia-version }}
+      - name: Set up CertCheck's environment
+        run: julia --project=CertCheck -e 'using Pkg; Pkg.instantiate()'
+      # Certificates made by scripts/integral_certificates.jl on complexes built
+      # in code, then forged; the catalogue's certificates are checked locally.
+      - name: Run the certificate checker's tests
+        run: julia --project=CertCheck CertCheck/test/runtests.jl
+
   python:
     name: Python checks
     runs-on: ubuntu-latest

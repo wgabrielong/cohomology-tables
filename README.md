@@ -522,6 +522,30 @@ which no record check can see. See
 [docs/STEENROD.md](docs/STEENROD.md#checks) for the definitions and for what the
 checks do not cover.
 
+### Certificates over `ZZ`
+
+Each space has an integral reduction certificate: a triple (f, g, h) from
+its chain complex to a small complex with a diagonal differential.
+`scripts/integral_certificates.jl` produces them. A separate checker,
+[CertCheck](CertCheck/README.md), shares no code with OSCAR, Polymake,
+FpKernel or the producer. It rebuilds the chain complex from the facet text,
+verifies the identities fg = 1, gf + ∂h + h∂ = 1, f∂ = ∂f, g∂ = ∂g and
+hh = fh = hg = 0, and reads the homology off the small complex.
+
+**All 198 spaces pass:**
+
+- The integral homology records agree, as do those over `QQ` and the five
+  prime fields.
+- Every `ZZ` and `QQ` ring record is confirmed: its representatives form a
+  basis, every stored structure constant is the Alexander–Whitney class, and
+  the products it leaves out are 0.
+- Every π_1 certificate of the homotopy records replays.
+
+186 spaces are checked exactly. The 12 largest are checked by Freivalds's
+random test, where a false identity survives with probability at most about
+2^−84. The certificates are not committed (375 MiB), but the check's summary is:
+[data/certificates/integral-reductions.json](data/certificates/integral-reductions.json).
+
 ### What is *not* independent
 
 **Over `ZZ`, agreement with `Oscar.homology` is definitional, not evidence.**
@@ -529,9 +553,10 @@ Integral Smith normal form does not scale — `snf` of `RP^5`'s third boundary
 matrix (2277 × 1174) did not finish in four minutes — so the `ZZ` path delegates
 to Polymake. Comparing the two therefore compares Polymake with itself. It still
 catches packing mistakes, and `--deep` re-derives integral homology here
-independently for complexes small enough to afford it, but the honest
-independent checks over `ZZ` are the published headers and the universal-
-coefficients cross-check above.
+independently for complexes small enough to afford it. The independent
+checks over `ZZ` are the published headers, the universal-coefficients
+cross-check above, and, for every space, the certificates checked by
+CertCheck.
 
 ### One source disagrees with itself
 
@@ -741,7 +766,9 @@ One consequence worth stating plainly: **over `ZZ` the agreement with
 `Oscar.homology` is definitional, not an independent check.** It still catches
 packing mistakes, and `scripts/verify_homology.jl --deep` re-derives integral
 homology independently (through the subquotient and its Smith form) for
-complexes small enough to afford it. Over a field the check against `H^*` *is*
+complexes small enough to afford it, and every space's integral homology has a
+certificate that [CertCheck](CertCheck/README.md) checks without Polymake (see
+[Certificates over `ZZ`](#certificates-over-zz)). Over a field the check against `H^*` *is*
 independent, since the cup product side is built from a cochain complex through
 OSCAR's `DGAlgCohRing`.
 
@@ -1304,6 +1331,8 @@ scripts/homotopy_export.jl   generate the homotopy records
 scripts/homotopy_manifest.jl write the two homotopy columns of records/MANIFEST.tsv
 scripts/homotopy_report.jl   the homotopy tables of the README and docs/HOMOTOPY.md
 scripts/homotopy_kenzo_refs.jl  extract Kenzo's values (checks only) from Teocalli's history
+scripts/integral_certificates.jl  the integral reduction certificates (untrusted producer)
+CertCheck/                   the certificate checker: homology, Z and Q rings, π_1 replays
 docs/CANONICALIZATION.md     the canonical form the hashes are taken over
 docs/PROVENANCE.md           where the complexes come from and what to cite
 docs/STEENROD.md             the Steenrod records: schema, conventions, signs, checks
@@ -1311,6 +1340,7 @@ docs/HOMOTOPY.md             the homotopy records: rule, routes, record, checks,
 records/                     generated ring, homology, Steenrod and homotopy records (CC0-1.0)
 data/steenrod_chains/        ComCH's reference chain tables, for the tests (CC0-1.0)
 data/homotopy/               Toda's and Kenzo's values: checks of the homotopy records (CC0-1.0)
+data/certificates/           the certificate check of the whole catalogue (CC0-1.0)
 oracle/                      independent Python checks of every Sq entry (p = 2) and of
                              every β and P entry (odd p); Julia tests of the odd-p one
 test/runtests.jl             checks against known cohomology and homology
