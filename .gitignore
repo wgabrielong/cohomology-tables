@@ -21,3 +21,6 @@ __pycache__/
 /.julia-depot/
 # Local instructions for Claude Code
 /CLAUDE.md
+
+# Counterexamples that Supposition.jl records locally (FpKernel/test/property)
+/FpKernel/test/property/SuppositionDB/

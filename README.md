@@ -546,6 +546,31 @@ random test, where a false identity survives with probability at most about
 2^−84. The certificates are not committed (375 MiB), but the check's summary is:
 [data/certificates/integral-reductions.json](data/certificates/integral-reductions.json).
 
+### Property-based tests
+
+`FpKernel/test/property/` uses [Supposition.jl](https://github.com/Seelengrab/Supposition.jl)
+to build many complexes whose answer is known without the code under test. It
+starts from seven closed manifolds (S^1, S^2, S^3, RP^2, the torus, RP^3 and
+the genus-2 surface), plus a wedge and a graph, and requires FpKernel's
+invariants over `GF(2)` and `GF(3)` to behave as theory says. The invariants
+are the Betti numbers, the ranks of the cup products, of `β`, of the `Sq^k`
+and of `P^1`. The properties are:
+
+- **Relabelling.** Relabelling the vertices changes nothing.
+- **PL invariance.** Random sequences of bistellar moves and stellar
+  subdivisions change nothing.
+- **Suspension.** Suspension shifts every invariant up one degree and kills
+  the products.
+- **Cones.** Cones are acyclic.
+- **Wedges.** Wedges add the reduced Betti numbers.
+- **Connected sums.** Connected sums of manifolds of the same dimension add
+  them in the middle degrees.
+- **Products with a circle.** These follow Künneth, including the ranks of
+  the operations.
+
+A failure is shrunk to the fewest moves that still fail. CI runs 20 examples
+per property, and a nightly workflow runs 300 with a new seed each night.
+
 ### What is *not* independent
 
 **Over `ZZ`, agreement with `Oscar.homology` is definitional, not evidence.**
@@ -1345,6 +1370,7 @@ oracle/                      independent Python checks of every Sq entry (p = 2)
                              every β and P entry (odd p); Julia tests of the odd-p one
 test/runtests.jl             checks against known cohomology and homology
 FpKernel/test/runtests.jl    the FpKernel suite, the release test among them
+FpKernel/test/property/      property-based tests (Supposition.jl), own environment
 LICENSES/                    canonical licence texts, fetched by `reuse download`
 REUSE.toml                   per-path licensing (oracle/ by its SPDX headers); authoritative
 ```

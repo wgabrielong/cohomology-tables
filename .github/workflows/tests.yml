@@ -69,6 +69,26 @@ jobs:
       - name: Run the certificate checker's tests
         run: julia --project=CertCheck CertCheck/test/runtests.jl
 
+  property:
+    name: Property suite (Julia ${{ matrix.julia-version }})
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        julia-version: ["1.12", "1"]
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: julia-actions/setup-julia@v3
+        with:
+          version: ${{ matrix.julia-version }}
+      - name: Set up the property suite's environment
+        run: julia --project=FpKernel/test/property -e 'using Pkg; Pkg.instantiate()'
+      - name: Run the property suite (20 examples per property, fixed seed)
+        run: julia --project=FpKernel/test/property FpKernel/test/property/runtests.jl
+
   python:
     name: Python checks
     runs-on: ubuntu-latest
