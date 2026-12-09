@@ -23,11 +23,19 @@ It is independent by construction:
   FpKernel instead pairs up faces of the representative's support. Both
   evaluate the same formula, so their matrices must agree exactly.
 
-`sq_oracle.py` covers p = 2 only. The odd primes have their own oracle,
+The oracle covers p = 2 only. Of odd p, the Steenrod records say in their
+`method.P.independence` that the correctness of P^k rests on the tests in
+`FpKernel/test/test_powers.jl` (P^1 y = y^3 on CP^3; P^1 an isomorphism
+H^4 -> H^8 on HP^2; the suspensions of CP^3 and HP^2 and the double
+suspension of CP^3, which fixed the sign) and, where one applies, on the
+mathematical checks in the records (their `checks` field), not on this
+oracle.
+
+That was written before the odd primes had an oracle of their own.
 `odd_oracle.py` (see [The odd-p oracle](#the-odd-p-oracle-odd_oraclepy)
-below). It recomputes β and P^k at p = 3, 5, 7, 11 from the definitions and
-the Kaufmann–Medina-Mardones formula. So the normalisations that the records'
-own checks cannot see now have a second route: the scale of β, and the sign of
+below) recomputes β and P^k at p = 3, 5, 7, 11 from the definitions and the
+Kaufmann–Medina-Mardones formula. So the normalisations that the records' own
+checks cannot see now have a second route: the scale of β, and the sign of
 P^1 on HP^2.
 
 ## Running
