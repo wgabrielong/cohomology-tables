@@ -63,11 +63,67 @@ ring structure: F_2[x1]/(x1^5),  |x1| = 1
 checks: unit law and graded commutativity hold
 ```
 
-**Contents.** [Installation](#installation) ·
+## What is here
+
+**The data.** Everything below is in `records/`, under CC0, with a one-line
+summary per space in `records/MANIFEST.tsv`:
+
+- **Cohomology rings with full cup product tables, and homology.** These cover
+  198 spaces over `ZZ`, `QQ`, `GF(2)`, `GF(3)`, `GF(5)`, `GF(7)` and `GF(11)`,
+  in 2772 records. Each group has a named basis, and the products are given
+  as structure constants in that basis (except where a ring has more than 40
+  basis classes, which is too many to tabulate).
+- **Steenrod operations.** The records give `Sq^k`, `β` and `P^k` on every
+  computable (space, prime), and the Wu and Stiefel–Whitney classes of the
+  178 entries that are closed manifolds. Each record also lists the outcome
+  of the identities its operations must satisfy. There are 1020 records.
+- **Homotopy groups π_2 … π_16.** There is one record per catalogue entry,
+  204 in all. Each degree is computed, carried over by a cited theorem,
+  zero by a theorem, recorded as not finitely generated, or marked as not
+  computed, with the reason.
+
+**The software:**
+
+- **The Julia package (`src/`).** It computes the cohomology ring and the
+  homology of any simplicial complex you give it, over `ZZ`, `QQ` or a finite
+  field. It puts each group in canonical form, prints the cup product table,
+  and names the ring when one class generates it. See
+  [Computing a space](#computing-a-space) and
+  [Your own complex](#using-your-own-simplicial-complex).
+- **`FpKernel`.** A separate kernel for the Steenrod operations and the Wu and
+  Stiefel–Whitney classes. It does not load OSCAR, and it re-verifies every
+  stored basis before using it. See [Steenrod operations](#steenrod-operations).
+- **`homotopy/`.** This runs [Teocalli.jl](docs/HOMOTOPY.md#teocallijl), a Julia
+  translation of the parts of Kenzo's effective homology that the Whitehead
+  tower needs, and turns its output into records. See
+  [Homotopy groups](#homotopy-groups).
+- **`scripts/`.** These regenerate every record and every model of the
+  catalogue from its sources.
+
+**The verification.** [Correctness](#correctness) explains each kind of check
+in plain terms, and says what each one does and does not establish. In brief:
+
+- **Two methods.** Homology and cohomology are computed by two unrelated
+  methods, and the results are compared over eleven rings.
+- **Certificates.** Every space has certificates for its integral homology,
+  its `ZZ` and `QQ` rings and its fundamental group. They are checked by
+  CertCheck, a small program that shares no code with the one that produced
+  them.
+- **Steenrod entries.** Every one is recomputed by one of two independent
+  programs, and checked against the identities it must satisfy.
+- **Computed homotopy groups.** These are compared with Kenzo's values, with
+  Toda's tables and with theorems, and recomputed with Teocalli's
+  optimisations switched off.
+- **Tests of the code itself.** Automated test suites run on every change.
+  Property-based tests check theorems on randomly built complexes. Mutation
+  tests check that the tests would catch a weakened check.
+
+**Contents.** [What is here](#what-is-here) · [Installation](#installation) ·
 [Coverage](#coverage-the-catalogue-of-spaces) ·
 [Completeness](#completeness-of-the-computations) ·
 [Correctness](#correctness) · [Computing a space](#computing-a-space) ·
 [Homology](#homology) · [Steenrod operations](#steenrod-operations) ·
+[Homotopy groups](#homotopy-groups) ·
 [Your own complex](#using-your-own-simplicial-complex) ·
 [Records](#generated-records) · [Reading the output](#reading-the-output) ·
 [Time budget](#time-budget) ·
@@ -468,7 +524,102 @@ the other. That makes them worth checking against each other, and against
 outside authorities. This section records what is checked, what the corpus
 currently reports, and what is *not* guaranteed.
 
-### The cross-check: H_* against H^*, over ten rings
+### The kinds of check, in brief
+
+Software testing has its own vocabulary. This is what each kind of check below
+does, and what it can establish.
+
+- **Test suite.** This is a program that runs the code on inputs whose answers
+  are known, such as spheres, projective spaces and products, and compares the
+  results. Each comparison is one *check*, so "7903 checks pass" counts
+  comparisons. A test shows that the code is right on its inputs, and on
+  nothing else.
+- **Continuous integration (CI).** GitHub reruns the test suites on fresh
+  machines after every change to the repository, under several Julia versions,
+  so a change that breaks something is noticed at once. A *nightly* run is the
+  same thing on a schedule. CI cannot run the checks that need the catalogue's
+  triangulations, because those are not stored in the repository. Such checks
+  are run locally, and their summaries are committed.
+- **Independent recomputation (an *oracle*).** A second program, written
+  separately and sharing no code with the first, computes the same numbers,
+  and the two must agree on every entry. It is like computing an invariant by
+  two different methods: a bug would have to occur identically in both. The
+  oracles here are written in another language, Python, and use only its
+  standard library.
+- **Certificate.** This is extra data, output with a result, that makes the
+  result easy to verify; it is the computational counterpart of a proof. Here
+  the certificate is a chain homotopy equivalence (f, g, h) from the chain
+  complex to a small complex whose homology can be read off. Checking it means
+  verifying a few matrix identities, which is far easier than computing
+  homology. The program that makes the certificates need not be trusted: if it
+  is wrong, the check fails. Only the *checker* must be right, and it is kept
+  small and separate.
+- **Freivalds's test.** This checks a matrix identity AB = C without forming
+  AB: multiply both sides by a random integer vector and compare. If AB ≠ C,
+  one trial passes by chance with probability at most 1/(2^21 + 1) here, so
+  four trials leave about 2^−84. It is used only where exact multiplication is
+  too large.
+- **Consistency checks.** These are identities the data must satisfy whatever
+  the space: the Adem relations, the Cartan formula, Wu's formula, Sq^1 equal
+  to the Bockstein. Each Steenrod record lists the outcome of each.
+  - An *instance* of an identity is *substantive* when some term of it lies
+    in a non-zero group, so that it could fail.
+  - A check none of whose instances is substantive is reported as
+    `not_applicable`, not as `pass`.
+  - Such checks catch many errors but not all: none of them can tell β from
+    2β, for example.
+- **Gate.** This is a verification step that must pass before anything is
+  computed from an input; there are gates for the stored bases in `FpKernel` and
+  for the π_1 certificates of the homotopy records. An input that fails is
+  refused, not guessed at; such a gate is said to *fail closed*.
+- **Pinned results.** A test can hold the SHA-256 hash, a fingerprint, of an
+  exact output, such as the table of check outcomes on all 990 Steenrod
+  records. Any change to that output changes the hash and fails the test, so no
+  result can change unnoticed.
+- **Property-based tests.** A generator builds many random inputs, and the
+  test asserts a theorem for each of them.
+  - Here the inputs are complexes made by subdivision, bistellar moves,
+    suspension, cones, wedges, connected sums and products. The theorems are
+    PL invariance, the suspension isomorphism, Künneth and the like.
+  - A failing input is *shrunk* to a smallest counterexample.
+  - The random *seed* is printed, so that any run can be repeated exactly.
+- **Mutation tests.** These test the tests. A tool makes many *mutants*:
+  copies of the code, each with one small deliberate error, such as `>` for
+  `>=`, `n + 1` for `n + 2`, or a deleted line. It then runs the tests on each.
+  - A mutant the tests fail on is *killed*.
+  - One they pass marks a weakness in the tests, unless the change cannot
+    alter any result; such a mutant is called *equivalent*.
+  - The share of mutants killed measures how well the tests guard the code.
+- **Ablation.** This means rerunning a computation with one of its
+  optimisations switched off. If the results do not change, they do not
+  depend on that optimisation. It does not show that the method is right,
+  since both runs share it.
+- **External references.** These are values computed independently or
+  published: Toda's tables of the homotopy groups of spheres, the values the
+  Kenzo program computes on the same complexes, and theorems such as Hurewicz,
+  Hilton–Milnor and the formulas for the low homotopy groups of simply
+  connected 4-manifolds (J. H. C. Whitehead; Duan and Liang).
+
+### What is checked, and how much
+
+| Data | Independent check | Coverage |
+|---|---|---|
+| Homology over `ZZ`, `QQ` and the five prime fields (1386 records) | Certificates, checked by CertCheck; `H_*` against `H^*` over eleven rings | All 198 spaces: 186 exactly, the 12 largest by Freivalds's test |
+| `ZZ` and `QQ` cup product rings (396 records) | Certificates, checked by CertCheck | All pass |
+| `GF(p)` cup product rings (990 records) | Every stored product recomputed by Alexander–Whitney, in `FpKernel`'s gate and in both oracles | Every stored product (22 records are too large to store any) |
+| `Sq^k` entries (1810) | `oracle/sq_oracle.py` | All agree |
+| `β` and `P^k` entries (6564 and 2) | `oracle/odd_oracle.py` | All agree |
+| Steenrod identities (the records' `checks`) | Consistency checks | 2091 `pass`, 0 `fail`, 4047 `not_applicable` |
+| Wu and Stiefel–Whitney classes (178 closed manifolds) | Consistency checks (Wu's formula, w = Sq(v)), which determine them from the independently confirmed `Sq` and products | All pass; no second program computes them |
+| π_1 verdicts (198) | Certificates, rerun by the gate and replayed by CertCheck | All |
+| Computed π_n (135 groups) | Kenzo or Toda (121); theorems only (10); ablation (123) | 4 groups have no check |
+| π_n from theorems (1343 entries, 1110 of them zero) | The cited theorems | Derived, not recomputed |
+
+Every comparison over the whole catalogue was run locally on the released data,
+and its summary is committed. CI reruns the checkers and oracles on complexes
+built in code.
+
+### The cross-check: H_* against H^*, over eleven rings
 
 `scripts/verify_homology.jl --cross` computes both sides for every space and
 compares them. What is compared depends on the ring:
@@ -546,6 +697,61 @@ random test, where a false identity survives with probability at most about
 2^−84. The certificates are not committed (375 MiB), but the check's summary is:
 [data/certificates/integral-reductions.json](data/certificates/integral-reductions.json).
 
+### The homotopy records
+
+Every computed group is checked where something independent is known:
+
+- **External references.** 121 of the 135 computed groups agree with one:
+  118 with Kenzo's value on the same complex, and 36 with Toda's tables
+  (some with both).
+- **Theorems only.** 10 more are checked against theorems alone, such as
+  Hurewicz, the Moore space formulas, the 4-manifold formulas, products and
+  fibrations.
+- **No check.** 4 have nothing to compare with: π_6 of M(Z/5,2), π_7 of
+  M(Z/7,3) and of M(Z/8,4), and π_4 of CP^2#(S^2×S^2).
+- **π_1.** Every entry's verdict on π_1, which decides how its homotopy
+  groups are found, comes with a certificate. The gate reruns it here and
+  CertCheck replays it.
+
+None of these checks fails. The per-degree checks are listed in each record,
+and described in [docs/HOMOTOPY.md](docs/HOMOTOPY.md).
+
+Teocalli computes π_n by the Whitehead tower. It kills the lowest homotopy
+group by a fibration whose fibre is an Eilenberg–MacLane space, and repeats.
+It keeps the homology of each stage computable by *effective homology*:
+explicit chain-level reductions to finite complexes, carried from stage to
+stage by the twisted Eilenberg–Zilber reduction and the basic perturbation
+lemma. Along the way it makes several choices for speed, none of which should
+change any group. An ablation tests this. `scripts/homotopy_ablation.jl` runs
+the computed entries again, under the same memory rule, each time with one of
+the following choices switched off or changed. It then compares every degree
+reached with the record.
+
+- **`route_summand`.** The tower kills one cyclic summand of π_n at a time,
+  as Kenzo does, instead of the whole group at once with a product fibre.
+- **`model_reduce`.** Before the tower, the complex is replaced by a smaller
+  one of the same homotopy type. This configuration does it by collapsing a
+  spanning tree of the 1-skeleton, instead of taking the quotient by a large
+  contractible subcomplex found greedily.
+- **`no_bypass`.** The perturbation at the bottom of each stage is computed on
+  every generator. Normally it is skipped on the generators whose base factor
+  lies below the degree being killed.
+- **`serial`.** The run uses one processor thread instead of eight, which
+  rules out errors from parallel computation.
+- **`memo_tight`.** Intermediate results that are normally stored and reused
+  are mostly discarded and recomputed.
+
+All 26 computed entries ran, each up to the last degree its record run had
+finished within 60 s. That covers 123 of the 135 computed groups. No
+configuration gives a group that differs from its record, though π_3 of
+Chessboard(4,4) ran out of time on the summand route and was not compared. The
+12 most expensive groups have not been run yet, among them CP^3's π_10 and
+M(Z/5,2)'s π_6. This shows that the values do not depend on these choices, not
+that the method is right: every configuration runs the same effective-homology
+machinery. Details and the table of results are in
+[docs/HOMOTOPY.md](docs/HOMOTOPY.md#ablation-the-optimisations-change-no-value)
+and [`data/homotopy/ablation/`](data/homotopy/ablation/).
+
 ### Property-based tests
 
 `FpKernel/test/property/` uses [Supposition.jl](https://github.com/Seelengrab/Supposition.jl)
@@ -600,6 +806,15 @@ independently for complexes small enough to afford it. The independent
 checks over `ZZ` are the published headers, the universal-coefficients
 cross-check above, and, for every space, the certificates checked by
 CertCheck.
+
+**The Wu and Stiefel–Whitney classes have no second computation.** They are
+pinned down by consistency checks. On a closed manifold, Wu's formula
+⟨v_k·y, [K]⟩ = ⟨Sq^k y, [K]⟩ for all y determines v from `Sq` and the cup
+product, by Poincaré duality, and w = Sq(v) then determines w. Both `Sq` and
+the products are confirmed independently, and every check passes on all 178
+closed manifolds. What is not independent is the code that evaluates the
+checks, which is `FpKernel`'s own; the [mutation tests](#mutation-tests)
+measure how well its tests guard it.
 
 ### One source disagrees with itself
 
@@ -988,6 +1203,10 @@ wedges of spheres (Hilton–Milnor), Moore spaces, the closed 4-manifold formula
 (J. H. C. Whitehead; Duan and Liang), the Hopf fibrations and products, and the
 carried-over value where both exist. None fails. `records/MANIFEST.tsv` sums the
 records up in two columns, `homotopy_route` and `homotopy` (`2:Z 3:Z 4:Z/2 …`).
+
+How far these checks reach, and an ablation that reruns the computations with
+Teocalli's optimisations switched off, are in
+[The homotopy records](#the-homotopy-records) under Correctness.
 
 ```bash
 julia --project=FpKernel homotopy/test/test_homotopy_records.jl   # the release test (no Teocalli needed)
