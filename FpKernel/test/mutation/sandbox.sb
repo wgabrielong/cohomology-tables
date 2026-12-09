@@ -1,0 +1,7 @@
+; SPDX-License-Identifier: GPL-3.0-or-later
+; macOS sandbox for the mutation runs (optional): no writes under ~/.julia, no network.
+;   sandbox-exec -D HOME="$HOME" -f FpKernel/test/mutation/sandbox.sb homotopy/julia.sh ...
+(version 1)
+(allow default)
+(deny file-write* (subpath (string-append (param "HOME") "/.julia")))
+(deny network*)

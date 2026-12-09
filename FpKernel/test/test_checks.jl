@@ -5,19 +5,22 @@ substantive instance, fails on a forged change of one value (a coefficient of
 `operations`, `wu` or `stiefel_whitney`, or the homology record's invariant
 factors or top group), and is not_applicable on a case with no substantive
 instance or whose precondition fails. Built cases also make each
-side of an identity, its signs and the order of its factors, and each disjunct
-of a liveness rule matter on their own (a right side that is not 0, an instance
-live through one term only, a not_applicable case that has instances), so that
-a check that drops one fails a test without the cache; the diagonal tautologies
+side of an identity, its signs and the order of its factors, and each part of
+a liveness rule matter on their own (a right side that is not 0, an instance
+live through one term only, a not_applicable case that has instances, in which
+one part of the rule is false on every instance), so that a check that drops
+or weakens one fails a test without the cache; the diagonal tautologies
 (Amendment A) are shown not to be substantive, and the diagonal instances that
 are not tautologies (cartan with k even, beta_derivation and cartan_p1 with |x|
 even) to be substantive and able to fail; and every coefficient of `wu`
 and `stiefel_whitney` of every closed complex built here is shown to be read
 (checks 15 and 16). Then: how instances are counted (every one evaluated, a
-slot `not computed` skipped); the products the checks compute when a ring
-record stores none; the refusals; and a sweep over all 990 catalogue pairs (no
-check fails; the statuses are pinned, per check and by a SHA-256 of the whole
-table, and printed).
+slot `not computed` skipped, in every check that reads one); the products the
+checks compute when a ring record stores none; the refusals; and a sweep over
+all 990 catalogue pairs (no check fails; the statuses are pinned, per check and
+by a SHA-256 of the whole table, and printed). FpKernel/test/mutation/ measures
+these promises: every mutant of checks.jl that changes a check's result or
+message on some valid input fails a test here, without the cache.
 
     julia --project=FpKernel FpKernel/test/test_checks.jl
 
@@ -231,6 +234,18 @@ function ck_forge_wu(r, d, row)
   return f
 end
 
+"""
+A copy of the record `r` with the slot of op^k on H^n (k = nothing for beta) marked
+`not computed`, its entries removed.
+"""
+function ck_not_computed(r, op, k, n)
+  f = deepcopy(r)
+  s = only(s for s in f["slots"] if s["op"] == op && s["k"] == k && s["degree"] == n)
+  s["status"], s["reason"] = "not computed", "a test"
+  filter!(e -> !(e["op"] == op && e["k"] == k && e["a"]["degree"] == n), f["operations"])
+  return f
+end
+
 "The homology record of `b`, changed by `f!` (on its parsed JSON) and read back from a new file."
 function ck_forge_homology(f!, b)
   d = plain(JSON3.read(read(b.H.path)))
@@ -271,6 +286,8 @@ end
     "S^6" => ck_build(sphere_facets(6), 2; space = "S^6"),
     "S^1+S^3" => ck_build(ck_disjoint(sphere_facets(1), sphere_facets(3)), 2; space = "S^1 + S^3"),
     "point" => ck_build([[0]], 2; space = "point"),
+    # D = 1, the least dimension at which checks 8 and 9 apply
+    "S^1" => ck_build(sphere_facets(1), 2; space = "S^1"),
     "S^3+S^6" => ck_build(ck_disjoint(sphere_facets(3), sphere_facets(6)), 2; space = "S^3 + S^6"),
     "S^2+S^3+S^6" => ck_build(ck_disjoint(sphere_facets(2), sphere_facets(3), sphere_facets(6)), 2;
                               space = "S^2 + S^3 + S^6"),
@@ -289,7 +306,26 @@ end
     # 49 classes, over the ring-record writer's 40: no structure constants, so the
     # checks compute the products (FpKernel's cup)
     "RP^2+K_11" => ck_build(ck_disjoint(rp(2), complete_graph_facets(11)), 2; space = "RP^2 + K_11",
-                            torsion = [(1, 2)]))
+                            torsion = [(1, 2)]),
+    # one part of a liveness rule false on every instance (the testset "each part of a liveness
+    # rule matters alone"); Delta^n, a simplex, raises the dimension and adds only to H^0
+    "T^2+D^3" => ck_build(ck_disjoint(torus7_facets(), [collect(0:3)]), 2; space = "T^2 + Delta^3"),
+    "S^1+S^1+S^3" => ck_build(ck_disjoint(sphere_facets(1), sphere_facets(1), sphere_facets(3)), 2;
+                              space = "S^1 + S^1 + S^3"),
+    "S^2xS^2+D^5" => ck_build(ck_disjoint(ck_product(sphere_facets(2), sphere_facets(2)), [collect(0:5)]), 2;
+                              space = "S^2 x S^2 + Delta^5"),
+    "S^2+S^5" => ck_build(ck_disjoint(sphere_facets(2), sphere_facets(5)), 2; space = "S^2 + S^5"),
+    "S^1+S^3+S^4" => ck_build(ck_disjoint(sphere_facets(1), sphere_facets(3), sphere_facets(4)), 2;
+                              space = "S^1 + S^3 + S^4"),
+    "S^2+S^4+D^6" => ck_build(ck_disjoint(sphere_facets(2), sphere_facets(4), [collect(0:6)]), 2;
+                              space = "S^2 + S^4 + Delta^6"),
+    "S^1+S^2+S^5" => ck_build(ck_disjoint(sphere_facets(1), sphere_facets(2), sphere_facets(5)), 2;
+                              space = "S^1 + S^2 + S^5"),
+    "S^2+S^6" => ck_build(ck_disjoint(sphere_facets(2), sphere_facets(6)), 2; space = "S^2 + S^6"),
+    "S^2+S^3+S^5" => ck_build(ck_disjoint(sphere_facets(2), sphere_facets(3), sphere_facets(5)), 2;
+                              space = "S^2 + S^3 + S^5"),
+    "S^2+S^4+S^6" => ck_build(ck_disjoint(sphere_facets(2), sphere_facets(4), sphere_facets(6)), 2;
+                              space = "S^2 + S^4 + S^6"))
   m3 = ck_moore(3)
   B3 = Dict(  # odd p
     "M3" => ck_build(m3, 3; space = "M(Z/3,1)", torsion = [(1, 3)]),
@@ -322,7 +358,25 @@ end
     # H^2 = <u>, u·u = 0: beta(u·u) = beta(u)·u + u·beta(u) is not a tautology (|u| even)
     "S^2xS^3" => ck_build(ck_product(sphere_facets(2), sphere_facets(3)), 3; space = "S^2 x S^3"),
     # D = 8, H^2 = <u>, u·u = 0: P^1(u·u) = P^1(u)·u + u·P^1(u) is not a tautology (|u| even)
-    "S^2xS^6" => ck_build(ck_product(sphere_facets(2), sphere_facets(6)), 3; space = "S^2 x S^6"))
+    "S^2xS^6" => ck_build(ck_product(sphere_facets(2), sphere_facets(6)), 3; space = "S^2 x S^6"),
+    # liveness, as at p = 2
+    "T^2+D^3" => ck_build(ck_disjoint(torus7_facets(), [collect(0:3)]), 3; space = "T^2 + Delta^3"),
+    "S^1+S^1+S^3" => ck_build(ck_disjoint(sphere_facets(1), sphere_facets(1), sphere_facets(3)), 3;
+                              space = "S^1 + S^1 + S^3"),
+    "S^1+S^2+S^4" => ck_build(ck_disjoint(sphere_facets(1), sphere_facets(2), sphere_facets(4)), 3;
+                              space = "S^1 + S^2 + S^4"),
+    "S^1+S^1+S^5+S^6" => ck_build(ck_disjoint(sphere_facets(1), sphere_facets(1), sphere_facets(5), sphere_facets(6)),
+                                  3; space = "S^1 + S^1 + S^5 + S^6"),
+    "S^1+S^2+S^6+S^7" => ck_build(ck_disjoint(sphere_facets(1), sphere_facets(2), sphere_facets(6), sphere_facets(7)),
+                                  3; space = "S^1 + S^2 + S^6 + S^7"),
+    # H^1 = <x, y, z> and H^2 = H^1·H^1 (T^3), with H^6 ≠ 0: cartan_p1 on H^1 x H^1
+    "T^3+S^6" => ck_build(ck_disjoint(freudenthal_t3_facets(3), sphere_facets(6)), 3; space = "T^3 + S^6"),
+    # D = 12: P^2 on H^4, the one instance of p_top_equals_power with k = 2
+    "S^4+S^12" => ck_build(ck_disjoint(sphere_facets(4), sphere_facets(12)), 3; space = "S^4 + S^12"),
+    "S^2xS^2+S^5" => ck_build(ck_disjoint(ck_product(sphere_facets(2), sphere_facets(2)), sphere_facets(5)), 3;
+                              space = "S^2 x S^2 + S^5"),
+    "S^1+S^2+S^7" => ck_build(ck_disjoint(sphere_facets(1), sphere_facets(2), sphere_facets(7)), 3;
+                              space = "S^1 + S^2 + S^7"))
   # the catalogue cases (skipped loudly below when the cache is absent)
   CAT = isnothing(ck_index()) ? nothing :
         Dict(("CP^3", 2) => ck_catalogue("CP^3", 2), ("CP^3", 3) => ck_catalogue("CP^3", 3),
@@ -365,8 +419,18 @@ end
     c = ck_eval(B2["RP^5"])["adem_sq1_sq2"]
     @test (c.status, c.n_instances, c.n_substantive, c.n_failed, c.n_skipped) == ("pass", 3, 1, 0, 0)
     @test record_check_summary(c) == "adem_sq1_sq2: pass (3 instances, 1 substantive, 0 failed)"
+    @test record_check_summary(ck_eval(B2["S^1+S^3"])["sq_top_equals_square"]) ==
+          "sq_top_equals_square: not_applicable (1 instance, 0 substantive, 0 failed)"
+    @test record_check_summary(ck_eval(B2["S^1+S^3"])["adem_sq2_sq2"]) ==
+          "adem_sq2_sq2: not_applicable (0 instances, 0 substantive, 0 failed)"
+    # a failed check: the summary names its first failure
+    c = ck_eval(B2["RP^2"], ck_forge_op(B2["RP^2"].record, "Sq", 1, 1, 1, 1))["sq_top_equals_square"]
+    @test record_check_summary(c) ==
+          "sq_top_equals_square: fail (1 instance, 1 substantive, 1 failed); first failure: Sq^1 c1_1 = [0] " *
+          "(the record) but c1_1·c1_1 = [1], in the stored basis of H^2"
     c = ck_eval(B2["point"])["sw_top_equals_euler_char"]
-    @test c.status == "not_applicable" && c.n_instances == 0 && occursin("precondition", c.note)
+    @test (c.status, c.n_instances, c.n_substantive, c.n_failed, c.n_skipped, c.first_failure, c.note) ==
+          ("not_applicable", 0, 0, 0, 0, "", "precondition: the dimension is 0 (n = D >= 1 is required)")
     @test occursin("precondition: the dimension is 0", record_check_summary(c))
   end
 
@@ -377,7 +441,8 @@ end
     @test passes(b, "sq_top_equals_square")
     f = ck_forge_op(b.record, "Sq", 1, 1, 1, 1)       # Sq^1 x := 0
     @test fails(b, f, "sq_top_equals_square")
-    @test occursin("Sq^1 c1_1 = [0] (the record) but c1_1·c1_1 = [1]", ck_eval(b, f)["sq_top_equals_square"].first_failure)
+    @test ck_eval(b, f)["sq_top_equals_square"].first_failure ==
+          "Sq^1 c1_1 = [0] (the record) but c1_1·c1_1 = [1], in the stored basis of H^2"
     @test passes(B2["RP^5"], "sq_top_equals_square")    # Sq^1 x = x^2, Sq^2 x^2 = x^4
     @test na(B2["S^2"], "sq_top_equals_square")       # no class in H^1
     @test na(B2["S^6"], "sq_top_equals_square")
@@ -397,7 +462,8 @@ end
     @test passes(b, "sq1_equals_bockstein")
     f = ck_forge_op(b.record, "Sq", 1, 1, 1, 1)
     @test fails(b, f, "sq1_equals_bockstein")
-    @test occursin("(the integral lift)", ck_eval(b, f)["sq1_equals_bockstein"].first_failure)
+    @test ck_eval(b, f)["sq1_equals_bockstein"].first_failure ==
+          "Sq^1 c1_1 = [0] (the record) but beta c1_1 = [1] (the integral lift), in the stored basis of H^2"
     @test passes(B2["RP^5"], "sq1_equals_bockstein")
     # S^1 + S^3: Sq^1 on H^1 lands in H^2 = 0, an instance that is not substantive
     c = ck_eval(B2["S^1+S^3"])["sq1_equals_bockstein"]
@@ -411,10 +477,14 @@ end
     @test fails(b, ck_forge_op(b.record, "Sq", 1, 1, 1, 1), "sq1_rank_matches_torsion")
     H4 = ck_forge_homology(d -> ck_set_group!(d, 1, ["4"]), b)     # H_1 = Z/4: v_2 = 2
     @test fails(b, b.record, "sq1_rank_matches_torsion"; H = H4)
-    @test occursin("rank Sq^1 : H^1 -> H^2 is 1 (the record) but H_1(K; Z) has 0",
-                   ck_eval(b; H = H4)["sq1_rank_matches_torsion"].first_failure)
+    @test ck_eval(b; H = H4)["sq1_rank_matches_torsion"].first_failure ==
+          "rank Sq^1 : H^1 -> H^2 is 1 (the record) but H_1(K; Z) has 0 invariant factor(s) f with v_2(f) = 1 " *
+          "(its invariant factors: [4])"
     @test passes(B2["RP^5"], "sq1_rank_matches_torsion") && passes(B2["T^2"], "sq1_rank_matches_torsion")
     @test na(B2["S^2"], "sq1_rank_matches_torsion")   # n = 1 compared, but H^1 = 0
+    # S^1 + S^3: n = 1 (H^1 ≠ 0, H^2 = 0) and n = 2 (H^2 = 0), neither substantive
+    c = ck_eval(B2["S^1+S^3"])["sq1_rank_matches_torsion"]
+    @test na(B2["S^1+S^3"], "sq1_rank_matches_torsion") && c.n_instances == 2
     # every instance is evaluated: a mismatch where H^1 = 0 (not substantive) still fails
     H2 = ck_forge_homology(d -> ck_set_group!(d, 1, ["2"]), B2["S^2"])
     c = ck_eval(B2["S^2"]; H = H2)["sq1_rank_matches_torsion"]
@@ -426,10 +496,14 @@ end
     @test passes(b, "adem_sq1_sq1")
     f = ck_forge_op(b.record, "Sq", 1, 2, 1, 1)       # Sq^1 x^2 := x^3
     @test fails(b, f, "adem_sq1_sq1")
-    @test occursin("Sq^1 Sq^1 c1_1 = [1], not 0", ck_eval(b, f)["adem_sq1_sq1"].first_failure)
+    @test ck_eval(b, f)["adem_sq1_sq1"].first_failure ==
+          "Sq^1 Sq^1 c1_1 = [1], not 0, in the stored basis of H^3 (Sq^1 c1_1 = [1])"
     @test passes(B2["RP^5"], "adem_sq1_sq1")
     @test na(B2["RP^2"], "adem_sq1_sq1")              # no instance: n + 2 <= 2 with n >= 1
     @test na(B2["S^1+S^3"], "adem_sq1_sq1")           # H^2 = 0
+    # and H^3 = 0: S^1 + S^2 + S^4, where Sq^1 x lands in H^2 ≠ 0 but Sq^1 Sq^1 x in H^3 = 0
+    c = ck_eval(B2["S^1+S^2+S^4"])["adem_sq1_sq1"]
+    @test na(B2["S^1+S^2+S^4"], "adem_sq1_sq1") && c.n_instances == 2
   end
 
   @testset "adem_sq1_sq2" begin
@@ -446,7 +520,8 @@ end
     b = B2["RP^4+S^6"]
     f = ck_forge_op(b.record, "Sq", 3, 3, 1, 1)
     @test fails(b, f, "adem_sq1_sq2")
-    @test occursin("Sq^1 Sq^2 c3_1 = [0] but Sq^3 c3_1 = [1]", ck_eval(b, f)["adem_sq1_sq2"].first_failure)
+    @test ck_eval(b, f)["adem_sq1_sq2"].first_failure ==
+          "Sq^1 Sq^2 c3_1 = [0] but Sq^3 c3_1 = [1], in the stored basis of H^6"
     # live through Sq^3 alone: S^3 + S^6, on H^3 (H^5 = 0, so Sq^1 Sq^2 is not live)
     c = ck_eval(B2["S^3+S^6"])["adem_sq1_sq2"]
     @test passes(B2["S^3+S^6"], "adem_sq1_sq2") && c.n_substantive == 1
@@ -457,7 +532,8 @@ end
     @test passes(b, "adem_sq2_sq2")
     f = ck_forge_op(b.record, "Sq", 2, 4, 1, 1)       # Sq^2 x^4 := the class of S^6
     @test fails(b, f, "adem_sq2_sq2")
-    @test occursin("Sq^2 Sq^2 c2_1 = [1] but Sq^3 Sq^1 c2_1 = [0]", ck_eval(b, f)["adem_sq2_sq2"].first_failure)
+    @test ck_eval(b, f)["adem_sq2_sq2"].first_failure ==
+          "Sq^2 Sq^2 c2_1 = [1] but Sq^3 Sq^1 c2_1 = [0], in the stored basis of H^6"
     c = ck_eval(B2["S^6"])["adem_sq2_sq2"]
     @test na(B2["S^6"], "adem_sq2_sq2") && c.n_instances == 1
     @test na(B2["RP^5"], "adem_sq2_sq2")
@@ -500,10 +576,16 @@ end
     b = B2["RP^2"]                                    # w_2 = x^2, chi = 1
     @test passes(b, "sw_top_equals_euler_char")
     @test fails(b, ck_forge_sw(b.record, 2, 1), "sw_top_equals_euler_char")
+    @test ck_eval(b, ck_forge_sw(b.record, 2, 1))["sw_top_equals_euler_char"].first_failure ==
+          "w_2 = 0 (the record) but chi(K) = 1 (from the stored basis sizes), so chi mod 2 = 1"
+    # chi mod 2, not chi: S^2, chi = 2
+    @test ck_eval(B2["S^2"], ck_forge_sw(B2["S^2"].record, 2, 1))["sw_top_equals_euler_char"].first_failure ==
+          "w_2 = 1 (the record) but chi(K) = 2 (from the stored basis sizes), so chi mod 2 = 0"
     @test passes(B2["T^2"], "sw_top_equals_euler_char")      # w_2 = 0, chi = 0
     @test passes(B2["RP^5"], "sw_top_equals_euler_char")     # odd dimension: chi = 0
     @test fails(B2["T^2"], ck_forge_sw(B2["T^2"].record, 2, 1), "sw_top_equals_euler_char")
     @test na(B2["point"], "sw_top_equals_euler_char")        # D = 0
+    @test passes(B2["S^1"], "sw_top_equals_euler_char")      # D = 1: w_1 = 0, chi = 0
     c = ck_eval(B2["S^1+S^3"])["sw_top_equals_euler_char"]   # not closed
     @test na(B2["S^1+S^3"], "sw_top_equals_euler_char") && c.note == "precondition: manifold.closed is false"
   end
@@ -514,16 +596,21 @@ end
     @test passes(b, "w1_zero_iff_orientable")
     @test fails(b, ck_forge_sw(b.record, 1, 1), "w1_zero_iff_orientable")
     @test fails(b, ck_forge_sw(b.record, 1, 2), "w1_zero_iff_orientable")   # w_1 = (0, 1): every coordinate is read
+    @test ck_eval(b, ck_forge_sw(b.record, 1, 1))["w1_zero_iff_orientable"].first_failure ==
+          "w_1 = [1, 0] is non-zero (the record) but the homology record's H_2(K; Z) is \"Z\""
     @test fails(b, b.record, "w1_zero_iff_orientable"; H = ck_forge_homology(d -> ck_set_group!(d, 2, String[]), b))
     @test fails(B2["RP^2"], ck_forge_sw(B2["RP^2"].record, 1, 1), "w1_zero_iff_orientable")
     @test passes(B2["RP^5"], "w1_zero_iff_orientable")      # orientable: w_1 = 0, H_5 = Z
+    @test passes(B2["S^1"], "w1_zero_iff_orientable")       # D = 1: w_1 = 0, H_1 = Z
+    @test ck_eval(B2["point"])["w1_zero_iff_orientable"].note ==
+          "precondition: the dimension is 0 (n = D >= 1 is required)"
     c = ck_eval(B2["S^2"])["w1_zero_iff_orientable"]
     @test na(B2["S^2"], "w1_zero_iff_orientable") && c.note == "precondition: H^1 = 0, so w_1 = 0 is forced"
     @test na(B2["point"], "w1_zero_iff_orientable") && na(B2["S^1+S^3"], "w1_zero_iff_orientable")
   end
 
   @testset "wu_definition" begin
-    @test closed2 == ["RP^2", "RP^2xRP^2", "RP^3", "RP^4", "RP^5", "S^1xS^2", "S^2", "S^3", "S^6", "T^2", "point"]
+    @test closed2 == ["RP^2", "RP^2xRP^2", "RP^3", "RP^4", "RP^5", "S^1", "S^1xS^2", "S^2", "S^3", "S^6", "T^2", "point"]
     # RP^2: v = 1 + x, as <v_1·x, [K]> = <Sq^1 x, [K]> = <x^2, [K]> = 1; one instance per
     # k = 0, 1, 2, each substantive (H^k and H^(2-k) are non-zero)
     b = B2["RP^2"]
@@ -661,12 +748,20 @@ end
     @test passes(b, "p_top_equals_power")
     f = ck_forge_op(b.record, "P", 1, 2, 1, 1)        # P^1 x := the class of S^6
     @test fails(b, f, "p_top_equals_power")
-    @test occursin("P^1 c2_1 = [1] (the record) but c2_1^3 = [0]", ck_eval(b, f)["p_top_equals_power"].first_failure)
+    @test ck_eval(b, f)["p_top_equals_power"].first_failure ==
+          "P^1 c2_1 = [1] (the record) but c2_1^3 = [0], in the stored basis of H^6"
     @test na(B3["T^2"], "p_top_equals_power")
     @test na(B3["S^2+S^6 p=5"], "p_top_equals_power") && ck_eval(B3["S^2+S^6 p=5"])["p_top_equals_power"].n_instances == 0
     # an instance that is not substantive: T^2 + Delta^6, P^1 x = x^3 for x in H^2, H^6 = 0
     c = ck_eval(B3["T^2+D^6"])["p_top_equals_power"]
     @test na(B3["T^2+D^6"], "p_top_equals_power") && c.n_instances == 1
+    # k = 2: on S^4 + S^12, P^2 x = x^3 for x in H^4 (both 0, in H^12 ≠ 0) is the one instance,
+    # and P^2 x := the class of S^12 fails it
+    b = B3["S^4+S^12"]
+    c = ck_eval(b)["p_top_equals_power"]
+    @test passes(b, "p_top_equals_power") && (c.n_instances, c.n_substantive) == (1, 1)
+    @test ck_eval(b, ck_forge_op(b.record, "P", 2, 4, 1, 1))["p_top_equals_power"].first_failure ==
+          "P^2 c4_1 = [1] (the record) but c4_1^3 = [0], in the stored basis of H^12"
   end
 
   @testset "cartan_p1" begin
@@ -720,6 +815,10 @@ end
     # x·x ≠ 0 (RP^3: Sq^1(x·x) is read) stays substantive, as do the off-diagonal ones
     @test ck_eval(B2["RP^3"])["cartan"].n_substantive == 1 && passes(B2["RP^3"], "cartan")
     @test ck_eval(B3["T^3"])["beta_derivation"].n_substantive == 6        # 9 instances on H^1 x H^1, 3 diagonal
+    # and the same for cartan_p1: on T^3 + S^6, of its 9 instances on H^1 x H^1 the 6 off the
+    # diagonal are substantive (H^2 and H^6 are non-zero), the 3 diagonal ones are not
+    c = ck_eval(B3["T^3+S^6"])["cartan_p1"]
+    @test passes(B3["T^3+S^6"], "cartan_p1") && (c.n_instances, c.n_substantive) == (9, 6)
   end
 
   @testset "diagonal instances that are not tautologies stay substantive, and can fail" begin
@@ -765,6 +864,63 @@ end
     @test fails(b, f, "cartan_p1")
     @test ck_eval(b, f)["cartan_p1"].first_failure ==
           "P^1(c2_1·c2_1) = [0] but P^1(c2_1)·c2_1 + c2_1·P^1(c2_1) = [2], in the stored basis of H^8"
+  end
+
+  @testset "each part of a liveness rule matters alone" begin
+    # An instance is substantive when its target group is non-zero and some term of the
+    # identity could be: each rule is a conjunction, some of whose parts are disjunctions.
+    # In each complex below one part is false on every instance while the others hold, so
+    # the check is not_applicable with instances: a rule that dropped or weakened that part
+    # would make it pass. (The cases where a part alone makes an instance live are in each
+    # check's testset above.)
+    nai(b, name, n) = na(b, name) && ck_eval(b)[name].n_instances == n
+    # cartan. T^2 + Delta^3 (H^1 = <x, y>, H^2 = <xy>, H^3 = 0): the target H^3 is 0, though
+    # H^2 = H^1·H^1 is not. S^1 + S^1 + S^3 (H^1 = <x, y>, H^2 = 0, H^3 ≠ 0): the target is
+    # not, but x·y = 0 and every term Sq^i x · Sq^j y has a factor in H^2 = 0; the two
+    # instances (x, y) and (y, x) are off the diagonal, so not tautologies
+    @test nai(B2["T^2+D^3"], "cartan", 4) && nai(B2["S^1+S^1+S^3"], "cartan", 4)
+    # adem_sq1_sq2, Sq^1 Sq^2 x = Sq^3 x for x in H^n. S^2 x S^2 + Delta^5, n = 2: the target
+    # H^5 is 0, though H^4 is not. S^2 + S^5, n = 2: the target is not, but Sq^2 x lands in
+    # H^4 = 0 and Sq^3 x = 0 by instability (n < 3). S^1 + S^3 + S^4, n = 1: H^3 and H^4 are
+    # non-zero, but Sq^2 x = 0 = Sq^3 x by instability (n < 2). S^2 + S^3 + S^5, n = 2: the target
+    # and H^3 are non-zero, but Sq^2 x lands in H^4 = 0 (the group read is H^(n+2), not H^(n+1))
+    @test nai(B2["S^2xS^2+D^5"], "adem_sq1_sq2", 4) && nai(B2["S^2+S^5"], "adem_sq1_sq2", 3) &&
+          nai(B2["S^1+S^3+S^4"], "adem_sq1_sq2", 4) && nai(B2["S^2+S^3+S^5"], "adem_sq1_sq2", 4)
+    # adem_sq2_sq2, Sq^2 Sq^2 x = Sq^3 Sq^1 x. S^2 + S^4 + Delta^6, n = 2: the target H^6 is 0,
+    # though H^4 is not. S^1 + S^2 + S^5, n = 1: the target and H^2 are non-zero, but Sq^2 x = 0
+    # and Sq^1 x lies in H^2, where Sq^3 is 0 by instability (n < 2). S^2 + S^6, n = 2: the
+    # target is non-zero, but Sq^2 x and Sq^1 x land in H^4 = 0 and H^3 = 0
+    @test nai(B2["S^2+S^4+D^6"], "adem_sq2_sq2", 4) && nai(B2["S^1+S^2+S^5"], "adem_sq2_sq2", 4) &&
+          nai(B2["S^2+S^6"], "adem_sq2_sq2", 3)
+    # and live through Sq^2 Sq^2 alone: S^2 + S^4 + S^6, n = 2 (H^4 ≠ 0, H^3 = 0, so Sq^1 x = 0);
+    # S^2 + S^3 + S^6, in adem_sq2_sq2's testset, is live through Sq^3 Sq^1 alone
+    c = ck_eval(B2["S^2+S^4+S^6"])["adem_sq2_sq2"]
+    @test passes(B2["S^2+S^4+S^6"], "adem_sq2_sq2") && (c.n_instances, c.n_substantive) == (4, 1)
+    # beta_derivation, at p = 3, on the same T^2 + Delta^3 (the target H^3 is 0) and
+    # S^1 + S^1 + S^3 (x·y, beta(x)·y and x·beta(y) all have a factor in H^2 = 0)
+    @test nai(B3["T^2+D^3"], "beta_derivation", 4) && nai(B3["S^1+S^1+S^3"], "beta_derivation", 4)
+    # and live through one term alone: S^1 + S^2 + S^4 (H^1 = <x>, H^2 = <y>, H^4 = <z>, beta = 0).
+    # Of the three instances, (x, x) is the diagonal tautology; (x, y) is live through
+    # beta(x)·y in H^2·H^2 alone (x·y and x·beta(y) lie in H^3 = 0), and (y, x) through
+    # y·beta(x) alone
+    c = ck_eval(B3["S^1+S^2+S^4"])["beta_derivation"]
+    @test passes(B3["S^1+S^2+S^4"], "beta_derivation") && (c.n_instances, c.n_substantive) == (3, 2)
+    # and through beta(x·y) alone, with H^(a+b) of dimension 1: S^2 x S^2 + S^5 (H^2 = <u, v>,
+    # H^4 = <uv>, H^5 ≠ 0, H^3 = 0), all four instances on H^2 x H^2
+    c = ck_eval(B3["S^2xS^2+S^5"])["beta_derivation"]
+    @test passes(B3["S^2xS^2+S^5"], "beta_derivation") && (c.n_instances, c.n_substantive) == (4, 4)
+    # cartan_p1, P^1(x·y) = P^1 x · y + x · P^1 y, where P^1 is 0 on degrees below 2. On
+    # S^1 + S^1 + S^5 + S^6 (H^1 = <x, y>, H^2 = 0): the target H^6 is non-zero, but x·y = 0 and
+    # P^1 vanishes on H^1, though H^5 is non-zero
+    @test nai(B3["S^1+S^1+S^5+S^6"], "cartan_p1", 4)
+    # S^1 + S^2 + S^7 (H^1 = <x>, H^2 = <y>, H^7 ≠ 0): the target is non-zero and y has degree 2,
+    # but P^1 y lands in H^6 = 0 (and x·y in H^3 = 0)
+    @test nai(B3["S^1+S^2+S^7"], "cartan_p1", 3)
+    # live through one term alone: S^1 + S^2 + S^6 + S^7 (H^1 = <x>, H^2 = <y>, H^6, H^7 ≠ 0,
+    # H^3 = 0). (x, x) is the diagonal tautology; (x, y) is live through x·P^1 y alone, and
+    # (y, x) through P^1 y·x alone
+    c = ck_eval(B3["S^1+S^2+S^6+S^7"])["cartan_p1"]
+    @test passes(B3["S^1+S^2+S^6+S^7"], "cartan_p1") && (c.n_instances, c.n_substantive) == (3, 2)
   end
 
   @testset "products computed when the ring record stores none" begin
@@ -840,11 +996,7 @@ end
 
   @testset "a slot not computed: its instances are skipped, never compared" begin
     b = B2["RP^2"]
-    f = deepcopy(b.record)
-    s = only(s for s in f["slots"] if s["op"] == "Sq" && s["k"] == 1 && s["degree"] == 1)
-    s["status"], s["reason"] = "not computed", "a test"
-    filter!(e -> !(e["op"] == "Sq" && e["k"] == 1 && e["a"]["degree"] == 1), f["operations"])
-    cs = ck_eval(b, f)
+    cs = ck_eval(b, ck_not_computed(b.record, "Sq", 1, 1))
     for name in ("sq_top_equals_square", "sq1_equals_bockstein", "sq1_rank_matches_torsion")
       @test cs[name].status == "not_applicable" && cs[name].n_skipped == 1 && cs[name].n_substantive == 0
       @test occursin("1 skipped (a slot not computed)", record_check_summary(cs[name]))
@@ -855,6 +1007,35 @@ end
     for (name, n) in (("wu_definition", 3), ("sw_equals_sq_of_wu", 3))
       @test (cs[name].status, cs[name].n_instances, cs[name].n_skipped, cs[name].n_substantive) == ("pass", n, 1, n - 1)
     end
+    # (status, instances, substantive, skipped) of the checks named
+    counts(cs, names) = [(cs[n].status, cs[n].n_instances, cs[n].n_substantive, cs[n].n_skipped) for n in names]
+    # every other check that reads a slot. RP^4 + S^6 (D = 6, H^1..H^4 = <x>..<x^4>, H^6 = <s>)
+    # with Sq^1 on H^2 "not computed": sq1_equals_bockstein and sq1_rank_matches_torsion skip
+    # n = 2; adem_sq1_sq1 skips n = 1 (Sq^1 Sq^1 x reads it second) and n = 2; adem_sq1_sq2
+    # skips the two classes of H^0 (Sq^1 Sq^2 1 reads it on Sq^2 1 in H^2); adem_sq2_sq2 skips
+    # n = 2; cartan skips the 9 of its 18 instances whose Sq^k on H^(a+b), or a term's Sq^1 on a
+    # factor of degree 2, is that slot: (a, b) = (1, 1) with k = 1, (1, 2), (2, 1), (2, 2) with
+    # k = 1, 2, and (2, 3), (3, 2) with k = 1. With the slot computed, all are compared
+    b = B2["RP^4+S^6"]
+    @test counts(ck_eval(b), ck_NAMES_2[2:7]) ==
+          [("pass", 4, 3, 0), ("pass", 5, 3, 0), ("pass", 4, 2, 0), ("pass", 5, 1, 0), ("pass", 4, 1, 0),
+           ("pass", 18, 13, 0)]
+    @test counts(ck_eval(b, ck_not_computed(b.record, "Sq", 1, 2)), ck_NAMES_2[2:7]) ==
+          [("pass", 4, 2, 1), ("pass", 5, 2, 1), ("not_applicable", 4, 0, 2), ("pass", 5, 1, 2),
+           ("not_applicable", 4, 0, 1), ("pass", 18, 7, 9)]
+    # at odd p. T^3 with beta on H^2 "not computed": beta_rank_matches_torsion skips n = 2,
+    # beta_beta_zero its 3 instances (beta beta x reads it second), beta_derivation its 9 (each
+    # reads beta on H^(a+b) = H^2)
+    b = B3["T^3"]
+    @test counts(ck_eval(b, ck_not_computed(b.record, "beta", nothing, 2)), ck_NAMES_ODD[1:3]) ==
+          [("pass", 3, 2, 1), ("not_applicable", 3, 0, 3), ("not_applicable", 9, 0, 9)]
+    # S^1 x (S^2 v S^6) at p = 3 with P^1 on H^2 "not computed": p_top_equals_power's one instance
+    # (P^1 b = b^3) and the three of cartan_p1 ((s, s), (s, b), (b, s): each reads P^1 on H^2,
+    # on the product or on a factor) are skipped
+    b = B3["S^1x(S^2vS^6)"]
+    @test counts(ck_eval(b), ck_NAMES_ODD[4:5]) == [("pass", 1, 1, 0), ("pass", 3, 2, 0)]
+    @test counts(ck_eval(b, ck_not_computed(b.record, "P", 1, 2)), ck_NAMES_ODD[4:5]) ==
+          [("not_applicable", 1, 0, 1), ("not_applicable", 3, 0, 3)]
   end
 
   @testset "refusals: inputs that do not belong together, records the checks cannot read" begin
@@ -876,6 +1057,17 @@ end
     @test e isa ArgumentError && occursin("no slot for Sq^1 on H^1, which a check needs", e.msg)
     e = bad(r -> push!(r["slots"], deepcopy(r["slots"][1])))
     @test e isa ArgumentError && occursin("a second slot", e.msg)
+    # the refusals of an entry name the operation by its k, not its degree: Sq^1 on H^2 (RP^3)
+    br3 = B2["RP^3"]
+    bad3(f!) = (r = deepcopy(br3.record); f!(r);
+                try steenrod_check_details(r, br3.g.cohomology, br3.g.record, br3.H); nothing catch e; e end)
+    sq12e(x) = x["op"] == "Sq" && x["k"] == 1 && x["a"]["degree"] == 2
+    e = bad3(r -> filter!(!sq12e, r["operations"]))
+    @test e isa ArgumentError && e.msg == "the record has no entry for Sq^1 of c2_1, in a computed slot"
+    e = bad3(r -> push!(r["operations"], deepcopy(only(filter(sq12e, r["operations"])))))
+    @test e isa ArgumentError && endswith(e.msg, ": a second entry for Sq^1 of c2_1")
+    e = bad3(r -> filter!(x -> !(x["op"] == "Sq" && x["k"] == 1 && x["degree"] == 2), r["slots"]))
+    @test e isa ArgumentError && endswith(e.msg, ": an entry for Sq^1 on H^2, which is not a computed slot of the record")
     e = bad(r -> (only(s for s in r["slots"] if s["k"] == 1 && s["degree"] == 1)["status"] = "zero_by_degree"))
     @test e isa ArgumentError && occursin("is zero_by_degree, but it is stable", e.msg)
     # and an unstable slot (Sq^2 on H^0) is zero_by_degree, neither computed nor "not computed"
@@ -1105,6 +1297,12 @@ end
       push!(rs["slots"], merge!(copy(slotq(rs, "P", 1, 2)), Dict("k" => typemax(Int), "image_degree" => -2,
                                                                 "status" => "not computed", "reason" => "a test")))
     end
+    # k = D passes the bound on k (which only keeps n + 2k(p - 1) from overflowing), and is
+    # refused for its image degree: P^7 on H^0, into H^28
+    @test_throws ArgumentError("slots[11]: P^7 on H^0 has image degree 28 > D = 7") shapeq() do rs
+      push!(rs["slots"], merge!(copy(slotq(rs, "P", 1, 2)), Dict("k" => 7, "degree" => 0, "image_degree" => 28,
+                                                                "status" => "zero_by_degree", "reason" => "a test")))
+    end
     @test_throws ArgumentError("slots[11]: P^-1 is not an operation") shapeq() do rs
       push!(rs["slots"], merge!(copy(slotq(rs, "P", 1, 2)), Dict("k" => -1, "degree" => 6, "image_degree" => 2,
                                                                 "status" => "not computed", "reason" => "a test")))
@@ -1137,10 +1335,21 @@ end
     @test e isa ArgumentError && occursin("manifold.closed is true but wu is not a list for degrees 0..2", e.msg)
     e = bad(r -> (r["wu"][2]["coefficients"] = ["1", "0"]))
     @test e isa ArgumentError && occursin("wu[1] is not {degree: 1, coefficients: 1 residues}", e.msg)
+    # the count named is that of the degree's own classes: T^2, where H^1 has 2 and H^0 1
+    bt = B2["T^2"]
+    r = deepcopy(bt.record)
+    r["wu"][2]["coefficients"] = ["1"]
+    e = try steenrod_check_details(r, bt.g.cohomology, bt.g.record, bt.H); nothing catch err; err end
+    @test e isa ArgumentError && e.msg == "wu[1] is not {degree: 1, coefficients: 2 residues}"
     e = bad(r -> (r["wu"][2]["coefficients"] = ["2"]))
     @test e isa ArgumentError && occursin("wu[1]: ", e.msg) && occursin("is not a residue in 0:1", e.msg)
     e = bad(r -> (r["stiefel_whitney"][3]["degree"] = 1))
     @test e isa ArgumentError && occursin("stiefel_whitney[2] is not {degree: 2,", e.msg)
+    # a list of the wrong length: one class too many, or too few
+    for f! in (r -> push!(r["wu"], deepcopy(r["wu"][end])), r -> pop!(r["wu"]))
+      e = bad(f!)
+      @test e isa ArgumentError && e.msg == "manifold.closed is true but wu is not a list for degrees 0..2"
+    end
     b1 = B2["S^1+S^3"]
     bad1(f!) = (r = deepcopy(b1.record); f!(r);
                 try steenrod_check_details(r, b1.g.cohomology, b1.g.record, b1.H); nothing catch e; e end)
@@ -1155,6 +1364,17 @@ end
     r["manifold"]["closed"] = true
     e = try steenrod_check_details(r, two.g.cohomology, two.g.record, two.H); nothing catch err; err end
     @test e isa ArgumentError && occursin("manifold.closed is true but H^2 has 2 classes, not 1", e.msg)
+    # the same at D = 1 (S^1 + S^1), and a connected complex whose H^D is F_2 but whose
+    # dimensions differ in the middle (S^3 v S^1: H^1 ≠ 0, H^2 = 0); each message names the
+    # degrees that fail
+    said_closed(F, space) = (x = ck_build(F, 2; space = space); r = deepcopy(x.record);
+                             r["manifold"]["closed"] = true;
+                             try steenrod_check_details(r, x.g.cohomology, x.g.record, x.H); nothing catch err; err end)
+    e = said_closed(ck_disjoint(sphere_facets(1), sphere_facets(1)), "S^1 + S^1")
+    @test e isa ArgumentError && e.msg == "manifold.closed is true but H^1 has 2 classes, not 1"
+    e = said_closed(vcat(sphere_facets(3), [[0, 5], [5, 6], [0, 6]]), "S^3 v S^1")
+    @test e isa ArgumentError &&
+          e.msg == "manifold.closed is true but dim H^1 = 1 and dim H^2 = 0 differ, against Poincaré duality"
     # a key missing from a slot or an entry: an ArgumentError naming it, never a TypeError
     for (f!, msg) in ((r -> delete!(r["slots"][1], "op"), "slots[0] has no \"op\""),
                       (r -> delete!(r["slots"][1], "status"), "slots[0] has no \"status\""),
@@ -1171,6 +1391,19 @@ end
     @test e isa ArgumentError && occursin("slots[0]: status missing", e.msg)
     e = bad(r -> (r["ring_record"]["sha256"] = "0"^64))
     @test e isa ArgumentError && occursin("ring_record.sha256", e.msg)
+    # the coefficients alone: RP^2's record said over F_3
+    e = bad(r -> (r["coefficients"] = "F_3"))
+    @test e isa ArgumentError &&
+          e.msg == "the record is over \"F_3\", the ring record over \"F_2\" and the cohomology over F_2"
+    # the ring record of another complex, which the record cites: of the same dimension (T^2's,
+    # whose labels differ) and of another (RP^3's)
+    for x in (B2["T^2"], B2["RP^3"])
+      r = deepcopy(b.record)
+      r["ring_record"]["sha256"] = x.g.record.sha256
+      e = try steenrod_check_details(r, S, x.g.record, b.H); nothing catch err; err end
+      @test e isa ArgumentError &&
+            e.msg == "the ring record is not that of the stored cohomology given (dimension or labels differ)"
+    end
     # the record of another prime, the homology of another complex
     b3 = B3["T^2"]
     @test_throws ArgumentError steenrod_check_details(b3.record, S, rec, b.H)

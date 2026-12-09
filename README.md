@@ -571,6 +571,24 @@ and of `P^1`. The properties are:
 A failure is shrunk to the fewest moves that still fail. CI runs 20 examples
 per property, and a nightly workflow runs 300 with a new seed each night.
 
+### Mutation tests
+
+The record checks in `FpKernel/src/checks.jl` could be weakened silently: a
+check that dropped a term or counted too many instances would still pass every
+record. `FpKernel/test/mutation/` uses [Gremlins.jl](https://github.com/SuperSeriousLab/Gremlins.jl)
+to measure whether the tests would notice. It makes 1135 mutants of
+`checks.jl`, each with one operator, literal or statement changed, and runs
+the tests on each without the catalogue. 14 of the mutants do not load.
+
+Of the other 1121, the tests detected 945 (84.3%) when this was first
+measured. Most of the misses were in the liveness rules, which decide when a
+check passes rather than being `not_applicable`; before, only the catalogue
+sweep pinned them. Built cases now make each part of each rule matter on its
+own, and the tests detect 1081 (96.4%). Each of the remaining 40 leaves every
+result unchanged on every input the checks accept. Most are internal-error
+guards, bounds that no caller reaches, or skipped zero terms. The folder's
+README lists them. The run takes about three hours, locally only.
+
 ### What is *not* independent
 
 **Over `ZZ`, agreement with `Oscar.homology` is definitional, not evidence.**
@@ -1374,6 +1392,7 @@ oracle/                      independent Python checks of every Sq entry (p = 2)
 test/runtests.jl             checks against known cohomology and homology
 FpKernel/test/runtests.jl    the FpKernel suite, the release test among them
 FpKernel/test/property/      property-based tests (Supposition.jl), own environment
+FpKernel/test/mutation/      mutation testing of the record checks (Gremlins.jl), local only
 LICENSES/                    canonical licence texts, fetched by `reuse download`
 REUSE.toml                   per-path licensing (oracle/ by its SPDX headers); authoritative
 ```
